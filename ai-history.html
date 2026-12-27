@@ -304,7 +304,7 @@
   <section class="card" id="quiz">
     <span class="step-tag">檢查理解</span>
     <h2>小測驗（6 題）<span class="done-badge" data-done="quiz">完成 ✓</span></h2>
-    <p class="hint">每題選一個答案，全部選完後按「送出答案」，馬上看分數和一步一步的講解。</p>
+    <p class="hint">題目由題庫隨機抽出 6 題，每次開啟、重新整理或重新作答，題目和選項順序都不一樣。每題選一個答案，全部選完後按「送出答案」，馬上看分數和一步一步的講解。</p>
     <div id="quizBox"></div>
     <div class="btn-row">
       <button class="btn" id="quizSubmit">送出答案</button>
@@ -334,7 +334,7 @@
   <section class="card" id="submit">
     <span class="step-tag">完成送出</span>
     <h2>送出批改，看成績單</h2>
-    <p class="hint">全部做完後按「送出批改」，系統會自動批改客觀題並呈現成績單（總分 100 分）。送出後作答會鎖定，不能再修改；想重做可以按「重新作答」清除重來。</p>
+    <p class="hint">全部做完後按「送出批改」，系統會自動批改客觀題並呈現成績單（總分 100 分）。送出後作答會鎖定，不能再修改；想重做可以按「重新作答」清除重來（班級、座號、姓名會保留，題目會換一組隨機題目）。</p>
     <div class="score-alloc" aria-label="客觀題配分">
       <span>英文詞彙 10 分</span>
       <span>AI 時間軸排序 30 分</span>
@@ -390,6 +390,14 @@
     document.getElementById('finish').classList.toggle('show', n === total);
   }
   function markDone(key){ if(!done[key]){ done[key]=true; refreshProgress(); } }
+  /* 洗牌（Fisher–Yates）：每次開啟、重新整理、重新作答都換順序 */
+  function shuffle(arr){
+    for (var i = arr.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
 
 
   /* 詞彙 */
@@ -409,7 +417,8 @@
   ];
   var vocabGrid = document.getElementById('vocabGrid');
   var opened = 0;
-  vocab.forEach(function(pair){
+  var vocabButtons = [];
+  shuffle(vocab.slice()).forEach(function(pair){
     var b = document.createElement('button');
     b.className = 'vocab'; b.setAttribute('aria-expanded','false');
     b.innerHTML = '<span class="en"></span><span class="tap">（點我看中文）</span><span class="zh"></span>';
@@ -422,8 +431,12 @@
         opened++; if (opened === vocab.length) markDone('vocab');
       }
     });
+    vocabButtons.push(b);
     vocabGrid.appendChild(b);
   });
+  function shuffleVocab(){
+    shuffle(vocabButtons.slice()).forEach(function(b){ vocabGrid.appendChild(b); });
+  }
 
   /* 觀看前 */
   var beforeChoice = null;
@@ -441,14 +454,22 @@
   function checkBefore(){
     if (beforeChoice && beforeText.value.trim().length >= 5) markDone('before');
   }
+  function shuffleBeforeChoices(){
+    var row = document.getElementById('beforeChoices');
+    shuffle(Array.prototype.slice.call(row.querySelectorAll('.choice')))
+      .forEach(function(b){ row.appendChild(b); });
+  }
+  shuffleBeforeChoices();
 
   /* 通用排序題 */
   function makeOrder(listEl, items, checkBtn, undoBtn, resetBtn, feedbackEl, doneKey, successMsg){
-    // items: [{title, desc}] 已是正確順序；顯示時打亂
-    var order = items.map(function(_,i){return i;});
-    // 固定打亂（避免剛好是正確順序），用簡單洗牌
-    for (var i=order.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=order[i];order[i]=order[j];order[j]=t; }
-    if (order.every(function(v,idx){return v===idx;})) order.reverse();
+    // items: [{title, desc}] 已是正確順序；顯示時隨機打亂（避免剛好是正確順序）
+    function shuffledOrder(){
+      var o = shuffle(items.map(function(_,i){return i;}));
+      if (o.every(function(v,idx){return v===idx;})) o.reverse();
+      return o;
+    }
+    var order = shuffledOrder();
     var picked = []; // 存 item index，依點選順序
     var buttons = {};
     order.forEach(function(itemIdx){
@@ -509,6 +530,12 @@
       items: items,
       picked: function(){ return picked.slice(); },
       reset: function(){ picked = []; render(); },
+      reshuffle: function(){
+        picked = [];
+        order = shuffledOrder();
+        order.forEach(function(itemIdx){ listEl.appendChild(buttons[itemIdx]); });
+        render();
+      },
       mark: function(){
         order.forEach(function(itemIdx){
           var b = buttons[itemIdx];
@@ -553,8 +580,8 @@
     'chatgpt', '完全正確！記住這個口訣：切詞 → 意義地圖 → 注意力 → 預測下一個詞。'
   );
 
-  /* 小測驗 */
-  var quiz = [
+  /* 小測驗題庫：共 12 題，每次隨機抽 6 題，題目與選項順序都洗牌 */
+  var quizBank = [
     {q:"1. 1950 年圖靈提出的「圖靈測驗」，主要想判斷什麼？",
      opts:["機器能不能表現得像人在思考","機器跑得快不快","機器能不能下贏西洋棋"],
      ans:0,
@@ -580,37 +607,89 @@
      ans:2,
      steps:["幻覺不是做夢，也不是看錯圖片。","因為 AI 是在預測「最像樣的下一個詞」，不是查證事實。","所以它可能說得很有自信卻是錯的，重要資訊要再查課本或官方來源，答案是 C。"]}
   ];
+  quizBank.push(
+    {q:"1958 年出現的「感知器」（Perceptron）是什麼？",
+     opts:["第一台個人電腦","最早期的神經網路模型之一，能從例子中學習分辨圖案","第一個會聊天的機器人"],
+     ans:1,
+     steps:["回想時間軸：1956 年 AI 命名後不久，1958 年感知器登場。","它模仿神經元的連結方式，可以從例子中學習分辨圖案。","所以感知器是最早期的神經網路模型之一，答案是 B。"]},
+    {q:"1986 年的「反向傳播」（Backpropagation）解決了什麼問題？",
+     opts:["讓多層神經網路能從錯誤中學習、調整自己","讓電腦螢幕變成彩色","讓機器人學會走路"],
+     ans:0,
+     steps:["神經網路要變聰明，必須知道自己錯在哪裡。","反向傳播把錯誤一層一層往回傳，告訴每一層該怎麼調整。","所以它讓多層神經網路能有效從錯誤中學習，答案是 A。"]},
+    {q:"1997 年 IBM「深藍」（Deep Blue）擊敗西洋棋世界冠軍，主要靠的是什麼？",
+     opts:["像人類一樣理解棋局的意義","強大的搜尋運算，快速算出大量可能的走法","偷看對手的棋譜"],
+     ans:1,
+     steps:["深藍不是靠「思考」，也不是靠學習。","它靠的是電腦強大的運算速度，短時間內搜尋大量可能的走法。","所以深藍靠的是強大搜尋運算，答案是 B。"]},
+    {q:"2016 年 AlphaGo 擊敗圍棋棋王李世乭，展現了什麼力量？",
+     opts:["把所有棋譜死背下來","運氣好，剛好贏了一盤","從大量對弈中學習，而不是死背規則"],
+     ans:2,
+     steps:["圍棋的可能走法多到無法靠死背或硬算全部算完。","AlphaGo 透過大量對弈練習，自己學會判斷好棋。","所以它展現的是「學習」的力量，答案是 C。"]},
+    {q:"2017 年 Transformer 架構中的「注意力機制」（Attention），主要在做什麼？",
+     opts:["判斷句子中每個詞和上下文其他詞的關係","讓 AI 專心不要分心看影片","把文字放大讓人看清楚"],
+     ans:0,
+     steps:["回想 ChatGPT 四步驟的第三步：注意力機制。","它判斷每個詞和上下文其他詞的關係，抓住整句話的重點。","所以注意力機制是在理解詞與詞之間的關係，答案是 A。"]},
+    {q:"ChatGPT 處理文字時說的「token」是什麼？",
+     opts:["一種遊戲代幣","文字被切成的小單位，可能是詞或詞的一部分","電腦的開機密碼"],
+     ans:1,
+     steps:["回想四步驟的第一步：先把文字切成 tokens。","一個 token 可能是完整的詞，也可能是詞的一部分。","所以 token 是文字被切成的小單位，答案是 B。"]}
+  );
   var quizBox = document.getElementById('quizBox');
-  var answers = new Array(quiz.length).fill(-1);
+  var QUIZ_DRAW = 6; /* 每次從題庫隨機抽 6 題 */
+  var quiz = [];      /* 本次抽到的題目（選項已洗牌，ans 為洗牌後位置） */
+  var answers = [];
   var submitted = false;
   var letters = ['A','B','C'];
-  quiz.forEach(function(item, qi){
-    var div = document.createElement('div');
-    div.className = 'quiz-q';
-    var h = document.createElement('h3'); h.textContent = item.q; div.appendChild(h);
-    item.opts.forEach(function(opt, oi){
-      var b = document.createElement('button');
-      b.className = 'opt'; b.setAttribute('aria-pressed','false');
-      b.innerHTML = '<span class="letter">' + letters[oi] + '</span><span></span>';
-      b.querySelectorAll('span')[1].textContent = opt;
-      b.addEventListener('click', function(){
-        if (submitted) return;
-        answers[qi] = oi;
-        div.querySelectorAll('.opt').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
-        b.setAttribute('aria-pressed','true');
-      });
-      div.appendChild(b);
+  function buildQuiz(){
+    quiz = shuffle(quizBank.slice()).slice(0, QUIZ_DRAW).map(function(src, qi){
+      var optOrder = shuffle(src.opts.map(function(_, i){ return i; }));
+      var correctText = src.opts[src.ans];
+      return {
+        q: (qi + 1) + '. ' + src.q.replace(/^\d+\.\s*/, ''),
+        opts: optOrder.map(function(i){ return src.opts[i]; }),
+        ans: optOrder.indexOf(src.ans),
+        /* 講解裡的答案字母改寫成實際選項內容，洗牌後才不會對錯 */
+        steps: src.steps.map(function(s){
+          return s.replace(/答案是 [ABC]。/, '答案是「' + correctText + '」。')
+                  .replace('先排除 A', '先排除「電腦被凍壞了」');
+        })
+      };
     });
-    var ex = document.createElement('div');
-    ex.className = 'explain';
-    var exTitle = document.createElement('strong'); exTitle.textContent = '一步一步講解：';
-    ex.appendChild(exTitle);
-    var ol = document.createElement('ol');
-    item.steps.forEach(function(s){ var li=document.createElement('li'); li.textContent=s; ol.appendChild(li); });
-    ex.appendChild(ol);
-    div.appendChild(ex);
-    quizBox.appendChild(div);
-  });
+    answers = new Array(quiz.length).fill(-1);
+    submitted = false;
+    quizBox.innerHTML = '';
+    quiz.forEach(function(item, qi){
+      var div = document.createElement('div');
+      div.className = 'quiz-q';
+      var h = document.createElement('h3'); h.textContent = item.q; div.appendChild(h);
+      item.opts.forEach(function(opt, oi){
+        var b = document.createElement('button');
+        b.className = 'opt'; b.setAttribute('aria-pressed','false');
+        b.innerHTML = '<span class="letter">' + letters[oi] + '</span><span></span>';
+        b.querySelectorAll('span')[1].textContent = opt;
+        b.addEventListener('click', function(){
+          if (submitted || locked) return;
+          answers[qi] = oi;
+          div.querySelectorAll('.opt').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+          b.setAttribute('aria-pressed','true');
+        });
+        div.appendChild(b);
+      });
+      var ex = document.createElement('div');
+      ex.className = 'explain';
+      var exTitle = document.createElement('strong'); exTitle.textContent = '一步一步講解：';
+      ex.appendChild(exTitle);
+      var ol = document.createElement('ol');
+      item.steps.forEach(function(s){ var li=document.createElement('li'); li.textContent=s; ol.appendChild(li); });
+      ex.appendChild(ol);
+      div.appendChild(ex);
+      quizBox.appendChild(div);
+    });
+    document.getElementById('scoreBox').classList.remove('show');
+    document.getElementById('quizRetry').style.display = 'none';
+    var warn = document.getElementById('quizWarn');
+    warn.className = 'feedback'; warn.textContent = '';
+  }
+  buildQuiz();
 
   var quizWarn = document.getElementById('quizWarn');
   document.getElementById('quizSubmit').addEventListener('click', function(){
@@ -644,14 +723,8 @@
     markDone('quiz');
   });
   document.getElementById('quizRetry').addEventListener('click', function(){
-    submitted = false;
-    answers = new Array(quiz.length).fill(-1);
-    quizBox.querySelectorAll('.opt').forEach(function(b){
-      b.classList.remove('correct','wrong'); b.setAttribute('aria-pressed','false');
-    });
-    quizBox.querySelectorAll('.explain').forEach(function(e){ e.classList.remove('show'); });
-    document.getElementById('scoreBox').classList.remove('show');
-    this.style.display = 'none';
+    if (locked) return;
+    buildQuiz(); /* 再試一次換一組隨機題目與選項順序 */
     document.getElementById('quiz').scrollIntoView({behavior:'smooth'});
   });
 
@@ -915,20 +988,14 @@
       b.classList.remove('open'); b.setAttribute('aria-expanded','false');
     });
     opened = 0;
+    shuffleVocab();
     beforeChoice = null;
     document.querySelectorAll('#beforeChoices .choice').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+    shuffleBeforeChoices();
     beforeText.value = '';
-    timelineCtrl.reset();
-    stepsCtrl.reset();
-    submitted = false;
-    answers = new Array(quiz.length).fill(-1);
-    quizBox.querySelectorAll('.opt').forEach(function(b){
-      b.classList.remove('correct','wrong'); b.setAttribute('aria-pressed','false');
-    });
-    quizBox.querySelectorAll('.explain').forEach(function(e){ e.classList.remove('show'); });
-    document.getElementById('scoreBox').classList.remove('show');
-    document.getElementById('quizRetry').style.display = 'none';
-    quizWarn.className = 'feedback'; quizWarn.textContent = '';
+    timelineCtrl.reshuffle();
+    stepsCtrl.reshuffle();
+    buildQuiz(); /* 重新作答換一組隨機題目與選項順序 */
     d1.value = ''; d2.value = '';
     for (var k in done) done[k] = false;
     refreshProgress();
