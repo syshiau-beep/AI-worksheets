@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>2-3 芝麻開門—通關密碼互動學習單</title>
+<style>
+:root{
+  --bg:#eef1ff; --card:#ffffff; --ink:#1b1e4b; --muted:#565b8c;
+  --blue:#2f5bff; --purple:#7b2ff7; --violet:#4b2bb3; --cyan:#00a8c8;
+  --line:#c9cffc; --soft:#e6e9ff; --soft2:#f3eaff;
+  --good:#0a7d4f; --good-bg:#e2f6ec; --bad:#c2274b; --bad-bg:#ffe9ef;
+  --warn:#9a5b00; --warn-bg:#fff3d6; --shadow:0 10px 30px rgba(59,47,180,.16);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#12122e;--card:#1d1d42;--ink:#f2f3ff;--muted:#b9bce6;--line:#3d3f7d;--soft:#27275a;--soft2:#33245e;--good:#5ee0a8;--good-bg:#123c2c;--bad:#ff93ad;--bad-bg:#4a1830;--warn:#ffd27a;--warn-bg:#4a3810;--shadow:0 10px 30px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,textarea{font:inherit}
+button{min-height:48px;cursor:pointer}
+.wrap{max-width:920px;margin:0 auto;padding:18px 16px 64px}
+/* progress */
+.progressbar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:3px solid var(--line);padding:10px 16px calc(10px)}
+.progressbar .inner{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.progressbar .label{font-weight:800;white-space:nowrap;color:var(--violet)}
+@media(prefers-color-scheme:dark){.progressbar .label{color:#c9b8ff}}
+.track{flex:1;height:16px;background:var(--soft);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:99px;transition:width .35s ease}
+.pct{font-weight:900;min-width:52px;text-align:right;color:var(--purple)}
+@media(prefers-color-scheme:dark){.pct{color:#d6c2ff}}
+/* hero */
+.hero{margin-top:18px;background:linear-gradient(135deg,#2347d8,#7b2ff7 70%,#a855f7);color:#fff;border-radius:28px;padding:30px 26px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"🔑";position:absolute;right:8px;bottom:-18px;font-size:120px;opacity:.22;transform:rotate(-18deg)}
+.chapter{display:inline-block;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.55);padding:3px 14px;border-radius:99px;font-weight:800;font-size:17px}
+.hero h1{font-size:clamp(32px,6vw,48px);line-height:1.25;margin:14px 0 8px}
+.hero p{margin:0;font-size:20px;max-width:640px}
+.hero .door{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.hero .door span{background:#fff;color:#3b2bb3;font-weight:900;padding:7px 16px;border-radius:99px;font-size:18px}
+/* cards */
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:24px 22px;margin-top:22px;box-shadow:var(--shadow)}
+.card h2{font-size:27px;line-height:1.35;margin:0 0 6px;color:var(--violet)}
+@media(prefers-color-scheme:dark){.card h2{color:#d6c2ff}}
+.card h3{font-size:22px;margin:20px 0 8px}
+.sub{color:var(--muted);margin:0 0 14px}
+.score-tag{float:right;background:var(--soft2);color:var(--purple);border:2px solid var(--line);font-weight:900;border-radius:99px;padding:2px 14px;font-size:17px}
+@media(prefers-color-scheme:dark){.score-tag{color:#e2d4ff}}
+/* identity */
+.id-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:14px}
+@media(max-width:640px){.id-grid{grid-template-columns:1fr 1fr}.id-grid .name-field{grid-column:1/-1}}
+.field label{display:block;font-weight:900;margin-bottom:6px;font-size:19px}
+.field label .req{color:var(--bad)}
+.field input{width:100%;min-height:56px;border:2.5px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--bg);color:var(--ink);font-size:20px}
+.field input:focus{outline:3px solid var(--purple);outline-offset:1px;border-color:var(--purple)}
+.field input.missing{border-color:var(--bad);background:var(--bad-bg)}
+/* video */
+.video{position:relative;aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tip{background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:12px 16px;font-weight:700;margin-top:14px}
+@media(prefers-color-scheme:dark){.tip{color:var(--warn)}}
+/* concept */
+.concepts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+@media(max-width:640px){.concepts{grid-template-columns:1fr}}
+.concept{border-radius:18px;padding:18px;border:2.5px solid var(--line)}
+.concept.sup{background:var(--soft)}
+.concept.unsup{background:var(--soft2)}
+.concept .big{font-size:24px;font-weight:900}
+.concept p{margin:6px 0 0}
+.keyline{background:linear-gradient(90deg,var(--soft),var(--soft2));border-radius:14px;padding:14px 18px;font-weight:800;margin-top:16px;font-size:20px}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 6px}
+.chip{min-height:54px;padding:10px 20px;border-radius:99px;border:2.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:19px}
+.chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border-color:transparent}
+.chip:disabled{opacity:.55;cursor:default}
+.count-note{font-weight:800;color:var(--purple)}
+@media(prefers-color-scheme:dark){.count-note{color:#d6c2ff}}
+.ball{font-size:64px;text-align:center;line-height:1.1}
+/* matching + quiz */
+.q{border:2px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+.q .qtext{font-weight:800;font-size:20px;margin:0 0 12px}
+.q .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;font-weight:900;margin-right:8px;font-size:18px;vertical-align:-6px}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+@media(max-width:520px){.opts.two{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:56px;padding:12px 16px;border-radius:14px;border:2.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:19px;width:100%}
+.opt .mark{flex:none;width:26px;height:26px;border-radius:50%;border:3px solid var(--muted);display:inline-block}
+.opt[aria-checked="true"]{border-color:var(--purple);background:var(--soft2)}
+.opt[aria-checked="true"] .mark{background:var(--purple);border-color:var(--purple);box-shadow:inset 0 0 0 4px var(--card)}
+.opt:disabled{opacity:.75;cursor:default}
+textarea{width:100%;min-height:130px;border:2.5px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.6;resize:vertical}
+textarea:focus{outline:3px solid var(--purple);outline-offset:1px}
+/* actions */
+.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
+.btn{flex:1;min-width:220px;min-height:64px;border-radius:16px;border:none;font-size:21px;font-weight:900;padding:14px 20px}
+.btn.primary{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;box-shadow:var(--shadow)}
+.btn.secondary{background:var(--card);color:var(--purple);border:3px solid var(--purple)}
+@media(prefers-color-scheme:dark){.btn.secondary{color:#e2d4ff}}
+.btn:disabled{opacity:.5;cursor:default}
+.notice{display:none;border-radius:14px;padding:14px 18px;font-weight:800;margin-top:18px}
+.notice.show{display:block}
+.notice.err{background:var(--bad-bg);color:var(--bad)}
+.notice.warnbox{background:var(--warn-bg);color:var(--warn)}
+/* report */
+#report{display:none}
+#report.show{display:block}
+.report-head{text-align:center;background:linear-gradient(135deg,#2347d8,#7b2ff7);color:#fff;border-radius:22px;padding:26px 18px}
+.report-head .who{font-size:20px;font-weight:800;opacity:.95}
+.report-head .total{font-size:76px;font-weight:900;line-height:1.1}
+.report-head .grade{display:inline-block;background:#fff;color:#3b2bb3;font-weight:900;border-radius:99px;padding:4px 20px;font-size:20px}
+.report-head .msg{margin-top:12px;font-size:19px}
+.sec-scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+@media(max-width:640px){.sec-scores{grid-template-columns:1fr}}
+.sec-score{background:var(--soft);border-radius:16px;padding:16px;text-align:center}
+.sec-score .t{font-weight:800;color:var(--muted)}
+.sec-score .s{font-size:34px;font-weight:900;color:var(--violet)}
+@media(prefers-color-scheme:dark){.sec-score .s{color:#e2d4ff}}
+.review{border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:12px}
+.review.ok{border-color:var(--good);background:var(--good-bg)}
+.review.no{border-color:var(--bad);background:var(--bad-bg)}
+.review .rt{font-weight:900;font-size:20px}
+.review p{margin:6px 0 0}
+.teacher{background:var(--warn-bg);border-radius:16px;padding:16px 18px;margin-top:14px}
+.teacher p{margin:6px 0;white-space:pre-wrap;word-break:break-word}
+footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="progressbar" aria-label="作答進度">
+  <div class="inner">
+    <span class="label">作答進度</span>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <span class="pct" id="pct">0%</span>
+  </div>
+</div>
+
+<main class="wrap">
+  <header class="hero">
+    <span class="chapter">第二章・從不同中發現相同｜2-3</span>
+    <h1>芝麻開門—通關密碼</h1>
+    <p>關鍵字與標籤：AI 要先拿到「答案貼紙」，還是自己找相似？這一課，我們來分清楚監督式與非監督式學習。</p>
+    <div class="door"><span>🗝️ 關鍵字</span><span>🏷️ 標籤</span><span>✅ 有答案</span><span>🧩 自己分群</span></div>
+  </header>
+
+  <!-- 身分 -->
+  <section class="card" id="idCard">
+    <h2>先填你的資料</h2>
+    <p class="sub">班級、座號、姓名都要填，成績單和下載檔案會用這三項。</p>
+    <div class="id-grid">
+      <div class="field"><label for="cls">班級 <span class="req">＊必填</span></label><input id="cls" type="text" placeholder="例：801" autocomplete="off"></div>
+      <div class="field"><label for="seat">座號 <span class="req">＊必填</span></label><input id="seat" type="text" inputmode="numeric" placeholder="例：05" autocomplete="off"></div>
+      <div class="field name-field"><label for="name">姓名 <span class="req">＊必填</span></label><input id="name" type="text" placeholder="請輸入姓名" autocomplete="off"></div>
+    </div>
+  </section>
+
+  <!-- 影片 -->
+  <section class="card">
+    <h2>看影片：標籤給多少，學法就不一樣</h2>
+    <p class="sub">影片程度比較深，<strong>只看前段概念就好</strong>：聽懂「有標籤的答案」和「沒有標籤」有什麼不同，就可以先暫停，開始作答。</p>
+    <div class="video">
+      <iframe src="https://www.youtube-nocookie.com/embed/8w1lDGaoFTI" title="學習的種類：標籤給多少" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <div class="tip">⏸️ 老師小提醒：這一課不用把整支影片看完。先抓住一句話——「標籤，就是事先給好的答案。」</div>
+
+    <h3>兩個詞，先分清楚</h3>
+    <div class="keyline">🏷️ 標籤＝答案貼紙（這張是貓、那封是垃圾郵件）<br>🗝️ 關鍵字＝通關密碼（用幾個特徵，把目標認出來）</div>
+
+    <div class="concepts">
+      <div class="concept sup">
+        <div class="big">✅ 監督式學習</div>
+        <p><strong>有標籤、有答案。</strong>老師先把範例貼好答案，AI 照著學，之後遇到新題目，自己判斷答案。</p>
+        <p>例：先標好貓／狗照片，AI 再分辨新照片。</p>
+      </div>
+      <div class="concept unsup">
+        <div class="big">🧩 非監督式學習</div>
+        <p><strong>沒標籤、沒答案。</strong>沒有人先告訴 AI 分類，它自己看哪些資料長得像，把相似的分成一群。</p>
+        <p>例：沒給類別，AI 把顧客依購買習慣自動分群。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- A 籃球通關密碼 -->
+  <section class="card" id="secA">
+    <span class="score-tag">20 分</span>
+    <h2>活動一｜幫籃球想通關密碼</h2>
+    <p class="sub">洞穴的門只認「籃球」。請選出 <strong>4 個</strong>最能把籃球和其他東西分開的關鍵字，組合成通關密碼。每選對一個得 5 分。關鍵字選項每次開啟都會隨機排列、隨機抽換。</p>
+    <div class="ball" aria-hidden="true">🏀</div>
+    <div class="chips" id="ballChips" role="group" aria-label="籃球關鍵字選項"></div>
+    <p class="count-note" id="ballCount">已選 0 / 4 個關鍵字</p>
+  </section>
+
+  <!-- B 標籤判斷配對 -->
+  <section class="card" id="secB">
+    <span class="score-tag">32 分</span>
+    <h2>活動二｜標籤判斷配對</h2>
+    <p class="sub">判斷每個情境是「監督式（有標籤答案）」還是「非監督式（無標籤）」。共 8 題，每題 4 分。題目從題庫隨機抽出，題序與選項順序每次都不同。</p>
+    <div id="matchList"></div>
+  </section>
+
+  <!-- C 小測驗 -->
+  <section class="card" id="secC">
+    <span class="score-tag">48 分</span>
+    <h2>小測驗｜6 題挑戰</h2>
+    <p class="sub">每題 8 分，選出最正確的答案。題目從題庫隨機抽出，題序與選項順序每次開啟都會洗牌。</p>
+    <div id="quizList"></div>
+  </section>
+
+  <!-- D 討論 -->
+  <section class="card" id="secD">
+    <span class="score-tag">教師批改</span>
+    <h2>想一想｜討論題</h2>
+    <p class="sub">這兩題不計入 100 分，由老師批改。寫得越具體越好，至少各寫一句完整的理由。</p>
+    <h3>討論 1：幫「珍珠奶茶」想通關密碼</h3>
+    <p class="sub">寫出 3 個關鍵字，並說明為什麼這 3 個關鍵字合起來，能把珍珠奶茶和其他飲料分開。</p>
+    <textarea id="disc1" placeholder="例：關鍵字是……、……、……。因為……"></textarea>
+    <h3>討論 2：標籤貼錯了，會發生什麼事？</h3>
+    <p class="sub">如果老師把很多「貓」的照片標成「狗」，AI 學完之後會怎樣？請舉一個生活中的例子說明。</p>
+    <textarea id="disc2" placeholder="我覺得 AI 會……，例如……"></textarea>
+  </section>
+
+  <div class="notice" id="notice" role="alert"></div>
+
+  <div class="actions">
+    <button class="btn primary" id="submitBtn" type="button">送出批改，看成績單</button>
+    <button class="btn secondary" id="downloadBtn" type="button" disabled>下載作答與成績檔案</button>
+    <button class="btn secondary" id="retryBtn" type="button">重新作答（重新隨機出題）</button>
+  </div>
+  <p class="sub" style="margin-top:10px">下載檔案會包含你的班級、座號、姓名、這一次實際抽到的每一題與選項內容、你的作答和成績單；檔名也會帶上這三項，方便老師收檔案。按「重新作答」會保留班級、座號、姓名，清空作答並重新隨機抽題、洗牌選項。</p>
+
+  <!-- 成績單 -->
+  <section class="card" id="report" aria-live="polite"></section>
+
+  <footer>《和 AI 做朋友》相識篇（國中階段）・2-3 芝麻開門—通關密碼</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+
+/* ---------- 隨機工具 ---------- */
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+function sample(arr,n){return shuffle(arr).slice(0,n);}
+
+/* ---------- 題庫（每次開啟隨機抽題、洗牌） ---------- */
+/* 活動一關鍵字庫：正確 6 個、干擾 9 個，每次抽 4 正確＋6 干擾共 10 個洗牌顯示 */
+var BALL_OK=["橘色球面","黑色弧線","圓形、可以彈跳","投入籃框得分","表面有顆粒紋路","在球場上運球前進"];
+var BALL_NO=["有羽毛","方形平面","會游泳","長在樹上","用來寫字","有一對翅膀","會自己發光","可以當食物吃","有四個輪子"];
+/* 活動二題庫 12 題（監督式 6＋非監督式 6），每次各抽 4 題共 8 題 */
+var MATCH_BANK=[
+ {q:"老師先標好 1,000 張「貓／狗」照片，AI 學完後分辨一張新照片。",a:"sup",why:"範例事先貼好答案標籤，AI 照著學新題目，是監督式。"},
+ {q:"沒有人告訴 AI 類別，它把顧客依購買習慣自動分成幾群。",a:"unsup",why:"沒有標籤答案，AI 自己找相似並分群，是非監督式。"},
+ {q:"用已經標好「垃圾郵件／正常郵件」的信件，訓練郵件過濾器。",a:"sup",why:"訓練資料帶有正確答案標籤，是監督式。"},
+ {q:"把一堆沒有標籤的新聞，自動分成主題相近的幾堆。",a:"unsup",why:"沒給類別，靠相似程度分群，是非監督式。"},
+ {q:"用過去「坪數＋成交價」的紀錄，預測一間新房子的價格。",a:"sup",why:"過去紀錄附有正確價格這個答案，是監督式。"},
+ {q:"播放清單沒有標曲風，AI 依節奏快慢把相似的歌自動分組。",a:"unsup",why:"沒有曲風標籤，AI 自己依相似程度分組，是非監督式。"},
+ {q:"醫生先標好 X 光片「有肺炎／沒肺炎」，AI 學完後判讀新片子。",a:"sup",why:"醫生給的判斷就是標籤答案，是監督式。"},
+ {q:"沒人先定義類別，AI 從一堆照片裡自己找出長得像的幾群。",a:"unsup",why:"沒有答案標籤、自己找相似分群，是非監督式。"},
+ {q:"用醫生標好「正常／異常」的心電圖，訓練 AI 提醒醫生注意異常。",a:"sup",why:"心電圖事先標好正常或異常這個答案，是監督式。"},
+ {q:"沒有人給類別，AI 把圖書館借閱紀錄依相似的閱讀興趣分成幾群。",a:"unsup",why:"沒有標籤答案，AI 自己找相似並分群，是非監督式。"},
+ {q:"老師先把作文標好「敘事文／說明文」，AI 學完後分類一篇新作文。",a:"sup",why:"範例事先貼好文體標籤，AI 照著學，是監督式。"},
+ {q:"沒有先定義類別，AI 把社群貼文依用詞相似程度分成幾群。",a:"unsup",why:"沒給類別，靠相似程度分群，是非監督式。"}
+];
+/* 小測驗題庫 9 題，每次隨機抽 6 題，選項洗牌 */
+var QUIZ_BANK=[
+ {q:"在機器學習裡，「標籤」指的是什麼？",
+  opts:["貼在商品上的價格牌","事先給好的答案或類別","電腦的開機密碼","檔案的儲存位置"],a:1,
+  why:"標籤就是答案貼紙，例如「這張是貓」「這封是垃圾郵件」。"},
+ {q:"監督式學習最需要什麼樣的資料？",
+  opts:["完全沒有整理的資料","數量越少越好的資料","附有正確答案標籤的範例","只有圖片、沒有文字的資料"],a:2,
+  why:"監督式要靠有標籤的範例來學，沒有答案就無法對照學習。"},
+ {q:"非監督式學習主要在做什麼事？",
+  opts:["背下老師給的標準答案","找出相似之處，把資料分群","把所有資料刪掉重來","猜測考試題目"],a:1,
+  why:"沒有標籤時，AI 靠「哪些長得像」把資料分成一群一群。"},
+ {q:"只用「圓形」當籃球的通關密碼，問題出在哪裡？",
+  opts:["圓形太難寫","太多東西都是圓的，分不出籃球","籃球不是圓的","關鍵字只能用英文"],a:1,
+  why:"關鍵字太籠統，橘子、地球、足球都符合，門會放錯東西進來；要組合幾個特徵才夠精準。"},
+ {q:"下列哪一個是監督式學習的例子？",
+  opts:["沒給類別，讓 AI 把歌曲自動分群","用標好分數的作文，訓練 AI 幫新作文評分","把沒標籤的新聞分成相似主題","讓 AI 自己找顧客的相似之處"],a:1,
+  why:"作文事先標好分數（答案），AI 照著學評分，是監督式；其他三個都沒有標籤。"},
+ {q:"如果訓練資料的標籤很多都貼錯，AI 學完後最可能怎樣？",
+  opts:["完全不受影響","自動把錯誤全部修正","跟著學錯，判斷也跟著錯","變得更聰明"],a:2,
+  why:"AI 照著標籤學，答案貼錯，它學到的規則就會錯，之後的判斷也會錯。"},
+ {q:"下列哪一組關鍵字，最能把「貓」和其他動物分開？",
+  opts:["會呼吸、有眼睛","四條腿、會喵喵叫、有鬍鬚","圓形、紅色","會游泳、有翅膀"],a:1,
+  why:"關鍵字要夠有代表性：四條腿加上喵喵叫和鬍鬚，合起來幾乎只有貓符合。"},
+ {q:"非監督式學習分好群之後，每一群的名稱通常怎麼決定？",
+  opts:["AI 自己知道正確名稱","人看完每一群的特徵後再命名","電腦隨機取名，而且不能改","不需要理解每一群是什麼"],a:1,
+  why:"AI 只負責把相似的分在一起，群組代表什麼意思，要由人看過特徵後命名。"},
+ {q:"想用監督式學習訓練 AI 分辨蘋果和橘子，第一步應該做什麼？",
+  opts:["隨便丟一堆照片，什麼都不標","先把照片標好「蘋果／橘子」再給 AI 學","把照片全部刪掉","讓 AI 自己分群，分完也不檢查"],a:1,
+  why:"監督式需要有標籤答案的範例，先標好蘋果和橘子，AI 才能照著學。"}
+];
+
+/* ---------- 狀態（BALL / MATCH / QUIZ 為本次隨機抽到的題目） ---------- */
+var BALL=[], MATCH=[], QUIZ=[];
+var ballSel={}, matchSel={}, quizSel={}, submitted=false, reportData=null, warnOnce=false;
+
+/* ---------- 活動一 ---------- */
+function buildBall(){
+  var chipsBox=$("ballChips");
+  chipsBox.innerHTML="";
+  BALL.forEach(function(item,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="chip"; b.textContent=item.t;
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",function(){
+      if(submitted)return;
+      if(ballSel[i]){delete ballSel[i];b.setAttribute("aria-pressed","false");}
+      else{
+        if(Object.keys(ballSel).length>=4){showNotice("warnbox","通關密碼最多選 4 個關鍵字。想換一個，先取消已選的。");return;}
+        ballSel[i]=true;b.setAttribute("aria-pressed","true");
+      }
+      hideNotice(); updateBall(); updateProgress();
+    });
+    chipsBox.appendChild(b);
+  });
+}
+function updateBall(){$("ballCount").textContent="已選 "+Object.keys(ballSel).length+" / 4 個關鍵字";}
+
+/* ---------- 活動二 / 小測驗（共用選項按鈕） ---------- */
+function buildQuestions(boxId,items,optsFn,store,prefix){
+  var box=$(boxId);
+  box.innerHTML="";
+  items.forEach(function(item,qi){
+    var div=document.createElement("div");div.className="q";
+    var p=document.createElement("p");p.className="qtext";
+    p.innerHTML='<span class="num">'+(qi+1)+'</span>';
+    p.appendChild(document.createTextNode(item.q));
+    div.appendChild(p);
+    var opts=document.createElement("div");
+    opts.className="opts"+(optsFn(item).length===2?" two":"");
+    opts.setAttribute("role","radiogroup");
+    opts.setAttribute("aria-label",prefix+"第 "+(qi+1)+" 題");
+    optsFn(item).forEach(function(o,oi){
+      var b=document.createElement("button");
+      b.type="button";b.className="opt";b.setAttribute("role","radio");b.setAttribute("aria-checked","false");
+      b.innerHTML='<span class="mark" aria-hidden="true"></span>';
+      b.appendChild(document.createTextNode(o.label));
+      b.addEventListener("click",function(){
+        if(submitted)return;
+        store[qi]=o.value;
+        var sibs=opts.querySelectorAll(".opt");
+        for(var k=0;k<sibs.length;k++)sibs[k].setAttribute("aria-checked","false");
+        b.setAttribute("aria-checked","true");
+        hideNotice(); updateProgress();
+      });
+      opts.appendChild(b);
+    });
+    div.appendChild(opts); box.appendChild(div);
+  });
+}
+/* ---------- 隨機出題：每次開啟／重新作答都重新抽題、洗牌 ---------- */
+function initRound(){
+  ballSel={}; matchSel={}; quizSel={};
+  submitted=false; reportData=null; warnOnce=false;
+  /* 活動一：抽 4 個正確關鍵字＋6 個干擾關鍵字，洗牌排列 */
+  BALL=shuffle(
+    sample(BALL_OK,4).map(function(t){return{t:t,ok:true};})
+    .concat(sample(BALL_NO,6).map(function(t){return{t:t,ok:false};}))
+  );
+  /* 活動二：監督式、非監督式各抽 4 題，題序洗牌，每題選項順序洗牌 */
+  var supPool=MATCH_BANK.filter(function(x){return x.a==="sup";});
+  var unsupPool=MATCH_BANK.filter(function(x){return x.a==="unsup";});
+  MATCH=shuffle(sample(supPool,4).concat(sample(unsupPool,4))).map(function(item){
+    return {q:item.q,a:item.a,why:item.why,opts:shuffle([
+      {label:"✅ 監督式（有標籤答案）",value:"sup"},
+      {label:"🧩 非監督式（無標籤）",value:"unsup"}
+    ])};
+  });
+  /* 小測驗：抽 6 題，題序洗牌，每題選項洗牌並重算正確答案位置 */
+  QUIZ=sample(QUIZ_BANK,6).map(function(item){
+    var order=shuffle(item.opts.map(function(_,i){return i;}));
+    return {q:item.q,why:item.why,
+      opts:order.map(function(i){return item.opts[i];}),
+      a:order.indexOf(item.a)};
+  });
+  buildBall();
+  buildQuestions("matchList",MATCH,function(item){return item.opts;},matchSel,"標籤判斷");
+  buildQuestions("quizList",QUIZ,function(item){
+    return item.opts.map(function(t,i){return{label:"ABCD"[i]+"．"+t,value:i};});
+  },quizSel,"小測驗");
+  /* 重置畫面：保留班級、座號、姓名，清空討論與成績單 */
+  $("disc1").value=""; $("disc2").value="";
+  ["cls","seat","name","disc1","disc2"].forEach(function(id){$(id).readOnly=false;});
+  var rep=$("report"); rep.className="card"; rep.innerHTML="";
+  $("submitBtn").disabled=false; $("submitBtn").textContent="送出批改，看成績單";
+  $("downloadBtn").disabled=true;
+  hideNotice(); updateBall(); updateProgress();
+}
+
+/* ---------- 進度 ---------- */
+var TOTAL_UNITS=3+1+8+6+2; /* 身分3＋活動一1＋活動二8＋小測驗6＋討論2 */
+function doneUnits(){
+  var n=0;
+  ["cls","seat","name"].forEach(function(id){if($(id).value.trim())n++;});
+  if(Object.keys(ballSel).length===4)n++;
+  n+=Object.keys(matchSel).length+Object.keys(quizSel).length;
+  if($("disc1").value.trim())n++;
+  if($("disc2").value.trim())n++;
+  return n;
+}
+function updateProgress(){
+  var pct=Math.round(doneUnits()/TOTAL_UNITS*100);
+  $("fill").style.width=pct+"%"; $("pct").textContent=pct+"%";
+}
+["cls","seat","name","disc1","disc2"].forEach(function(id){
+  $(id).addEventListener("input",function(){$(id).classList.remove("missing");updateProgress();});
+});
+updateProgress();
+
+/* ---------- 提示 ---------- */
+function showNotice(kind,msg){var n=$("notice");n.className="notice show "+kind;n.textContent=msg;}
+function hideNotice(){$("notice").className="notice";}
+
+/* ---------- 批改 ---------- */
+function gradeOf(s){
+  if(s>=90)return["A+ 優秀","通關密碼完全破解，你已經分得清有標籤和沒標籤了！"];
+  if(s>=80)return["A 良好","觀念很穩，再看一下錯題講解就滿分了。"];
+  if(s>=70)return["B 不錯","大方向對了，錯題多半是把兩種學法搞混。"];
+  if(s>=60)return["C 及格","先記住：有答案貼紙＝監督式，沒答案自己分群＝非監督式。"];
+  return["D 再加油","回頭看影片前段和上方兩個概念框，再挑戰一次。"];
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+$("submitBtn").addEventListener("click",function(){
+  if(submitted)return;
+  var missing=[];
+  [["cls","班級"],["seat","座號"],["name","姓名"]].forEach(function(pair){
+    var el=$(pair[0]);
+    if(!el.value.trim()){el.classList.add("missing");missing.push(pair[1]);}
+  });
+  if(missing.length){
+    showNotice("err","還沒填："+missing.join("、")+"。填好才能送出批改。");
+    $("idCard").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+  var unanswered=[];
+  if(Object.keys(ballSel).length<4)unanswered.push("活動一關鍵字未選滿 4 個");
+  var mMiss=MATCH.length-Object.keys(matchSel).length;
+  if(mMiss)unanswered.push("活動二還有 "+mMiss+" 題未答");
+  var qMiss=QUIZ.length-Object.keys(quizSel).length;
+  if(qMiss)unanswered.push("小測驗還有 "+qMiss+" 題未答");
+  if(!$("disc1").value.trim()||!$("disc2").value.trim())unanswered.push("討論題未寫完");
+  if(unanswered.length&&!warnOnce){
+    warnOnce=true;
+    showNotice("warnbox","提醒："+unanswered.join("；")+"。未答的題目以 0 分計算。確定要送出，請再按一次「送出批改」。");
+    return;
+  }
+  doGrade();
+});
+
+function doGrade(){
+  submitted=true; hideNotice();
+  /* A */
+  var aScore=0,aPicked=[],aCorrect=[];
+  BALL.forEach(function(item,i){
+    if(item.ok)aCorrect.push(item.t);
+    if(ballSel[i]){aPicked.push(item.t);if(item.ok)aScore+=5;}
+  });
+  /* B */
+  var bScore=0,bRows=[];
+  MATCH.forEach(function(item,i){
+    var mine=matchSel[i], ok=mine===item.a;
+    if(ok)bScore+=4;
+    bRows.push({q:item.q,mine:mine,ans:item.a,ok:ok,why:item.why,optsVals:item.opts.map(function(o){return o.value;})});
+  });
+  /* C */
+  var cScore=0,cRows=[];
+  QUIZ.forEach(function(item,i){
+    var mine=quizSel[i], ok=mine===item.a;
+    if(ok)cScore+=8;
+    cRows.push({q:item.q,opts:item.opts,mine:mine,ans:item.a,ok:ok,why:item.why});
+  });
+  var total=aScore+bScore+cScore;
+  var g=gradeOf(total);
+  reportData={cls:$("cls").value.trim(),seat:$("seat").value.trim(),name:$("name").value.trim(),
+    aScore:aScore,bScore:bScore,cScore:cScore,total:total,grade:g[0],msg:g[1],
+    aPicked:aPicked,aCorrect:aCorrect,aShown:BALL.map(function(x){return x.t;}),bRows:bRows,cRows:cRows,
+    disc1:$("disc1").value.trim(),disc2:$("disc2").value.trim()};
+
+  var supLabel="監督式（有標籤答案）",unsupLabel="非監督式（無標籤）";
+  var html="";
+  html+='<div class="report-head"><div class="who">'+esc(reportData.cls)+' 班・'+esc(reportData.seat)+' 號・'+esc(reportData.name)+' 的成績單</div>'
+      +'<div class="total">'+total+' 分</div><span class="grade">等第 '+esc(g[0])+'</span>'
+      +'<div class="msg">'+esc(g[1])+'</div></div>';
+  html+='<div class="sec-scores">'
+      +'<div class="sec-score"><div class="t">活動一 籃球通關密碼</div><div class="s">'+aScore+' / 20</div></div>'
+      +'<div class="sec-score"><div class="t">活動二 標籤判斷配對</div><div class="s">'+bScore+' / 32</div></div>'
+      +'<div class="sec-score"><div class="t">小測驗 6 題</div><div class="s">'+cScore+' / 48</div></div></div>';
+
+  html+="<h3>逐題講解</h3>";
+  var aOk=aScore===20;
+  html+='<div class="review '+(aOk?"ok":"no")+'"><div class="rt">'+(aOk?"✔":"✘")+' 活動一：籃球通關密碼（'+aScore+' / 20 分）</div>'
+      +"<p>你選的關鍵字："+esc(aPicked.length?aPicked.join("、"):"（未選）")+"</p>"
+      +"<p>正確的 4 個關鍵字："+esc(aCorrect.join("、"))+"</p>"
+      +"<p>講解：關鍵字要能把籃球和其他東西分開。上面 4 個正確關鍵字合起來，幾乎只有籃球符合；羽毛、翅膀、游泳這類和籃球無關的特徵，選了就浪費密碼位置。</p></div>";
+
+  bRows.forEach(function(r,i){
+    html+='<div class="review '+(r.ok?"ok":"no")+'"><div class="rt">'+(r.ok?"✔":"✘")+' 活動二 第 '+(i+1)+' 題（'+(r.ok?4:0)+' / 4 分）</div>'
+        +"<p>"+esc(r.q)+"</p>"
+        +"<p>你的答案："+(r.mine?(r.mine==="sup"?supLabel:unsupLabel):"（未作答）")+"｜正確答案："+(r.ans==="sup"?supLabel:unsupLabel)+"</p>"
+        +"<p>講解："+esc(r.why)+"</p></div>";
+  });
+  cRows.forEach(function(r,i){
+    html+='<div class="review '+(r.ok?"ok":"no")+'"><div class="rt">'+(r.ok?"✔":"✘")+' 小測驗 第 '+(i+1)+' 題（'+(r.ok?8:0)+' / 8 分）</div>'
+        +"<p>"+esc(r.q)+"</p>"
+        +"<p>你的答案："+(r.mine===undefined?"（未作答）":"ABCD"[r.mine]+"．"+esc(r.opts[r.mine]))
+        +"｜正確答案："+"ABCD"[r.ans]+"．"+esc(r.opts[r.ans])+"</p>"
+        +"<p>講解："+esc(r.why)+"</p></div>";
+  });
+
+  html+='<div class="teacher"><div class="rt" style="font-weight:900;font-size:20px">✏️ 討論題（教師批改，不計入 100 分）</div>'
+      +"<p><strong>討論 1（珍珠奶茶通關密碼）：</strong>"+esc(reportData.disc1||"（未作答）")+"</p>"
+      +"<p><strong>討論 2（標籤貼錯的後果）：</strong>"+esc(reportData.disc2||"（未作答）")+"</p></div>";
+
+  html+='<div class="actions"><button class="btn primary" type="button" id="dlInReport">下載作答與成績檔案</button>'
+      +'<button class="btn secondary" type="button" id="retryInReport">重新作答（重新隨機出題）</button></div>';
+
+  var rep=$("report"); rep.innerHTML=html; rep.className="card show";
+  $("dlInReport").addEventListener("click",downloadFile);
+  $("retryInReport").addEventListener("click",retryRound);
+  $("downloadBtn").disabled=false;
+  $("submitBtn").disabled=true; $("submitBtn").textContent="已送出批改";
+  /* 鎖定作答區 */
+  var lock=document.querySelectorAll(".chip,.opt");
+  for(var k=0;k<lock.length;k++)lock[k].disabled=true;
+  ["cls","seat","name","disc1","disc2"].forEach(function(id){$(id).readOnly=true;});
+  updateProgress();
+  rep.scrollIntoView({behavior:"smooth"});
+}
+
+/* ---------- 下載 ---------- */
+function safe(s){return s.replace(/[\\/:*?"<>|\s]+/g,"_");}
+function downloadFile(){
+  if(!reportData){showNotice("warnbox","請先送出批改，成績單出來後就能下載含成績的檔案。");return;}
+  var r=reportData,supLabel="監督式（有標籤答案）",unsupLabel="非監督式（無標籤）";
+  var lines=[];
+  lines.push("2-3 芝麻開門—通關密碼 互動學習單");
+  lines.push("班級："+r.cls+"　座號："+r.seat+"　姓名："+r.name);
+  lines.push("");
+  lines.push("===== 成績單（滿分 100 分）=====");
+  lines.push("總分："+r.total+" 分　等第："+r.grade);
+  lines.push("活動一 籃球通關密碼："+r.aScore+" / 20 分");
+  lines.push("活動二 標籤判斷配對："+r.bScore+" / 32 分");
+  lines.push("小測驗 6 題："+r.cScore+" / 48 分");
+  lines.push("討論題：教師批改（不計入 100 分）");
+  lines.push("");
+  lines.push("===== 活動一：籃球通關密碼 =====");
+  lines.push("本次關鍵字選項（隨機排列）："+r.aShown.join("、"));
+  lines.push("我選的關鍵字："+(r.aPicked.length?r.aPicked.join("、"):"（未選）"));
+  lines.push("正確關鍵字："+r.aCorrect.join("、"));
+  lines.push("");
+  lines.push("===== 活動二：標籤判斷配對 =====");
+  r.bRows.forEach(function(row,i){
+    lines.push((i+1)+". "+row.q);
+    lines.push("   本次選項順序："+row.optsVals.map(function(v){return v==="sup"?supLabel:unsupLabel;}).join("／"));
+    lines.push("   我的答案："+(row.mine?(row.mine==="sup"?supLabel:unsupLabel):"（未作答）")
+      +"｜正確答案："+(row.ans==="sup"?supLabel:unsupLabel)+"｜"+(row.ok?"✔ 答對":"✘ 答錯"));
+    lines.push("   講解："+row.why);
+  });
+  lines.push("");
+  lines.push("===== 小測驗 6 題 =====");
+  r.cRows.forEach(function(row,i){
+    lines.push((i+1)+". "+row.q);
+    lines.push("   本次選項："+row.opts.map(function(t,k){return "ABCD"[k]+"．"+t;}).join("　"));
+    lines.push("   我的答案："+(row.mine===undefined?"（未作答）":"ABCD"[row.mine]+"．"+row.opts[row.mine])
+      +"｜正確答案："+"ABCD"[row.ans]+"．"+row.opts[row.ans]+"｜"+(row.ok?"✔ 答對":"✘ 答錯"));
+    lines.push("   講解："+row.why);
+  });
+  lines.push("");
+  lines.push("===== 討論題（教師批改）=====");
+  lines.push("討論 1（幫珍珠奶茶想通關密碼）：");
+  lines.push(r.disc1||"（未作答）");
+  lines.push("討論 2（標籤貼錯的後果）：");
+  lines.push(r.disc2||"（未作答）");
+  var blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="2-3芝麻開門通關密碼_"+safe(r.cls)+"班_"+safe(r.seat)+"號_"+safe(r.name)+".txt";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+$("downloadBtn").addEventListener("click",downloadFile);
+
+/* ---------- 重新作答：保留身分，重新隨機抽題洗牌 ---------- */
+function retryRound(){
+  initRound();
+  $("secA").scrollIntoView({behavior:"smooth"});
+}
+$("retryBtn").addEventListener("click",retryRound);
+
+/* 首次開啟即隨機出題 */
+initRound();
+})();
+</script>
+
+<!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->
+<script src="config.js"></script>
+<script>
+(function(){
+  var WORKSHEET_NAME = "2-3 芝麻開門—探聽通關密碼";
+  var lastSignature = "";
+  function val(ids){
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el && el.value) return String(el.value).trim();
+    }
+    return "";
+  }
+  function scoreText(){
+    var ids = ["total-score","scoreBig"];
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el){
+        var t = (el.innerText || el.textContent || "").trim();
+        var m = t.match(/(\d+(?:\.\d+)?)/);
+        // 成績區必須是看得見的（送出批改後才顯示）
+        var box = el, visible = true;
+        while (box && box !== document.body){
+          var s = window.getComputedStyle(box);
+          if (s.display === "none" || s.visibility === "hidden"){ visible = false; break; }
+          box = box.parentElement;
+        }
+        if (m && visible) return m[1];
+      }
+    }
+    return "";
+  }
+  function collectAnswers(){
+    var parts = [];
+    // 已勾選的選項
+    var checked = document.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked");
+    checked.forEach(function(el){
+      var lab = el.closest("label");
+      var txt = lab ? lab.innerText.trim().replace(/\s+/g," ") : el.value;
+      parts.push((el.name || el.id || "選項") + "：" + txt);
+    });
+    // 下拉選單（連連看等）
+    document.querySelectorAll("select").forEach(function(el){
+      if (el.value) parts.push((el.id || el.name || "選單") + "：" + el.options[el.selectedIndex].text.trim());
+    });
+    // 文字作答（排除班級/座號/姓名欄）
+    var skip = {cls:1,seat:1,name:1,classInput:1,seatInput:1,nameInput:1,stuClass:1,stuSeat:1,stuName:1};
+    document.querySelectorAll("textarea, input[type=text], input[type=number]").forEach(function(el){
+      if (skip[el.id]) return;
+      if (el.value && String(el.value).trim())
+        parts.push((el.id || el.name || "填答") + "：" + String(el.value).trim());
+    });
+    // 成績單文字（逐題對錯與講解）
+    var rep = document.getElementById("report") || document.getElementById("scoreBox");
+    if (rep && rep.innerText) parts.push("【成績單】\n" + rep.innerText.trim().slice(0, 6000));
+    return parts.join("\n");
+  }
+  function trySend(){
+    var url = (window.WORKSHEET_CONFIG && window.WORKSHEET_CONFIG.appsScriptUrl) || "";
+    if (!url) return; // 老師尚未填入 Apps Script 網址：不報錯，學生照常看分數
+    var score = scoreText();
+    if (score === "") return;
+    var payload = {
+      worksheet: WORKSHEET_NAME,
+      className: val(["cls","classInput","stuClass"]),
+      seat: val(["seat","seatInput","stuSeat"]),
+      studentName: val(["name","nameInput","stuName"]),
+      score: score,
+      answers: collectAnswers(),
+      submittedAt: new Date().toISOString()
+    };
+    if (!payload.studentName) return;
+    var sig = payload.className + "|" + payload.seat + "|" + payload.studentName + "|" + payload.score + "|" + payload.answers.length;
+    if (sig === lastSignature) return; // 同一次送出只記錄一筆；重新作答再送出會再記錄
+    lastSignature = sig;
+    try {
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).catch(function(){});
+    } catch(e) {}
+  }
+  // 送出批改後成績會出現在畫面上：用 MutationObserver + 點擊後延遲檢查雙保險
+  var timer = null;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(trySend, 600); }
+  document.addEventListener("click", schedule, true);
+  if (window.MutationObserver){
+    new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+})();
+</script>
+
+</body>
+</html>

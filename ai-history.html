@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>AI 歷史互動學習單</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1ff; --surface:#ffffff; --surface2:#f4f2ff; --ink:#1e1b4b; --muted:#55507a;
+    --blue:#2563eb; --violet:#7c3aed; --deep:#2e1065; --line:#d9d4f5;
+    --good:#047857; --good-bg:#d1fae5; --bad:#b91c1c; --bad-bg:#fee2e2;
+    --warn-bg:#fef3c7; --radius:18px; --shadow:0 10px 30px rgba(76,29,149,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12102b; --surface:#1e1b3d; --surface2:#262152; --ink:#f1efff; --muted:#c4bff0;
+      --blue:#60a5fa; --violet:#a78bfa; --deep:#171233; --line:#3d3670;
+      --good:#6ee7b7; --good-bg:#064e3b; --bad:#fca5a5; --bad-bg:#5b1a1a;
+      --warn-bg:#4a3a08; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    font-size:18px;line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,select,input,textarea{font:inherit}
+  button{cursor:pointer}
+  a{color:var(--blue)}
+  .wrap{max-width:980px;margin:0 auto;padding:0 16px 64px}
+
+  .progress-bar{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:2px solid var(--line);padding:10px 16px}
+  .progress-inner{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .progress-label{font-weight:900;white-space:nowrap}
+  .track{flex:1;min-width:140px;height:16px;background:var(--surface2);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+  .fill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--violet));border-radius:999px;transition:width .4s ease}
+  .progress-pct{font-weight:900;color:var(--violet);min-width:3.2em;text-align:right}
+
+  .hero{margin-top:22px;border-radius:26px;padding:34px 28px;color:#fff;box-shadow:var(--shadow);
+    background:linear-gradient(135deg,#1d4ed8 0%,#6d28d9 62%,#4c1d95 100%)}
+  .hero h1{margin:0 0 10px;font-size:clamp(1.9rem,5.5vw,3rem);line-height:1.25;font-weight:900}
+  .hero p{margin:0 0 8px;font-size:1.08rem;max-width:44em}
+  .hero .goal{background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.45);border-radius:14px;padding:12px 16px;margin-top:16px}
+  .video-card{display:flex;gap:18px;align-items:center;margin-top:20px;background:#fff;color:#1e1b4b;border-radius:18px;padding:18px;text-decoration:none;min-height:44px}
+  .video-card:hover,.video-card:focus-visible{outline:3px solid #bfdbfe;outline-offset:2px}
+  .play{flex:0 0 auto;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);display:grid;place-items:center}
+  .video-card strong{display:block;font-size:1.12rem;line-height:1.45}
+  .video-card span{color:#55507a;font-size:.98rem}
+  .cc-note{margin-top:14px;background:#fef3c7;color:#713f12;border-radius:14px;padding:12px 16px;font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 4px}
+  .chips a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--surface);border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700}
+  .chips a:hover{border-color:var(--violet)}
+
+  section.card{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:26px;margin-top:26px;box-shadow:var(--shadow)}
+  section.card h2{margin:0 0 6px;font-size:1.55rem;font-weight:900;line-height:1.35}
+  .step-tag{display:inline-block;background:linear-gradient(90deg,var(--blue),var(--violet));color:#fff;font-weight:900;border-radius:999px;padding:2px 14px;font-size:.95rem;margin-bottom:10px}
+  .hint{color:var(--muted);margin:0 0 16px}
+  .done-badge{display:none;background:var(--good-bg);color:var(--good);font-weight:900;border-radius:999px;padding:2px 14px;margin-left:10px;font-size:.95rem;vertical-align:middle}
+  .done-badge.show{display:inline-block}
+
+  .vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .vocab{background:var(--surface2);border:2px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;color:var(--ink);min-height:44px;width:100%}
+  .vocab .en{font-weight:900;font-size:1.08rem;color:var(--violet)}
+  .vocab .zh{display:none;margin-top:4px}
+  .vocab.open .zh{display:block}
+  .vocab .tap{color:var(--muted);font-size:.88rem}
+  .vocab.open .tap{display:none}
+
+  .choice-row{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+  .choice{min-height:52px;padding:10px 22px;border-radius:14px;border:2.5px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:900;font-size:1.05rem}
+  .choice[aria-pressed="true"]{border-color:var(--violet);background:var(--violet);color:#fff}
+  textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:14px;padding:14px;background:var(--surface2);color:var(--ink);resize:vertical}
+  textarea:focus{outline:3px solid var(--violet);outline-offset:1px}
+  label.field{display:block;font-weight:900;margin:16px 0 8px}
+
+  .order-list{display:grid;gap:12px;margin:16px 0}
+  .order-item{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;min-height:56px;
+    background:var(--surface2);border:2.5px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink)}
+  .order-item .num{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:2.5px dashed var(--violet);
+    display:grid;place-items:center;font-weight:900;color:var(--violet);background:var(--surface)}
+  .order-item.picked{border-color:var(--violet)}
+  .order-item.picked .num{background:var(--violet);color:#fff;border-style:solid}
+  .order-item.correct{border-color:var(--good);background:var(--good-bg)}
+  .order-item.correct .num{background:var(--good);border-color:var(--good);color:#fff}
+  .order-item.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .order-item.wrong .num{background:var(--bad);border-color:var(--bad);color:#fff}
+  .order-item strong{display:block;font-size:1.05rem}
+  .order-item small{color:var(--muted);font-size:.95rem}
+  .btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+  .btn{min-height:52px;padding:10px 26px;border-radius:14px;border:none;font-weight:900;font-size:1.05rem;
+    background:linear-gradient(90deg,var(--blue),var(--violet));color:#fff}
+  .btn.secondary{background:var(--surface);color:var(--violet);border:2.5px solid var(--violet)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .feedback{display:none;border-radius:14px;padding:14px 18px;margin-top:16px;font-weight:700}
+  .feedback.show{display:block}
+  .feedback.good{background:var(--good-bg);color:var(--good)}
+  .feedback.bad{background:var(--bad-bg);color:var(--bad)}
+  .feedback.info{background:var(--warn-bg);color:var(--ink)}
+
+  .quiz-q{border-top:2px dashed var(--line);padding:20px 0 6px}
+  .quiz-q:first-of-type{border-top:none}
+  .quiz-q h3{margin:0 0 12px;font-size:1.15rem;line-height:1.5}
+  .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;min-height:52px;
+    background:var(--surface2);border:2.5px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px;color:var(--ink)}
+  .opt .letter{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--surface);border:2px solid var(--violet);color:var(--violet);display:grid;place-items:center;font-weight:900}
+  .opt[aria-pressed="true"]{border-color:var(--violet)}
+  .opt[aria-pressed="true"] .letter{background:var(--violet);color:#fff}
+  .opt.correct{border-color:var(--good);background:var(--good-bg)}
+  .opt.correct .letter{background:var(--good);border-color:var(--good);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.wrong .letter{background:var(--bad);border-color:var(--bad);color:#fff}
+  .explain{display:none;background:var(--surface2);border:2px solid var(--line);border-radius:14px;padding:14px 18px;margin:6px 0 14px}
+  .explain.show{display:block}
+  .explain ol{margin:8px 0 0;padding-left:1.4em}
+  .score-box{display:none;text-align:center;border-radius:18px;padding:24px;margin-top:20px;
+    background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff}
+  .score-box.show{display:block}
+  .score-box .big{font-size:2.6rem;font-weight:900;line-height:1.2}
+
+
+  .finish{display:none;text-align:center;background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff;
+    border-radius:26px;padding:36px 26px;margin-top:26px;box-shadow:var(--shadow)}
+  .finish.show{display:block}
+  .finish h2{margin:0 0 10px;font-size:1.9rem;font-weight:900}
+  .finish p{margin:0 auto;max-width:36em}
+  section.card.student-card{margin-top:22px}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:6px}
+  .info-field label{font-weight:900;display:block;margin-bottom:6px}
+  .req{color:var(--bad)}
+  .info-field input{width:100%;min-height:52px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--surface2);color:var(--ink)}
+  .info-field input:focus{outline:3px solid var(--violet);outline-offset:1px}
+  .info-field input.missing{border-color:var(--bad);background:var(--bad-bg)}
+  .download-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+  .download-note{color:var(--muted);font-size:.95rem}
+  .ok{color:var(--good);font-weight:900}
+  .ng{color:var(--bad);font-weight:900}
+  .empty{color:var(--bad);font-weight:700}
+  button:disabled{cursor:not-allowed}
+  .vocab:disabled,.choice:disabled,.order-item:disabled,.opt:disabled{opacity:.92;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+  .order-item.correct:disabled,.opt.correct:disabled{background:var(--good-bg)}
+  .order-item.wrong:disabled,.opt.wrong:disabled{background:var(--bad-bg)}
+  input:disabled,textarea:disabled{opacity:.85;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+  .score-alloc{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+  .score-alloc span{background:var(--surface2);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.98rem}
+  .confirm-box{display:none;background:var(--warn-bg);border:2.5px solid var(--violet);border-radius:14px;padding:16px 18px;margin-top:18px}
+  .confirm-box.show{display:block}
+  .confirm-box ul{margin:8px 0;padding-left:1.4em}
+  .report{display:none;margin-top:22px;border:2.5px solid var(--violet);border-radius:18px;overflow:hidden}
+  .report.show{display:block}
+  .report-head{background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff;padding:24px;text-align:center}
+  .report-head .who-line{font-weight:700;opacity:.95}
+  .report-head .total{font-size:3rem;font-weight:900;line-height:1.2}
+  .report-head .level{font-size:1.25rem;font-weight:900}
+  .report-body{padding:20px 22px;background:var(--surface)}
+  .report-body h3{margin:24px 0 10px;font-size:1.2rem;color:var(--violet)}
+  .report-body h3:first-child{margin-top:0}
+  .score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
+  .score-card{background:var(--surface2);border:2px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+  .score-card .num{font-size:1.7rem;font-weight:900;color:var(--violet);line-height:1.3}
+  .score-card .lab{color:var(--muted);font-weight:700;font-size:.95rem}
+  table.report-table{width:100%;border-collapse:collapse;margin:10px 0}
+  table.report-table th,table.report-table td{border-bottom:2px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+  table.report-table th{color:var(--violet)}
+  table.report-table td.num-cell,table.report-table th.num-cell{text-align:right;white-space:nowrap;font-weight:900}
+  .detail-list{margin:8px 0;padding-left:1.5em}
+  .detail-list li{margin:8px 0}
+  .detail-list small{display:block;color:var(--muted)}
+  .open-item{background:var(--warn-bg);border:2px dashed var(--violet);border-radius:14px;padding:14px 16px;margin:12px 0}
+  .open-item .answer{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+  .teacher-tag{display:inline-block;background:var(--violet);color:#fff;font-weight:900;border-radius:999px;padding:1px 12px;font-size:.9rem;margin-left:8px;vertical-align:middle}
+  footer{color:var(--muted);text-align:center;margin-top:36px;font-size:.95rem}
+  @media (max-width:560px){
+    body{font-size:17px}
+    .hero{padding:26px 20px}
+    section.card{padding:20px 16px}
+    .video-card{flex-direction:column;align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar">
+  <div class="progress-inner">
+    <span class="progress-label">完成進度</span>
+    <div class="track" role="progressbar" aria-label="完成進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track">
+      <div class="fill" id="fill"></div>
+    </div>
+    <span class="progress-pct" id="pct">0%</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- 學生資料 -->
+  <section class="card student-card" id="studentInfo">
+    <span class="step-tag">開始前先填</span>
+    <h2>學生資料</h2>
+    <p class="hint">先填好班級、座號、姓名（<span class="req">*</span> 為必填）。全部做完後，到最下方按「送出批改」看成績單，再下載作答檔案交給老師。</p>
+    <div class="info-grid">
+      <div class="info-field">
+        <label for="stuClass">班級 <span class="req" aria-hidden="true">*</span></label>
+        <input id="stuClass" type="text" required aria-required="true" autocomplete="off" placeholder="例如：801 或 七年三班">
+      </div>
+      <div class="info-field">
+        <label for="stuSeat">座號 <span class="req" aria-hidden="true">*</span></label>
+        <input id="stuSeat" type="text" inputmode="numeric" required aria-required="true" autocomplete="off" placeholder="例如：05">
+      </div>
+      <div class="info-field">
+        <label for="stuName">姓名 <span class="req" aria-hidden="true">*</span></label>
+        <input id="stuName" type="text" required aria-required="true" autocomplete="name" placeholder="請填你的姓名">
+      </div>
+    </div>
+    <div class="download-row">
+      <button type="button" class="btn download-btn">下載作答檔案</button>
+      <span class="download-note">送出批改後下載，檔案會包含成績單、班級座號姓名和每一區的作答內容。</span>
+    </div>
+    <div class="feedback download-feedback" role="status"></div>
+  </section>
+
+  <header class="hero">
+    <h1>AI 歷史互動學習單</h1>
+    <p>從 1950 年圖靈問「機器能思考嗎？」，到今天的 ChatGPT——這支影片用 10 分鐘帶你走完 AI 七十多年的故事，還一步一步拆解 ChatGPT 到底怎麼運作。</p>
+    <div class="goal"><strong>學習目標：</strong>說出 AI 發展的關鍵里程碑、解釋 AI 寒冬為什麼發生，並用四個步驟說明 ChatGPT 如何產生回答。</div>
+    <a class="video-card" href="https://www.youtube.com/watch?v=6mrTQxwlO2g" target="_blank" rel="noopener">
+      <span class="play" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+      </span>
+      <span>
+        <strong>The ENTIRE History of AI in 10 Minutes (and How It Works)</strong>
+        <span>點我到 YouTube 看影片（約 10 分鐘，英文講解）</span>
+      </span>
+    </a>
+    <div class="cc-note">小提醒：影片是英文的，請先打開 CC 字幕，再到設定裡選「自動翻譯 → 繁體中文」，就看得懂囉！</div>
+  </header>
+
+  <nav class="chips" aria-label="學習單段落">
+    <a href="#vocab">英文詞彙</a>
+    <a href="#before">觀看前想一想</a>
+    <a href="#timeline">AI 時間軸</a>
+    <a href="#chatgpt">ChatGPT 四步驟</a>
+    <a href="#quiz">小測驗</a>
+    <a href="#discuss">觀看後討論</a>
+    <a href="#submit">送出批改</a>
+  </nav>
+
+  <!-- 詞彙 -->
+  <section class="card" id="vocab">
+    <span class="step-tag">先暖身</span>
+    <h2>重要英文詞彙<span class="done-badge" data-done="vocab">完成 ✓</span></h2>
+    <p class="hint">點一點每張卡片，看中文意思。看影片前先認識這些詞，聽起來會輕鬆很多。全部點開就算完成這一格！</p>
+    <div class="vocab-grid" id="vocabGrid"></div>
+  </section>
+
+  <!-- 觀看前 -->
+  <section class="card" id="before">
+    <span class="step-tag">觀看前</span>
+    <h2>想一想：機器能思考嗎？<span class="done-badge" data-done="before">完成 ✓</span></h2>
+    <p>1950 年，電腦科學家圖靈（Alan Turing）提出一個大問題：<strong>「機器能思考嗎？」</strong>先不要看影片，說說你現在的想法——看完影片後，我們再回來對照。</p>
+    <div class="choice-row" id="beforeChoices" role="group" aria-label="你覺得機器能思考嗎">
+      <button class="choice" data-val="能" aria-pressed="false">能，機器可以思考</button>
+      <button class="choice" data-val="不能" aria-pressed="false">不能，只是模仿</button>
+      <button class="choice" data-val="不確定" aria-pressed="false">還不確定</button>
+    </div>
+    <label class="field" for="beforeText">為什麼這樣想？寫下你的理由（至少一句話）</label>
+    <textarea id="beforeText" placeholder="請寫下你的想法和理由（至少一句話）……"></textarea>
+  </section>
+
+  <!-- 時間軸 -->
+  <section class="card" id="timeline">
+    <span class="step-tag">觀看中</span>
+    <h2>AI 發展時間軸：排出正確順序<span class="done-badge" data-done="timeline">完成 ✓</span></h2>
+    <p class="hint">下面 10 個事件被打亂了。依照影片內容，<strong>由最早到最近</strong>，依序點選每一張卡片（點錯可以按「退回一步」）。全部排完後按「檢查答案」。</p>
+    <div class="order-list" id="timelineList"></div>
+    <div class="btn-row">
+      <button class="btn" id="timelineCheck">檢查答案</button>
+      <button class="btn secondary" id="timelineUndo">退回一步</button>
+      <button class="btn secondary" id="timelineReset">全部重來</button>
+    </div>
+    <div class="feedback" id="timelineFeedback" role="status"></div>
+  </section>
+
+  <!-- ChatGPT 四步驟 -->
+  <section class="card" id="chatgpt">
+    <span class="step-tag">觀看中</span>
+    <h2>ChatGPT 運作四步驟<span class="done-badge" data-done="chatgpt">完成 ✓</span></h2>
+    <p class="hint">你打一句話給 ChatGPT，它是怎麼一步一步生出回答的？把下面四個步驟<strong>由先到後</strong>依序點選排好，再按「檢查答案」。</p>
+    <div class="order-list" id="stepsList"></div>
+    <div class="btn-row">
+      <button class="btn" id="stepsCheck">檢查答案</button>
+      <button class="btn secondary" id="stepsUndo">退回一步</button>
+      <button class="btn secondary" id="stepsReset">全部重來</button>
+    </div>
+    <div class="feedback" id="stepsFeedback" role="status"></div>
+  </section>
+
+  <!-- 小測驗 -->
+  <section class="card" id="quiz">
+    <span class="step-tag">檢查理解</span>
+    <h2>小測驗（6 題）<span class="done-badge" data-done="quiz">完成 ✓</span></h2>
+    <p class="hint">每題選一個答案，全部選完後按「送出答案」，馬上看分數和一步一步的講解。</p>
+    <div id="quizBox"></div>
+    <div class="btn-row">
+      <button class="btn" id="quizSubmit">送出答案</button>
+      <button class="btn secondary" id="quizRetry" style="display:none">再試一次</button>
+    </div>
+    <div class="feedback info" id="quizWarn" role="status"></div>
+    <div class="score-box" id="scoreBox">
+      <div>你的分數</div>
+      <div class="big" id="scoreBig">0 / 6</div>
+      <div id="scoreMsg"></div>
+    </div>
+  </section>
+
+  <!-- 討論 -->
+  <section class="card" id="discuss">
+    <span class="step-tag">觀看後</span>
+    <h2>討論：回頭想一想<span class="done-badge" data-done="discuss">完成 ✓</span></h2>
+    <p><strong>問題一：</strong>看完影片，你對「機器能思考嗎？」的想法有改變嗎？ChatGPT 是真的在思考，還是只是在預測下一個詞？</p>
+    <label class="field" for="discuss1">我的想法</label>
+    <textarea id="discuss1" placeholder="請寫下你看完影片後的想法，並說明理由……"></textarea>
+    <p style="margin-top:22px"><strong>問題二：</strong>影片提到 AI 有「幻覺」（hallucination）——會一本正經地說出錯誤的資訊。為什麼會這樣？我們使用 ChatGPT 時，應該怎麼保護自己不被錯誤資訊騙到？</p>
+    <label class="field" for="discuss2">我的想法</label>
+    <textarea id="discuss2" placeholder="請寫下你的想法：為什麼會這樣？你會怎麼查證資訊？"></textarea>
+  </section>
+
+  <!-- 送出批改 -->
+  <section class="card" id="submit">
+    <span class="step-tag">完成送出</span>
+    <h2>送出批改，看成績單</h2>
+    <p class="hint">全部做完後按「送出批改」，系統會自動批改客觀題並呈現成績單（總分 100 分）。送出後作答會鎖定，不能再修改；想重做可以按「重新作答」清除重來。</p>
+    <div class="score-alloc" aria-label="客觀題配分">
+      <span>英文詞彙 10 分</span>
+      <span>AI 時間軸排序 30 分</span>
+      <span>ChatGPT 四步驟 20 分</span>
+      <span>小測驗 40 分</span>
+    </div>
+    <p class="hint" style="margin-top:12px">「觀看前想一想」和「觀看後討論」是開放題，不自動給分，成績單會列為<strong>教師批改</strong>，由老師另外評分。</p>
+    <div class="download-row" style="margin-top:0">
+      <button type="button" class="btn" id="submitBtn">送出批改</button>
+      <button type="button" class="btn secondary" id="finalRetryBtn" style="display:none">重新作答（清除重來）</button>
+      <button type="button" class="btn secondary download-btn">下載作答檔案</button>
+      <span class="download-note">送出批改後再下載，檔案會包含成績單和全部作答內容，交給老師就可以了。</span>
+    </div>
+    <div class="confirm-box" id="submitConfirm" role="alert">
+      <strong>還有題目未完成，確定要送出嗎？</strong>
+      <ul id="missingList"></ul>
+      <p>未作答的客觀題將以 0 分計算，開放題會標示未填寫交給老師。你可以返回補答，或仍要送出。</p>
+      <div class="btn-row">
+        <button type="button" class="btn secondary" id="cancelSubmit">返回補答</button>
+        <button type="button" class="btn" id="confirmSubmit">仍要送出（未答計 0 分）</button>
+      </div>
+    </div>
+    <div class="feedback" id="submitFeedback" role="status"></div>
+    <div class="feedback download-feedback" role="status"></div>
+    <div class="report" id="report" aria-live="polite"></div>
+  </section>
+
+  <div class="finish" id="finish">
+    <h2>全部完成了，你超棒！</h2>
+    <p>你已經走完 AI 從圖靈到 ChatGPT 的七十年旅程，還拆解了 ChatGPT 的運作方式。下次使用 AI 時，記得想一想：它是在思考，還是在預測下一個詞？</p>
+  </div>
+
+  <footer>配合影片：The ENTIRE History of AI in 10 Minutes (and How It Works)（YouTube）</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var done = {vocab:false, before:false, timeline:false, chatgpt:false, quiz:false, discuss:false};
+  var locked = false;        /* 送出批改後鎖定作答 */
+  var finalSubmitted = false;
+  var lastGrade = null;
+  var total = Object.keys(done).length;
+  function refreshProgress(){
+    var n = 0; for (var k in done) if (done[k]) n++;
+    var pct = Math.round(n/total*100);
+    document.getElementById('fill').style.width = pct + '%';
+    document.getElementById('pct').textContent = pct + '%';
+    document.getElementById('track').setAttribute('aria-valuenow', pct);
+    document.querySelectorAll('[data-done]').forEach(function(el){
+      el.classList.toggle('show', !!done[el.getAttribute('data-done')]);
+    });
+    document.getElementById('finish').classList.toggle('show', n === total);
+  }
+  function markDone(key){ if(!done[key]){ done[key]=true; refreshProgress(); } }
+
+
+  /* 詞彙 */
+  var vocab = [
+    ["Artificial Intelligence (AI)","人工智慧：讓機器展現類似人類智慧的技術"],
+    ["Turing Test","圖靈測驗：判斷機器能不能表現得像人在思考"],
+    ["Perceptron","感知器：最早期的神經網路模型之一"],
+    ["AI Winter","AI 寒冬：AI 研究熱潮退去、經費被砍的時期"],
+    ["Backpropagation","反向傳播：讓神經網路從錯誤中學習的方法"],
+    ["Neural Network","神經網路：模仿大腦神經元連結的運算模型"],
+    ["GPU","圖形處理器：擅長大量平行運算，加速 AI 訓練"],
+    ["Transformer","一種 AI 架構，ChatGPT 的核心基礎（2017 年提出）"],
+    ["Attention","注意力機制：判斷句子中每個詞和上下文的關係"],
+    ["Token","文字被切成的小單位，可能是詞或詞的一部分"],
+    ["Predict","預測：ChatGPT 的核心工作是預測下一個詞"],
+    ["Hallucination","幻覺：AI 一本正經說出錯誤資訊的現象"]
+  ];
+  var vocabGrid = document.getElementById('vocabGrid');
+  var opened = 0;
+  vocab.forEach(function(pair){
+    var b = document.createElement('button');
+    b.className = 'vocab'; b.setAttribute('aria-expanded','false');
+    b.innerHTML = '<span class="en"></span><span class="tap">（點我看中文）</span><span class="zh"></span>';
+    b.querySelector('.en').textContent = pair[0];
+    b.querySelector('.zh').textContent = pair[1];
+    b.addEventListener('click', function(){
+      if (locked) return;
+      if (!b.classList.contains('open')){
+        b.classList.add('open'); b.setAttribute('aria-expanded','true');
+        opened++; if (opened === vocab.length) markDone('vocab');
+      }
+    });
+    vocabGrid.appendChild(b);
+  });
+
+  /* 觀看前 */
+  var beforeChoice = null;
+  document.querySelectorAll('#beforeChoices .choice').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if (locked) return;
+      document.querySelectorAll('#beforeChoices .choice').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+      btn.setAttribute('aria-pressed','true');
+      beforeChoice = btn.getAttribute('data-val');
+      checkBefore();
+    });
+  });
+  var beforeText = document.getElementById('beforeText');
+  beforeText.addEventListener('input', checkBefore);
+  function checkBefore(){
+    if (beforeChoice && beforeText.value.trim().length >= 5) markDone('before');
+  }
+
+  /* 通用排序題 */
+  function makeOrder(listEl, items, checkBtn, undoBtn, resetBtn, feedbackEl, doneKey, successMsg){
+    // items: [{title, desc}] 已是正確順序；顯示時打亂
+    var order = items.map(function(_,i){return i;});
+    // 固定打亂（避免剛好是正確順序），用簡單洗牌
+    for (var i=order.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=order[i];order[i]=order[j];order[j]=t; }
+    if (order.every(function(v,idx){return v===idx;})) order.reverse();
+    var picked = []; // 存 item index，依點選順序
+    var buttons = {};
+    order.forEach(function(itemIdx){
+      var b = document.createElement('button');
+      b.className = 'order-item'; b.setAttribute('aria-pressed','false');
+      b.innerHTML = '<span class="num">?</span><span><strong></strong><small></small></span>';
+      b.querySelector('strong').textContent = items[itemIdx].title;
+      b.querySelector('small').textContent = items[itemIdx].desc;
+      b.addEventListener('click', function(){
+        if (locked) return;
+        var pos = picked.indexOf(itemIdx);
+        if (pos === -1){ picked.push(itemIdx); }
+        else { picked.splice(pos,1); }
+        render();
+      });
+      buttons[itemIdx] = b;
+      listEl.appendChild(b);
+    });
+    function render(){
+      order.forEach(function(itemIdx){
+        var b = buttons[itemIdx];
+        var pos = picked.indexOf(itemIdx);
+        b.classList.remove('correct','wrong');
+        b.classList.toggle('picked', pos !== -1);
+        b.setAttribute('aria-pressed', pos !== -1 ? 'true' : 'false');
+        b.querySelector('.num').textContent = pos === -1 ? '?' : (pos+1);
+      });
+      feedbackEl.className = 'feedback';
+      feedbackEl.textContent = '';
+    }
+    undoBtn.addEventListener('click', function(){ if (locked) return; picked.pop(); render(); });
+    resetBtn.addEventListener('click', function(){ if (locked) return; picked = []; render(); });
+    checkBtn.addEventListener('click', function(){
+      if (locked) return;
+      if (picked.length < items.length){
+        feedbackEl.className = 'feedback show info';
+        feedbackEl.textContent = '還沒排完喔：已經排了 ' + picked.length + ' 個，還差 ' + (items.length-picked.length) + ' 個，全部點完再檢查。';
+        return;
+      }
+      var correctCount = 0;
+      picked.forEach(function(itemIdx, pos){
+        var b = buttons[itemIdx];
+        b.classList.remove('picked');
+        if (itemIdx === pos){ b.classList.add('correct'); correctCount++; }
+        else { b.classList.add('wrong'); }
+      });
+      if (correctCount === items.length){
+        feedbackEl.className = 'feedback show good';
+        feedbackEl.textContent = successMsg;
+        markDone(doneKey);
+      } else {
+        feedbackEl.className = 'feedback show bad';
+        feedbackEl.textContent = '答對 ' + correctCount + ' / ' + items.length + ' 個位置。綠色的是對的，紅色的再想一想——可以按「退回一步」或點紅色卡片取消重排，再檢查一次。';
+      }
+    });
+    render();
+    return {
+      items: items,
+      picked: function(){ return picked.slice(); },
+      reset: function(){ picked = []; render(); },
+      mark: function(){
+        order.forEach(function(itemIdx){
+          var b = buttons[itemIdx];
+          var pos = picked.indexOf(itemIdx);
+          b.classList.remove('picked','correct','wrong');
+          if (pos === -1) b.classList.add('wrong');
+          else b.classList.add(itemIdx === pos ? 'correct' : 'wrong');
+        });
+      }
+    };
+  }
+
+  var timelineItems = [
+    {title:"1950　圖靈的提問", desc:"Alan Turing 問「機器能思考嗎？」，提出圖靈測驗（Turing Test）"},
+    {title:"1956　AI 一詞誕生", desc:"Dartmouth 會議上，「人工智慧（Artificial Intelligence）」這個名字正式出現"},
+    {title:"1958　感知器 Perceptron", desc:"早期神經網路登場，能從例子中學習分辨圖案"},
+    {title:"1970 年代　AI 寒冬", desc:"成果不如預期，研究經費被大幅刪減，AI 進入低潮（AI Winter）"},
+    {title:"1986　反向傳播", desc:"Backpropagation 讓多層神經網路能有效從錯誤中學習"},
+    {title:"1997　深藍 Deep Blue", desc:"IBM 的深藍擊敗西洋棋世界冠軍，靠的是強大搜尋運算"},
+    {title:"2012　資料＋GPU 大突破", desc:"大量資料配上 GPU 平行運算，深度學習一飛沖天"},
+    {title:"2016　AlphaGo", desc:"擊敗圍棋棋王李世乭，展現學習而非死背規則的力量"},
+    {title:"2017　Transformer", desc:"注意力機制（Attention）架構問世，成為現代大型語言模型的基礎"},
+    {title:"2022　ChatGPT", desc:"生成式 AI 走入大眾生活，人人都能和 AI 對話"}
+  ];
+  var timelineCtrl = makeOrder(
+    document.getElementById('timelineList'), timelineItems,
+    document.getElementById('timelineCheck'), document.getElementById('timelineUndo'),
+    document.getElementById('timelineReset'), document.getElementById('timelineFeedback'),
+    'timeline', '太厲害了，10 個事件全部排對！你已經掌握 AI 七十多年的發展脈絡。'
+  );
+
+  var stepItems = [
+    {title:"切成 tokens", desc:"先把你輸入的文字，切成一小塊一小塊的 token"},
+    {title:"放進意義地圖", desc:"每個 token 變成一組數字，意思相近的詞在地圖上靠得近"},
+    {title:"注意力機制", desc:"判斷每個詞和上下文其他詞的關係，抓住整句話的重點"},
+    {title:"預測下一個詞", desc:"算出下一個 token 最可能是什麼，一個接一個組成回答"}
+  ];
+  var stepsCtrl = makeOrder(
+    document.getElementById('stepsList'), stepItems,
+    document.getElementById('stepsCheck'), document.getElementById('stepsUndo'),
+    document.getElementById('stepsReset'), document.getElementById('stepsFeedback'),
+    'chatgpt', '完全正確！記住這個口訣：切詞 → 意義地圖 → 注意力 → 預測下一個詞。'
+  );
+
+  /* 小測驗 */
+  var quiz = [
+    {q:"1. 1950 年圖靈提出的「圖靈測驗」，主要想判斷什麼？",
+     opts:["機器能不能表現得像人在思考","機器跑得快不快","機器能不能下贏西洋棋"],
+     ans:0,
+     steps:["圖靈先問了一個大問題：「機器能思考嗎？」","他把問題換成可測試的版本：如果機器聊天時讓人分不出是人還是機器……","所以圖靈測驗判斷的是「表現得像不像人在思考」，答案是 A。"]},
+    {q:"2. 「人工智慧（Artificial Intelligence）」這個名字，是在哪一年、什麼場合誕生的？",
+     opts:["1950 年，圖靈的論文","1956 年，Dartmouth 會議","2022 年，ChatGPT 發表會"],
+     ans:1,
+     steps:["先排除 2022 年：ChatGPT 是最近的事，AI 名字早就有了。","1950 年是圖靈提問的年份，但當時還沒有「AI」這個名稱。","1956 年 Dartmouth 會議上，學者們正式用 Artificial Intelligence 命名這個領域，答案是 B。"]},
+    {q:"3. 「AI 寒冬」發生的主要原因是什麼？",
+     opts:["電腦被凍壞了","大家改去研究別的科目","成果不如預期，經費被大幅刪減"],
+     ans:2,
+     steps:["「寒冬」是比喻，不是真的天氣變冷，先排除 A。","早期 AI 被過度宣傳，大家期待太高。","實際成果跟不上承諾，政府和企業刪減經費，研究進入低潮，答案是 C。"]},
+    {q:"4. 2012 年前後深度學習大突破，兩個關鍵條件是什麼？",
+     opts:["更大的螢幕和更快的網路","大量資料和 GPU 平行運算","更多的程式設計師和更大的辦公室"],
+     ans:1,
+     steps:["神經網路的想法早就有了，缺的是「燃料」和「引擎」。","燃料是大量資料：網路時代累積了海量文字和圖片。","引擎是 GPU：能同時做大量運算，訓練速度大幅提升，答案是 B。"]},
+    {q:"5. ChatGPT 產生回答的核心方式是什麼？",
+     opts:["一步一步預測下一個最可能的詞","到網路上搜尋現成答案再複製","從資料庫裡找出寫好的句子"],
+     ans:0,
+     steps:["回想四步驟的最後一步：預測下一個詞。","它先切 tokens、放進意義地圖、用注意力理解上下文。","然後一個 token 一個 token 地預測接下去，答案是 A。"]},
+    {q:"6. AI「幻覺」（hallucination）指的是什麼？我們該怎麼應對？",
+     opts:["AI 看到不存在的圖片；把螢幕關掉就好","AI 做夢；不用理它","AI 一本正經說出錯誤資訊；重要內容要交叉查證"],
+     ans:2,
+     steps:["幻覺不是做夢，也不是看錯圖片。","因為 AI 是在預測「最像樣的下一個詞」，不是查證事實。","所以它可能說得很有自信卻是錯的，重要資訊要再查課本或官方來源，答案是 C。"]}
+  ];
+  var quizBox = document.getElementById('quizBox');
+  var answers = new Array(quiz.length).fill(-1);
+  var submitted = false;
+  var letters = ['A','B','C'];
+  quiz.forEach(function(item, qi){
+    var div = document.createElement('div');
+    div.className = 'quiz-q';
+    var h = document.createElement('h3'); h.textContent = item.q; div.appendChild(h);
+    item.opts.forEach(function(opt, oi){
+      var b = document.createElement('button');
+      b.className = 'opt'; b.setAttribute('aria-pressed','false');
+      b.innerHTML = '<span class="letter">' + letters[oi] + '</span><span></span>';
+      b.querySelectorAll('span')[1].textContent = opt;
+      b.addEventListener('click', function(){
+        if (submitted) return;
+        answers[qi] = oi;
+        div.querySelectorAll('.opt').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+        b.setAttribute('aria-pressed','true');
+      });
+      div.appendChild(b);
+    });
+    var ex = document.createElement('div');
+    ex.className = 'explain';
+    var exTitle = document.createElement('strong'); exTitle.textContent = '一步一步講解：';
+    ex.appendChild(exTitle);
+    var ol = document.createElement('ol');
+    item.steps.forEach(function(s){ var li=document.createElement('li'); li.textContent=s; ol.appendChild(li); });
+    ex.appendChild(ol);
+    div.appendChild(ex);
+    quizBox.appendChild(div);
+  });
+
+  var quizWarn = document.getElementById('quizWarn');
+  document.getElementById('quizSubmit').addEventListener('click', function(){
+    var missing = answers.filter(function(a){return a===-1;}).length;
+    if (missing > 0){
+      quizWarn.className = 'feedback show info';
+      quizWarn.textContent = '還有 ' + missing + ' 題沒作答，全部選完再送出喔。';
+      return;
+    }
+    quizWarn.className = 'feedback'; quizWarn.textContent = '';
+    submitted = true;
+    var score = 0;
+    quizBox.querySelectorAll('.quiz-q').forEach(function(div, qi){
+      div.querySelectorAll('.opt').forEach(function(b, oi){
+        b.classList.remove('correct','wrong');
+        if (oi === quiz[qi].ans) b.classList.add('correct');
+        else if (oi === answers[qi]) b.classList.add('wrong');
+      });
+      div.querySelector('.explain').classList.add('show');
+      if (answers[qi] === quiz[qi].ans) score++;
+    });
+    document.getElementById('scoreBig').textContent = score + ' / ' + quiz.length;
+    var msg;
+    if (score === quiz.length) msg = '滿分！你完全掌握了 AI 的歷史和 ChatGPT 的運作方式。';
+    else if (score >= 4) msg = '很棒！看看下面答錯題目的逐步講解，就能全部弄懂。';
+    else if (score >= 2) msg = '不錯的開始！仔細讀每題的逐步講解，再按「再試一次」。';
+    else msg = '沒關係，學習就是這樣一步一步來。先讀完講解，再挑戰一次！';
+    document.getElementById('scoreMsg').textContent = msg;
+    document.getElementById('scoreBox').classList.add('show');
+    document.getElementById('quizRetry').style.display = '';
+    markDone('quiz');
+  });
+  document.getElementById('quizRetry').addEventListener('click', function(){
+    submitted = false;
+    answers = new Array(quiz.length).fill(-1);
+    quizBox.querySelectorAll('.opt').forEach(function(b){
+      b.classList.remove('correct','wrong'); b.setAttribute('aria-pressed','false');
+    });
+    quizBox.querySelectorAll('.explain').forEach(function(e){ e.classList.remove('show'); });
+    document.getElementById('scoreBox').classList.remove('show');
+    this.style.display = 'none';
+    document.getElementById('quiz').scrollIntoView({behavior:'smooth'});
+  });
+
+  /* 討論 */
+  var d1 = document.getElementById('discuss1'), d2 = document.getElementById('discuss2');
+  function checkDiscuss(){
+    if (d1.value.trim().length >= 5 && d2.value.trim().length >= 5) markDone('discuss');
+  }
+  d1.addEventListener('input', checkDiscuss);
+  d2.addEventListener('input', checkDiscuss);
+
+  /* 送出批改與成績單 */
+  function fmtScore(n){ return (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, ''); }
+  function levelFor(total){
+    if (total >= 90) return {level:'優等', msg:'太厲害了！你完全掌握 AI 的歷史脈絡和 ChatGPT 的運作方式。'};
+    if (total >= 80) return {level:'良好', msg:'很棒！看看成績單裡答錯題目的講解，就能更上一層樓。'};
+    if (total >= 70) return {level:'尚可', msg:'不錯喔！把答錯的地方對照講解再讀一次，會記得更牢。'};
+    if (total >= 60) return {level:'待加強', msg:'已經有基礎了。仔細看每題的逐步講解，再重新作答挑戰一次！'};
+    return {level:'再加油', msg:'沒關係，學習就是一步一步來。先讀完講解、再看一次影片，然後重新作答！'};
+  }
+  function orderDetail(items, picked){
+    return items.map(function(it, i){
+      var stuIdx = i < picked.length ? picked[i] : -1;
+      return {
+        pos: i + 1,
+        student: stuIdx >= 0 ? items[stuIdx].title : null,
+        correct: it.title,
+        correctDesc: it.desc,
+        ok: stuIdx === i
+      };
+    });
+  }
+  function computeGrade(){
+    var openedWords = [], unopenedWords = [];
+    document.querySelectorAll('#vocabGrid .vocab').forEach(function(b){
+      var w = b.querySelector('.en').textContent;
+      if (b.classList.contains('open')) openedWords.push(w); else unopenedWords.push(w);
+    });
+    var tDetail = orderDetail(timelineItems, timelineCtrl.picked());
+    var sDetail = orderDetail(stepItems, stepsCtrl.picked());
+    var tCorrect = tDetail.filter(function(d){ return d.ok; }).length;
+    var sCorrect = sDetail.filter(function(d){ return d.ok; }).length;
+    var qDetail = quiz.map(function(item, qi){
+      return {item:item, student:answers[qi], ok:answers[qi] === item.ans};
+    });
+    var qCorrect = qDetail.filter(function(d){ return d.ok; }).length;
+    var sections = [
+      {name:'英文詞彙', score:openedWords.length / vocab.length * 10, max:10,
+       correct:openedWords.length, count:vocab.length, unit:'張詞彙卡已點開'},
+      {name:'AI 時間軸排序', score:tCorrect / timelineItems.length * 30, max:30,
+       correct:tCorrect, count:timelineItems.length, unit:'個位置排對'},
+      {name:'ChatGPT 四步驟排序', score:sCorrect / stepItems.length * 20, max:20,
+       correct:sCorrect, count:stepItems.length, unit:'個位置排對'},
+      {name:'小測驗', score:qCorrect / quiz.length * 40, max:40,
+       correct:qCorrect, count:quiz.length, unit:'題答對'}
+    ];
+    var total = sections.reduce(function(sum, s){ return sum + s.score; }, 0);
+    var correctUnits = sections.reduce(function(sum, s){ return sum + s.correct; }, 0);
+    var totalUnits = sections.reduce(function(sum, s){ return sum + s.count; }, 0);
+    var lv = levelFor(total);
+    return {
+      sections:sections, total:total, level:lv.level, levelMsg:lv.msg,
+      correctUnits:correctUnits, totalUnits:totalUnits,
+      openedWords:openedWords, unopenedWords:unopenedWords,
+      tDetail:tDetail, sDetail:sDetail, qDetail:qDetail, qCorrect:qCorrect,
+      submittedAt:new Date()
+    };
+  }
+  function detailListHtml(detail){
+    var html = '<ol class="detail-list">';
+    detail.forEach(function(d){
+      html += '<li>' + (d.ok ? '<span class="ok">✓ 答對</span>' : '<span class="ng">✗ 答錯</span>') +
+        ' 第 ' + d.pos + ' 個：你排「' +
+        (d.student ? esc(d.student) : '<span class="empty">未作答</span>') + '」' +
+        (d.ok ? '' : '；正確是「' + esc(d.correct) + '」') +
+        '<small>' + esc(d.correctDesc) + '</small></li>';
+    });
+    return html + '</ol>';
+  }
+  function renderReport(g){
+    var cls = document.getElementById('stuClass').value.trim();
+    var seat = document.getElementById('stuSeat').value.trim();
+    var name = document.getElementById('stuName').value.trim();
+    var rows = g.sections.map(function(s){
+      return '<tr><td>' + esc(s.name) + '<br><small>' + s.correct + ' / ' + s.count + ' ' + esc(s.unit) + '</small></td>' +
+        '<td class="num-cell">' + fmtScore(s.score) + ' / ' + s.max + '</td></tr>';
+    }).join('');
+    rows += '<tr><td>開放題（觀看前想一想、觀看後討論共 3 題）<span class="teacher-tag">教師批改</span><br>' +
+      '<small>不計入客觀題總分，由老師另外評分</small></td><td class="num-cell">待教師評分</td></tr>';
+
+    var quizHtml = '<ol class="detail-list">';
+    g.qDetail.forEach(function(d){
+      var item = d.item;
+      quizHtml += '<li>' + (d.ok ? '<span class="ok">✓ 答對</span>' : '<span class="ng">✗ 答錯</span>') +
+        ' ' + esc(item.q.replace(/^\d+\.\s*/, '')) +
+        '<small>你的答案：' +
+        (d.student === -1 ? '<span class="empty">未作答</span>'
+                          : esc(letters[d.student] + '. ' + item.opts[d.student])) +
+        '　正確答案：' + esc(letters[item.ans] + '. ' + item.opts[item.ans]) + '</small>' +
+        '<small>逐步講解：' + item.steps.map(esc).join(' → ') + '</small></li>';
+    });
+    quizHtml += '</ol>';
+
+    var beforeBtn = document.querySelector('#beforeChoices .choice[aria-pressed="true"]');
+    var openItems = [
+      {title:'觀看前想一想：機器能思考嗎？',
+       student:(beforeBtn ? '我的選擇：' + beforeBtn.textContent.trim() + '\n' : '我的選擇：（未選擇）\n') +
+               '我的理由：' + (beforeText.value.trim() || '（未填寫）')},
+      {title:'討論問題一：ChatGPT 是真的在思考，還是只是在預測下一個詞？',
+       student:d1.value},
+      {title:'討論問題二：AI 為什麼會產生「幻覺」？如何保護自己？',
+       student:d2.value}
+    ];
+    var openHtml = openItems.map(function(o){
+      return '<div class="open-item"><strong>' + esc(o.title) + '</strong>' +
+        '<span class="teacher-tag">教師批改</span>' +
+        '<div class="answer">' + textOrEmpty(o.student) + '</div>' +
+        '<p>此題由老師批改，不自動給分。</p></div>';
+    }).join('');
+
+    return '<div class="report-head">' +
+        '<div class="who-line">成績單　' + esc(cls) + '　座號 ' + esc(seat) + '　' + esc(name) + '</div>' +
+        '<div class="total">' + fmtScore(g.total) + ' / 100</div>' +
+        '<div class="level">等第：' + esc(g.level) + '</div>' +
+        '<div>' + esc(g.levelMsg) + '</div>' +
+        '<div class="who-line">送出時間：' + esc(g.submittedAt.toLocaleString('zh-TW')) + '</div>' +
+      '</div>' +
+      '<div class="report-body">' +
+        '<div class="score-grid">' +
+          '<div class="score-card"><div class="num">' + fmtScore(g.total) + '</div><div class="lab">客觀題總分（滿分 100）</div></div>' +
+          '<div class="score-card"><div class="num">' + g.correctUnits + ' / ' + g.totalUnits + '</div><div class="lab">客觀項目答對／完成</div></div>' +
+          '<div class="score-card"><div class="num">' + esc(g.level) + '</div><div class="lab">等第</div></div>' +
+          '<div class="score-card"><div class="num">3 題</div><div class="lab">待教師批改（開放題）</div></div>' +
+        '</div>' +
+        '<p>本成績單總分為<strong>客觀題分數（100 分）</strong>；開放題 3 題列為「教師批改」，不計入此總分，待老師評分後另行公布。</p>' +
+        '<h3>各區得分</h3>' +
+        '<table class="report-table"><thead><tr><th>項目</th><th class="num-cell">得分 / 滿分</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table>' +
+        '<h3>英文詞彙</h3><p>已點開 <strong>' + g.openedWords.length + ' / ' + vocab.length + '</strong> 張詞彙卡' +
+          (g.unopenedWords.length ? '；尚未點開：' + g.unopenedWords.map(esc).join('、') : '，全部完成 ✓') + '。</p>' +
+        '<h3>AI 時間軸排序：每題對錯與正確順序</h3>' + detailListHtml(g.tDetail) +
+        '<h3>ChatGPT 四步驟排序：每題對錯與正確順序</h3>' + detailListHtml(g.sDetail) +
+        '<h3>小測驗：每題對錯、正確答案與逐步講解</h3>' + quizHtml +
+        '<h3>開放題（教師批改，不自動給分）</h3>' + openHtml +
+      '</div>';
+  }
+  function collectMissing(){
+    var missing = [];
+    if (opened < vocab.length) missing.push('英文詞彙：還有 ' + (vocab.length - opened) + ' 張詞彙卡未點開');
+    if (!beforeChoice) missing.push('觀看前想一想：尚未選擇「機器能思考嗎」');
+    if (beforeText.value.trim().length < 5) missing.push('觀看前想一想：理由未填寫或太短（至少一句話）');
+    var tp = timelineCtrl.picked().length;
+    if (tp < timelineItems.length) missing.push('AI 時間軸排序：只排了 ' + tp + ' / ' + timelineItems.length + ' 個');
+    var sp = stepsCtrl.picked().length;
+    if (sp < stepItems.length) missing.push('ChatGPT 四步驟排序：只排了 ' + sp + ' / ' + stepItems.length + ' 個');
+    var qm = answers.filter(function(a){ return a === -1; }).length;
+    if (qm > 0) missing.push('小測驗：還有 ' + qm + ' 題未作答');
+    if (d1.value.trim().length < 5) missing.push('討論問題一：未填寫或太短');
+    if (d2.value.trim().length < 5) missing.push('討論問題二：未填寫或太短');
+    return missing;
+  }
+  var submitBtn = document.getElementById('submitBtn');
+  var finalRetryBtn = document.getElementById('finalRetryBtn');
+  var submitFeedback = document.getElementById('submitFeedback');
+  var submitConfirm = document.getElementById('submitConfirm');
+  function setLocked(on){
+    locked = on;
+    document.querySelectorAll('#vocabGrid .vocab, #beforeChoices .choice, .order-item, ' +
+      '#timelineCheck, #timelineUndo, #timelineReset, #stepsCheck, #stepsUndo, #stepsReset, ' +
+      '#quizBox .opt, #quizSubmit, #quizRetry').forEach(function(b){ b.disabled = on; });
+    [document.getElementById('stuClass'), document.getElementById('stuSeat'),
+     document.getElementById('stuName'), beforeText, d1, d2].forEach(function(el){ el.disabled = on; });
+    submitBtn.disabled = on;
+    submitBtn.textContent = on ? '已送出批改（作答已鎖定）' : '送出批改';
+    finalRetryBtn.style.display = on ? '' : 'none';
+  }
+  function doSubmit(){
+    submitConfirm.classList.remove('show');
+    lastGrade = computeGrade();
+    finalSubmitted = true;
+    /* 同步標示各區對錯與講解 */
+    timelineCtrl.mark();
+    stepsCtrl.mark();
+    submitted = true;
+    quizBox.querySelectorAll('.quiz-q').forEach(function(div, qi){
+      div.querySelectorAll('.opt').forEach(function(b, oi){
+        b.classList.remove('correct','wrong');
+        if (oi === quiz[qi].ans) b.classList.add('correct');
+        else if (oi === answers[qi]) b.classList.add('wrong');
+      });
+      div.querySelector('.explain').classList.add('show');
+    });
+    document.getElementById('scoreBig').textContent = lastGrade.qCorrect + ' / ' + quiz.length;
+    document.getElementById('scoreMsg').textContent = '小測驗得分已計入下方成績單（滿分 40 分）。';
+    document.getElementById('scoreBox').classList.add('show');
+    document.getElementById('quizRetry').style.display = 'none';
+    quizWarn.className = 'feedback'; quizWarn.textContent = '';
+    /* 進度以「完成作答」計算 */
+    if (opened === vocab.length) done.vocab = true;
+    if (beforeChoice && beforeText.value.trim().length >= 5) done.before = true;
+    if (timelineCtrl.picked().length === timelineItems.length) done.timeline = true;
+    if (stepsCtrl.picked().length === stepItems.length) done.chatgpt = true;
+    done.quiz = true;
+    if (d1.value.trim().length >= 5 && d2.value.trim().length >= 5) done.discuss = true;
+    refreshProgress();
+    setLocked(true);
+    var report = document.getElementById('report');
+    report.innerHTML = renderReport(lastGrade);
+    report.classList.add('show');
+    submitFeedback.className = 'feedback show good';
+    submitFeedback.textContent = '已送出批改！客觀題總分 ' + fmtScore(lastGrade.total) + ' / 100（' +
+      lastGrade.level + '），開放題待教師批改。請下載作答檔案交給老師。';
+    report.scrollIntoView({behavior:'smooth'});
+  }
+  submitBtn.addEventListener('click', function(){
+    if (locked) return;
+    var fields = [
+      {el:document.getElementById('stuClass'), label:'班級'},
+      {el:document.getElementById('stuSeat'), label:'座號'},
+      {el:document.getElementById('stuName'), label:'姓名'}
+    ];
+    var missingInfo = fields.filter(function(f){ return !f.el.value.trim(); });
+    if (missingInfo.length){
+      missingInfo.forEach(function(f){
+        f.el.classList.add('missing');
+        f.el.setAttribute('aria-invalid', 'true');
+      });
+      submitFeedback.className = 'feedback show bad';
+      submitFeedback.textContent = '還沒填「' + missingInfo.map(function(f){ return f.label; }).join('、') +
+        '」，請先在最上方填好班級、座號、姓名，再送出批改。';
+      document.getElementById('studentInfo').scrollIntoView({behavior:'smooth'});
+      missingInfo[0].el.focus({preventScroll:true});
+      return;
+    }
+    var missing = collectMissing();
+    if (missing.length){
+      document.getElementById('missingList').innerHTML =
+        missing.map(function(m){ return '<li>' + esc(m) + '</li>'; }).join('');
+      submitConfirm.classList.add('show');
+      submitFeedback.className = 'feedback show info';
+      submitFeedback.textContent = '還有 ' + missing.length + ' 項未完成，請確認是否仍要送出。';
+      submitConfirm.scrollIntoView({behavior:'smooth'});
+      return;
+    }
+    doSubmit();
+  });
+  document.getElementById('cancelSubmit').addEventListener('click', function(){
+    submitConfirm.classList.remove('show');
+    submitFeedback.className = 'feedback show info';
+    submitFeedback.textContent = '好的，先把未完成的題目補完，再回來按「送出批改」。';
+    document.getElementById('vocab').scrollIntoView({behavior:'smooth'});
+  });
+  document.getElementById('confirmSubmit').addEventListener('click', function(){
+    if (!locked) doSubmit();
+  });
+  finalRetryBtn.addEventListener('click', function(){
+    setLocked(false);
+    finalSubmitted = false;
+    lastGrade = null;
+    document.querySelectorAll('#vocabGrid .vocab').forEach(function(b){
+      b.classList.remove('open'); b.setAttribute('aria-expanded','false');
+    });
+    opened = 0;
+    beforeChoice = null;
+    document.querySelectorAll('#beforeChoices .choice').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+    beforeText.value = '';
+    timelineCtrl.reset();
+    stepsCtrl.reset();
+    submitted = false;
+    answers = new Array(quiz.length).fill(-1);
+    quizBox.querySelectorAll('.opt').forEach(function(b){
+      b.classList.remove('correct','wrong'); b.setAttribute('aria-pressed','false');
+    });
+    quizBox.querySelectorAll('.explain').forEach(function(e){ e.classList.remove('show'); });
+    document.getElementById('scoreBox').classList.remove('show');
+    document.getElementById('quizRetry').style.display = 'none';
+    quizWarn.className = 'feedback'; quizWarn.textContent = '';
+    d1.value = ''; d2.value = '';
+    for (var k in done) done[k] = false;
+    refreshProgress();
+    var report = document.getElementById('report');
+    report.classList.remove('show'); report.innerHTML = '';
+    submitConfirm.classList.remove('show');
+    document.querySelectorAll('.download-feedback').forEach(function(el){
+      el.className = 'feedback download-feedback'; el.textContent = '';
+    });
+    submitFeedback.className = 'feedback show info';
+    submitFeedback.textContent = '已清除全部作答（班級、座號、姓名保留），可以重新作答了。';
+    document.getElementById('studentInfo').scrollIntoView({behavior:'smooth'});
+  });
+
+  /* 下載作答檔案 */
+  var infoFields = [
+    {el:document.getElementById('stuClass'), label:'班級'},
+    {el:document.getElementById('stuSeat'), label:'座號'},
+    {el:document.getElementById('stuName'), label:'姓名'}
+  ];
+  infoFields.forEach(function(f){
+    f.el.addEventListener('input', function(){
+      if (f.el.value.trim()){
+        f.el.classList.remove('missing');
+        f.el.removeAttribute('aria-invalid');
+      }
+    });
+  });
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function textOrEmpty(s){
+    s = (s || '').trim();
+    return s ? esc(s).replace(/\n/g, '<br>') : '<span class="empty">（未填寫）</span>';
+  }
+  function orderExport(listId, items){
+    var rows = [], unpicked = [];
+    document.querySelectorAll('#' + listId + ' .order-item').forEach(function(b){
+      var title = b.querySelector('strong').textContent;
+      var num = b.querySelector('.num').textContent.trim();
+      var idx = -1;
+      items.forEach(function(it, i){ if (it.title === title) idx = i; });
+      if (num === '?' || num === '') unpicked.push(title);
+      else rows.push({pos:parseInt(num, 10), title:title, idx:idx});
+    });
+    rows.sort(function(a, b){ return a.pos - b.pos; });
+    if (!rows.length) return '<p class="empty">（未作答）</p>';
+    var correct = 0, list = '<ol class="order">';
+    rows.forEach(function(r){
+      var ok = (r.idx === r.pos - 1);
+      if (ok) correct++;
+      list += '<li>' + esc(r.title) + ' ' +
+        (ok ? '<span class="ok">✓ 位置正確</span>'
+            : '<span class="ng">✗ 正確位置應為第 ' + (r.idx + 1) + ' 個</span>') + '</li>';
+    });
+    list += '</ol>';
+    var html = '<p>排對位置：<strong>' + correct + ' / ' + items.length + '</strong>' +
+      (rows.length < items.length ? '（只排了 ' + rows.length + ' 個）' : '') + '</p>' + list;
+    if (unpicked.length) html += '<p>未排入：' + unpicked.map(esc).join('、') + '</p>';
+    return html;
+  }
+  function setDownloadMsg(cls, msg){
+    document.querySelectorAll('.download-feedback').forEach(function(el){
+      el.className = 'feedback download-feedback show ' + cls;
+      el.textContent = msg;
+    });
+  }
+  function downloadAnswers(){
+    var missing = infoFields.filter(function(f){ return !f.el.value.trim(); });
+    if (missing.length){
+      missing.forEach(function(f){
+        f.el.classList.add('missing');
+        f.el.setAttribute('aria-invalid', 'true');
+      });
+      setDownloadMsg('bad', '還沒填「' + missing.map(function(f){ return f.label; }).join('、') +
+        '」，請先在最上方填好班級、座號、姓名，再下載作答檔案。');
+      document.getElementById('studentInfo').scrollIntoView({behavior:'smooth'});
+      missing[0].el.focus({preventScroll:true});
+      return;
+    }
+    if (!finalSubmitted || !lastGrade){
+      setDownloadMsg('bad', '請先到最下方按「送出批改」，看完成績單後再下載作答檔案，檔案才會包含成績單。');
+      document.getElementById('submit').scrollIntoView({behavior:'smooth'});
+      return;
+    }
+    var cls = infoFields[0].el.value.trim();
+    var seat = infoFields[1].el.value.trim();
+    var name = infoFields[2].el.value.trim();
+
+    var doneCount = 0;
+    for (var k in done) if (done[k]) doneCount++;
+    var pct = Math.round(doneCount / total * 100);
+
+    var openedWords = [];
+    document.querySelectorAll('#vocabGrid .vocab.open .en').forEach(function(el){
+      openedWords.push(el.textContent);
+    });
+    var vocabHtml = '<p>已點開詞彙卡：<strong>' + openedWords.length + ' / ' + vocab.length + '</strong></p>' +
+      (openedWords.length
+        ? '<p>' + openedWords.map(esc).join('、') + '</p>'
+        : '<p class="empty">（尚未點開任何詞彙卡）</p>');
+
+    var beforeBtn = document.querySelector('#beforeChoices .choice[aria-pressed="true"]');
+    var beforeHtml = '<p>我的選擇：' +
+      (beforeBtn ? '<strong>' + esc(beforeBtn.textContent.trim()) + '</strong>'
+                 : '<span class="empty">（未選擇）</span>') + '</p>' +
+      '<p>我的理由：</p><div class="answer">' + textOrEmpty(beforeText.value) + '</div>';
+
+    var score = 0, quizHtml = '';
+    quiz.forEach(function(item, qi){
+      var a = answers[qi];
+      var ok = (a === item.ans);
+      if (ok) score++;
+      quizHtml += '<div class="q"><p class="qt">' + esc(item.q) + '</p>' +
+        '<p>學生答案：' +
+        (a === -1 ? '<span class="empty">（未作答）</span>'
+                  : esc(letters[a] + '. ' + item.opts[a]) + ' ' +
+                    (ok ? '<span class="ok">✓ 答對</span>' : '<span class="ng">✗ 答錯</span>')) +
+        '</p><p>正確答案：' + esc(letters[item.ans] + '. ' + item.opts[item.ans]) + '</p></div>';
+    });
+    quizHtml = '<p>分數：<strong>' +
+      (submitted ? score + ' / ' + quiz.length : '尚未送出答案') + '</strong></p>' + quizHtml;
+
+    var discussHtml =
+      '<p class="qt">問題一：看完影片，你對「機器能思考嗎？」的想法有改變嗎？ChatGPT 是真的在思考，還是只是在預測下一個詞？</p>' +
+      '<div class="answer">' + textOrEmpty(d1.value) + '</div>' +
+      '<p class="qt">問題二：AI 為什麼會產生「幻覺」？使用 ChatGPT 時，應該怎麼保護自己不被錯誤資訊騙到？</p>' +
+      '<div class="answer">' + textOrEmpty(d2.value) + '</div>';
+
+    var doc =
+      '<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<title>AI 歷史互動學習單作答 — ' + esc(cls) + ' ' + esc(seat) + ' ' + esc(name) + '</title>\n' +
+      '<style>' +
+      'body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#1e1b4b;background:#eef1ff;margin:0;padding:24px 16px;line-height:1.7}' +
+      '.sheet{max-width:820px;margin:0 auto;background:#fff;border-radius:18px;padding:32px 30px;box-shadow:0 10px 30px rgba(76,29,149,.12)}' +
+      'h1{margin:0 0 4px;font-size:1.7rem;color:#4c1d95}' +
+      '.meta{color:#55507a;margin:0 0 6px}' +
+      '.who{font-size:1.15rem;font-weight:700;background:#f4f2ff;border:2px solid #d9d4f5;border-radius:12px;padding:12px 16px;margin:14px 0 8px}' +
+      'h2{font-size:1.25rem;color:#6d28d9;border-bottom:2px solid #d9d4f5;padding-bottom:6px;margin:28px 0 10px}' +
+      'p{margin:8px 0}.qt{font-weight:700;margin-top:16px}' +
+      '.answer{background:#f4f2ff;border:1.5px solid #d9d4f5;border-radius:12px;padding:12px 16px;white-space:normal}' +
+      '.empty{color:#b91c1c;font-weight:700}.ok{color:#047857;font-weight:700}.ng{color:#b91c1c;font-weight:700}' +
+      'ol.order{margin:8px 0;padding-left:1.6em}ol.order li{margin:4px 0}' +
+      '.q{border-top:1.5px dashed #d9d4f5;padding:6px 0 10px}' +
+      '.report{border:2.5px solid #7c3aed;border-radius:18px;overflow:hidden;margin:18px 0}' +
+      '.report-head{background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff;padding:24px;text-align:center}' +
+      '.report-head .who-line{font-weight:700}.report-head .total{font-size:3rem;font-weight:900;line-height:1.2}' +
+      '.report-head .level{font-size:1.25rem;font-weight:900}' +
+      '.report-body{padding:20px 22px;background:#fff}.report-body h3{margin:24px 0 10px;font-size:1.2rem;color:#6d28d9}' +
+      '.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}' +
+      '.score-card{background:#f4f2ff;border:2px solid #d9d4f5;border-radius:14px;padding:14px;text-align:center}' +
+      '.score-card .num{font-size:1.7rem;font-weight:900;color:#6d28d9;line-height:1.3}' +
+      '.score-card .lab{color:#55507a;font-weight:700;font-size:.95rem}' +
+      'table.report-table{width:100%;border-collapse:collapse;margin:10px 0}' +
+      'table.report-table th,table.report-table td{border-bottom:2px solid #d9d4f5;padding:10px 8px;text-align:left;vertical-align:top}' +
+      'table.report-table th{color:#6d28d9}table.report-table td.num-cell,table.report-table th.num-cell{text-align:right;white-space:nowrap;font-weight:900}' +
+      '.detail-list{margin:8px 0;padding-left:1.5em}.detail-list li{margin:8px 0}' +
+      '.detail-list small{display:block;color:#55507a}' +
+      '.open-item{background:#fef3c7;border:2px dashed #7c3aed;border-radius:14px;padding:14px 16px;margin:12px 0}' +
+      '.open-item .answer{background:#fff;border:1.5px solid #d9d4f5;border-radius:12px;padding:10px 14px;margin:8px 0}' +
+      '.teacher-tag{display:inline-block;background:#7c3aed;color:#fff;font-weight:900;border-radius:999px;padding:1px 12px;font-size:.9rem;margin-left:8px}' +
+      '@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;border-radius:0}}' +
+      '</style>\n</head>\n<body>\n<div class="sheet">\n' +
+      '<h1>AI 歷史互動學習單 — 作答檔案</h1>\n' +
+      '<p class="meta">配合影片：The ENTIRE History of AI in 10 Minutes (and How It Works)</p>\n' +
+      '<div class="who">班級：' + esc(cls) + '　座號：' + esc(seat) + '　姓名：' + esc(name) + '</div>\n' +
+      '<p class="meta">完成進度：' + pct + '%（' + doneCount + ' / ' + total + ' 區）　下載時間：' +
+        esc(new Date().toLocaleString('zh-TW')) + '</p>\n' +
+      '<div class="report">' + renderReport(lastGrade) + '</div>\n' +
+      '<h2>作答明細</h2>\n' +
+      '<h2>一、重要英文詞彙</h2>\n' + vocabHtml + '\n' +
+      '<h2>二、觀看前想一想：機器能思考嗎？</h2>\n' + beforeHtml + '\n' +
+      '<h2>三、AI 發展時間軸排序（由最早到最近）</h2>\n' + orderExport('timelineList', timelineItems) + '\n' +
+      '<h2>四、ChatGPT 運作四步驟排序（由先到後）</h2>\n' + orderExport('stepsList', stepItems) + '\n' +
+      '<h2>五、小測驗（6 題）</h2>\n' + quizHtml + '\n' +
+      '<h2>六、觀看後討論</h2>\n' + discussHtml + '\n' +
+      '</div>\n
+<!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->
+<script src="config.js"></script>
+<script>
+(function(){
+  var WORKSHEET_NAME = "AI 歷史與 ChatGPT 運作互動學習單";
+  var lastSignature = "";
+  function val(ids){
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el && el.value) return String(el.value).trim();
+    }
+    return "";
+  }
+  function scoreText(){
+    var ids = ["total-score","scoreBig"];
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el){
+        var t = (el.innerText || el.textContent || "").trim();
+        var m = t.match(/(\d+(?:\.\d+)?)/);
+        // 成績區必須是看得見的（送出批改後才顯示）
+        var box = el, visible = true;
+        while (box && box !== document.body){
+          var s = window.getComputedStyle(box);
+          if (s.display === "none" || s.visibility === "hidden"){ visible = false; break; }
+          box = box.parentElement;
+        }
+        if (m && visible) return m[1];
+      }
+    }
+    return "";
+  }
+  function collectAnswers(){
+    var parts = [];
+    // 已勾選的選項
+    var checked = document.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked");
+    checked.forEach(function(el){
+      var lab = el.closest("label");
+      var txt = lab ? lab.innerText.trim().replace(/\s+/g," ") : el.value;
+      parts.push((el.name || el.id || "選項") + "：" + txt);
+    });
+    // 下拉選單（連連看等）
+    document.querySelectorAll("select").forEach(function(el){
+      if (el.value) parts.push((el.id || el.name || "選單") + "：" + el.options[el.selectedIndex].text.trim());
+    });
+    // 文字作答（排除班級/座號/姓名欄）
+    var skip = {cls:1,seat:1,name:1,classInput:1,seatInput:1,nameInput:1,stuClass:1,stuSeat:1,stuName:1};
+    document.querySelectorAll("textarea, input[type=text], input[type=number]").forEach(function(el){
+      if (skip[el.id]) return;
+      if (el.value && String(el.value).trim())
+        parts.push((el.id || el.name || "填答") + "：" + String(el.value).trim());
+    });
+    // 成績單文字（逐題對錯與講解）
+    var rep = document.getElementById("report") || document.getElementById("scoreBox");
+    if (rep && rep.innerText) parts.push("【成績單】\n" + rep.innerText.trim().slice(0, 6000));
+    return parts.join("\n");
+  }
+  function trySend(){
+    var url = (window.WORKSHEET_CONFIG && window.WORKSHEET_CONFIG.appsScriptUrl) || "";
+    if (!url) return; // 老師尚未填入 Apps Script 網址：不報錯，學生照常看分數
+    var score = scoreText();
+    if (score === "") return;
+    var payload = {
+      worksheet: WORKSHEET_NAME,
+      className: val(["cls","classInput","stuClass"]),
+      seat: val(["seat","seatInput","stuSeat"]),
+      studentName: val(["name","nameInput","stuName"]),
+      score: score,
+      answers: collectAnswers(),
+      submittedAt: new Date().toISOString()
+    };
+    if (!payload.studentName) return;
+    var sig = payload.className + "|" + payload.seat + "|" + payload.studentName + "|" + payload.score + "|" + payload.answers.length;
+    if (sig === lastSignature) return; // 同一次送出只記錄一筆；重新作答再送出會再記錄
+    lastSignature = sig;
+    try {
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).catch(function(){});
+    } catch(e) {}
+  }
+  // 送出批改後成績會出現在畫面上：用 MutationObserver + 點擊後延遲檢查雙保險
+  var timer = null;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(trySend, 600); }
+  document.addEventListener("click", schedule, true);
+  if (window.MutationObserver){
+    new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+})();
+</script>
+
+</body>\n</html>';
+
+    function safe(s){ return s.replace(/[\\/:*?"<>|\s]+/g, ''); }
+    var filename = safe(cls) + '_' + safe(seat) + '_' + safe(name) + '_AI歷史互動學習單作答.html';
+    var blob = new Blob(['\ufeff' + doc], {type:'text/html;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    setDownloadMsg('good', '作答檔案已下載：' + filename + '，請把這個檔案交給老師。');
+  }
+  document.querySelectorAll('.download-btn').forEach(function(b){
+    b.addEventListener('click', downloadAnswers);
+  });
+
+  refreshProgress();
+})();
+</script>
+</body>
+</html>

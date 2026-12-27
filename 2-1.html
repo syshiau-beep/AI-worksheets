@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>2-1 惱人的數據互動學習單</title>
+<style>
+  :root{
+    --bg:#eef1ff; --card:#ffffff; --ink:#1d2145; --muted:#5a608a;
+    --blue:#2563eb; --purple:#7c3aed; --violet-soft:#ede9fe; --blue-soft:#dbeafe;
+    --line:#d6dbf5; --ok:#0e7a4d; --ok-bg:#e2f5ec; --bad:#c2274b; --bad-bg:#fde8ee;
+    --warn-bg:#fff4d6; --warn-ink:#7a5200; --input-bg:#f7f8ff;
+    --shadow:0 10px 30px rgba(59,63,160,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12142b; --card:#1e2142; --ink:#eef0ff; --muted:#b3b8dd;
+      --blue:#6ea8ff; --purple:#b794ff; --violet-soft:#2c2757; --blue-soft:#23345f;
+      --line:#3a3f6e; --ok:#5fd6a4; --ok-bg:#173d2e; --bad:#ff8fab; --bad-bg:#47202e;
+      --warn-bg:#4a3a12; --warn-ink:#ffd97a; --input-bg:#171a36;
+      --shadow:0 10px 30px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    font-size:18px; line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,select,input,textarea{font:inherit}
+  button,select,input:not([type="radio"]){min-height:44px}
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px 64px}
+
+  /* progress */
+  .progress-bar{
+    position:sticky;top:0;z-index:20;background:var(--card);
+    border-bottom:2px solid var(--line);padding:10px 16px;
+  }
+  .progress-inner{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .progress-label{font-size:15px;font-weight:700;white-space:nowrap;color:var(--purple)}
+  .progress-track{flex:1;height:14px;border-radius:999px;background:var(--violet-soft);overflow:hidden}
+  .progress-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .35s ease}
+  .progress-pct{font-size:15px;font-weight:800;min-width:48px;text-align:right}
+
+  header.hero{
+    margin-top:20px;border-radius:24px;color:#fff;padding:30px 26px 26px;
+    background:linear-gradient(125deg,#1d4ed8 0%,#4f46e5 55%,#9333ea 100%);
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  header.hero::after{
+    content:"";position:absolute;right:-50px;top:-70px;width:230px;height:230px;border-radius:50%;
+    background:rgba(255,255,255,.14);
+  }
+  header.hero::before{
+    content:"";position:absolute;right:70px;bottom:-90px;width:170px;height:170px;border-radius:50%;
+    background:rgba(255,255,255,.10);
+  }
+  .hero .unit{display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 14px;font-size:15px;font-weight:700;position:relative;z-index:1}
+  .hero h1{margin:12px 0 6px;font-size:clamp(30px,6vw,44px);line-height:1.25;position:relative;z-index:1}
+  .hero p{margin:0;font-size:18px;opacity:.95;position:relative;z-index:1;max-width:620px}
+  .video-btn{
+    display:inline-flex;align-items:center;gap:9px;margin-top:18px;position:relative;z-index:1;
+    background:#fff;color:#4338ca;font-weight:800;text-decoration:none;
+    padding:12px 20px;border-radius:999px;min-height:48px;box-shadow:0 6px 18px rgba(0,0,0,.2);
+  }
+  .video-btn svg{flex:none}
+
+  section.card,#score-card{scroll-margin-top:72px}
+  section.card{
+    background:var(--card);border:2px solid var(--line);border-radius:22px;
+    padding:24px 22px;margin-top:22px;box-shadow:var(--shadow);
+  }
+  .sec-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:8px}
+  .sec-num{
+    flex:none;width:46px;height:46px;border-radius:14px;color:#fff;font-weight:900;font-size:21px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--blue),var(--purple));
+  }
+  .sec-head h2{margin:2px 0 2px;font-size:25px;line-height:1.3}
+  .sec-head .score-tag{margin-left:auto;flex:none;background:var(--violet-soft);color:var(--purple);font-weight:800;font-size:15px;border-radius:999px;padding:4px 13px;margin-top:6px}
+  .sec-intro{color:var(--muted);margin:4px 0 16px}
+
+  .identity-grid{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:14px}
+  @media (max-width:560px){.identity-grid{grid-template-columns:1fr 1fr}.identity-grid .field:last-child{grid-column:1/-1}}
+  .field label{display:block;font-weight:800;margin-bottom:6px}
+  .field label .req{color:var(--bad);font-size:15px}
+  .field input,.field select,textarea{
+    width:100%;border:2px solid var(--line);border-radius:14px;background:var(--input-bg);
+    color:var(--ink);padding:11px 14px;font-size:19px;
+  }
+  .field input:focus,.field select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
+  .field input.invalid{border-color:var(--bad);background:var(--bad-bg)}
+  .form-error{display:none;margin-top:14px;background:var(--bad-bg);color:var(--bad);font-weight:700;border-radius:14px;padding:12px 16px}
+  .form-error.show{display:block}
+
+  /* invoice sample */
+  .invoice-box{border:2px dashed var(--purple);border-radius:18px;padding:16px;background:var(--input-bg);margin-bottom:20px}
+  .invoice-box h3{margin:0 0 4px;font-size:19px;color:var(--purple)}
+  .invoice-box .note{margin:0 0 12px;color:var(--muted);font-size:16px}
+  .inv-head,.inv-row{display:grid;grid-template-columns:1.15fr 1fr 1.2fr .7fr;gap:8px;padding:9px 10px;border-radius:10px;align-items:center}
+  .inv-head{background:linear-gradient(90deg,var(--blue),var(--purple));color:#fff;font-weight:800;font-size:16px}
+  .inv-row{background:var(--card);border:1px solid var(--line);margin-top:7px;font-size:17px}
+  .inv-row .amt{text-align:right;font-weight:800}
+  .inv-head .amt{text-align:right}
+  @media (max-width:520px){
+    .inv-head{display:none}
+    .inv-row{grid-template-columns:1fr 1fr;font-size:16px}
+    .inv-row span::before{content:attr(data-l)"：";color:var(--muted);font-size:14px;font-weight:700}
+    .inv-row .amt{text-align:left}
+  }
+
+  .question{border-top:2px solid var(--line);padding:18px 2px 6px}
+  .question:first-of-type{border-top:none}
+  .q-title{font-weight:800;font-size:19px;margin:0 0 12px}
+  .q-title .q-no{color:var(--purple)}
+  .q-title .q-pts{color:var(--muted);font-size:15px;font-weight:700}
+  .options{display:grid;gap:10px}
+  .option{
+    display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:16px;
+    padding:13px 16px;cursor:pointer;background:var(--input-bg);min-height:52px;
+  }
+  .option input{width:24px;height:24px;flex:none;margin-top:3px;accent-color:var(--purple)}
+  .option:has(input:checked){border-color:var(--purple);background:var(--violet-soft);font-weight:700}
+  .option .opt-letter{font-weight:900;color:var(--blue)}
+  .feedback{display:none;margin:12px 0 10px;border-radius:14px;padding:12px 16px;font-size:17px}
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--ok-bg);color:var(--ok)}
+  .feedback.bad{background:var(--bad-bg);color:var(--bad)}
+  .feedback b{display:block}
+  .option.is-correct{border-color:var(--ok);background:var(--ok-bg)}
+  .option.is-wrong{border-color:var(--bad);background:var(--bad-bg)}
+  body.graded .option{cursor:default}
+
+  /* dirty data records */
+  .record{border:2px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;background:var(--input-bg)}
+  .record-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .record-badge{background:var(--blue-soft);color:var(--blue);font-weight:900;border-radius:999px;padding:2px 13px;font-size:15px}
+  .record-fields{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media (max-width:620px){.record-fields{grid-template-columns:1fr 1fr}}
+  .rf{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+  .rf .rf-label{font-size:14px;color:var(--muted);font-weight:700}
+  .rf .rf-value{font-weight:800;font-size:18px;word-break:break-all}
+  .rf .rf-value.blank{color:var(--bad)}
+  .record-note{margin-top:11px;background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:9px 13px;font-size:16px;font-weight:700}
+  .record .field{margin-top:13px}
+  .record select{font-size:18px}
+  .record select.is-correct{border-color:var(--ok);background:var(--ok-bg)}
+  .record select.is-wrong{border-color:var(--bad);background:var(--bad-bg)}
+
+  .hint-box{background:var(--blue-soft);border-radius:16px;padding:14px 18px;margin-bottom:6px;font-size:17px}
+  .hint-box b{color:var(--blue)}
+  .type-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .type-chips span{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:800;font-size:16px}
+
+  textarea{min-height:120px;resize:vertical;line-height:1.6}
+  .discuss-q{margin-top:18px}
+  .discuss-q:first-of-type{margin-top:4px}
+  .teacher-tag{display:inline-block;background:var(--warn-bg);color:var(--warn-ink);font-weight:800;font-size:14px;border-radius:999px;padding:2px 12px;margin-left:8px;vertical-align:2px}
+
+  .actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
+  .btn{
+    border:none;border-radius:999px;padding:15px 30px;font-size:19px;font-weight:900;cursor:pointer;min-height:56px;
+  }
+  .btn-submit{flex:1;min-width:220px;color:#fff;background:linear-gradient(90deg,var(--blue),var(--purple));box-shadow:0 10px 24px rgba(99,70,229,.35)}
+  .btn-download{background:var(--card);color:var(--purple);border:3px solid var(--purple)}
+  .btn:active{transform:translateY(1px)}
+
+  /* score card */
+  #score-card{display:none;margin-top:26px;border-radius:24px;overflow:hidden;border:2px solid var(--line);box-shadow:var(--shadow);background:var(--card)}
+  #score-card.show{display:block}
+  .score-hero{background:linear-gradient(125deg,#1d4ed8,#7c3aed);color:#fff;padding:28px 24px;text-align:center}
+  .score-hero .who{font-size:17px;opacity:.92}
+  .score-big{font-size:72px;font-weight:900;line-height:1.1}
+  .score-big small{font-size:26px;font-weight:700;opacity:.85}
+  .score-grade{display:inline-block;background:#fff;color:#5b21b6;font-weight:900;border-radius:999px;padding:5px 22px;font-size:19px;margin-top:6px}
+  .score-msg{margin:12px 0 0;font-size:18px}
+  .score-sections{padding:20px 24px 8px;display:grid;gap:12px}
+  .score-row{display:flex;align-items:center;gap:12px}
+  .score-row .s-name{flex:1;font-weight:700}
+  .score-row .s-bar{flex:1.2;height:13px;background:var(--violet-soft);border-radius:999px;overflow:hidden}
+  .score-row .s-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:999px}
+  .score-row .s-pts{font-weight:900;min-width:86px;text-align:right}
+  @media (max-width:560px){.score-row{flex-wrap:wrap}.score-row .s-bar{flex-basis:100%;order:3}}
+  .score-note{padding:6px 24px 22px;color:var(--muted);font-size:16px}
+  .score-actions{padding:0 24px 24px;display:flex;flex-wrap:wrap;gap:12px}
+  .btn-ghost{background:var(--violet-soft);color:var(--purple);border:none;border-radius:999px;padding:13px 24px;font-weight:900;cursor:pointer;min-height:52px;font-size:17px}
+
+  /* confirm modal */
+  .modal-backdrop{
+    display:none;position:fixed;inset:0;background:rgba(18,18,48,.55);z-index:50;
+    align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-backdrop.show{display:flex}
+  .modal{background:var(--card);border-radius:22px;padding:26px;max-width:440px;width:100%;box-shadow:var(--shadow)}
+  .modal h3{margin:0 0 8px;font-size:23px}
+  .modal p{margin:0 0 20px;color:var(--muted)}
+  .modal-btns{display:flex;gap:12px;flex-wrap:wrap}
+  .modal-btns .btn{flex:1;padding:13px 16px;font-size:17px}
+
+  footer{margin-top:30px;text-align:center;color:var(--muted);font-size:15px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" aria-label="作答進度">
+  <div class="progress-inner">
+    <span class="progress-label">作答進度</span>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <span class="progress-pct" id="progress-pct">0%</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <span class="unit">《和 AI 做朋友》第二章・2-1</span>
+    <h1>惱人的數據</h1>
+    <p>AI 再聰明，也怕吃到「髒數據」！先看影片認識資料清洗，再動手把電子發票數據整理乾淨。每次開啟都會隨機抽題並打亂選項順序，請看題目內容作答，不要只記字母。</p>
+    <a class="video-btn" href="https://www.facebook.com/reel/1089093433983595/" target="_blank" rel="noopener">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#4338ca"/><path d="M10 8.2v7.6L16.5 12z" fill="#fff"/></svg>
+      先看影片：《資料清洗 Data Cleaning》
+    </a>
+  </header>
+
+  <!-- 身分 -->
+  <section class="card" id="identity-card">
+    <div class="sec-head">
+      <div class="sec-num" aria-hidden="true">✎</div>
+      <h2>先填寫你的資料</h2>
+    </div>
+    <p class="sec-intro">班級、座號、姓名都要填，下載的作答檔案會用它們命名。</p>
+    <div class="identity-grid">
+      <div class="field">
+        <label for="f-class">班級 <span class="req">＊必填</span></label>
+        <input id="f-class" type="text" placeholder="例：八年3班" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="f-seat">座號 <span class="req">＊必填</span></label>
+        <input id="f-seat" type="text" inputmode="numeric" placeholder="例：12" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="f-name">姓名 <span class="req">＊必填</span></label>
+        <input id="f-name" type="text" placeholder="請輸入姓名" autocomplete="off" />
+      </div>
+    </div>
+    <div class="form-error" id="identity-error" role="alert">還有欄位沒填喔！請把班級、座號、姓名都填好再送出。</div>
+  </section>
+
+  <!-- 第一關 -->
+  <section class="card">
+    <div class="sec-head">
+      <div class="sec-num">1</div>
+      <h2>發票數據找一找</h2>
+      <span class="score-tag">16 分</span>
+    </div>
+    <p class="sec-intro">電子發票存進手機載具後，每一筆消費都變成一列數據。先看下面的發票紀錄，再回答問題。</p>
+    <div class="invoice-box">
+      <h3>小明的電子發票紀錄（範例）</h3>
+      <p class="note">每一列是一筆消費，每一欄是一種資料。</p>
+      <div class="inv-head"><span>日期</span><span>店家</span><span>品項</span><span class="amt">金額（元）</span></div>
+      <div class="inv-row"><span data-l="日期">2026-12-01</span><span data-l="店家">便利商店</span><span data-l="品項">飯糰</span><span class="amt" data-l="金額">45</span></div>
+      <div class="inv-row"><span data-l="日期">2026-12-02</span><span data-l="店家">書店</span><span data-l="品項">筆記本</span><span class="amt" data-l="金額">80</span></div>
+      <div class="inv-row"><span data-l="日期">2026-12-03</span><span data-l="店家">便利商店</span><span data-l="品項">鮮奶</span><span class="amt" data-l="金額">60</span></div>
+      <div class="inv-row"><span data-l="日期">2026-12-05</span><span data-l="店家">麵包店</span><span data-l="品項">吐司</span><span class="amt" data-l="金額">55</span></div>
+    </div>
+    <div id="part-a"></div>
+  </section>
+
+  <!-- 第二關 -->
+  <section class="card">
+    <div class="sec-head">
+      <div class="sec-num">2</div>
+      <h2>髒數據判斷大挑戰</h2>
+      <span class="score-tag">24 分</span>
+    </div>
+    <p class="sec-intro">下面 6 筆發票數據混進了一些問題，範例、數字與順序每次開啟都可能不同。仔細看每一筆，判斷它出了什麼狀況（其中有一筆是完全正確的）。</p>
+    <div class="hint-box">
+      <b>先認識五種常見的髒數據：</b>
+      <div class="type-chips">
+        <span>重複資料</span><span>格式錯誤</span><span>格式不一致</span><span>異常值</span><span>缺漏值</span>
+      </div>
+    </div>
+    <div id="part-b"></div>
+  </section>
+
+  <!-- 第三關 -->
+  <section class="card">
+    <div class="sec-head">
+      <div class="sec-num">3</div>
+      <h2>選擇題小測驗</h2>
+      <span class="score-tag">60 分</span>
+    </div>
+    <p class="sec-intro">共 6 題，每題 10 分。想想影片和課本裡說的「乾淨數據」為什麼重要。</p>
+    <div id="part-c"></div>
+  </section>
+
+  <!-- 討論 -->
+  <section class="card">
+    <div class="sec-head">
+      <div class="sec-num">4</div>
+      <h2>想一想，寫下來</h2>
+      <span class="score-tag">教師批改</span>
+    </div>
+    <p class="sec-intro">這兩題沒有標準答案，寫下你的想法，交給老師批改。</p>
+
+    <div class="discuss-q">
+      <p class="q-title"><span class="q-no">討論 1.</span> 如果學校做「午餐滿意度調查」，結果有很多同學重複填答、還有人亂填分數（例如滿分 5 分卻填 100 分），會對調查結果造成什麼影響？你會怎麼清理這些數據？<span class="teacher-tag">教師批改</span></p>
+      <textarea id="discuss-1" placeholder="在這裡寫下你的想法……" aria-label="討論題 1 作答"></textarea>
+    </div>
+    <div class="discuss-q">
+      <p class="q-title"><span class="q-no">討論 2.</span> 舉一個你在生活中看過或遇過的「髒數據」例子（例如打錯的電話、重複的聯絡人、錯誤的價格……），說明它可能造成什麼問題。<span class="teacher-tag">教師批改</span></p>
+      <textarea id="discuss-2" placeholder="在這裡寫下你的例子……" aria-label="討論題 2 作答"></textarea>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn btn-submit" id="btn-submit" type="button">送出批改</button>
+    <button class="btn btn-download" id="btn-download" type="button">下載作答檔案</button>
+  </div>
+
+  <!-- 成績單 -->
+  <div id="score-card" aria-live="polite">
+    <div class="score-hero">
+      <div class="who" id="score-who"></div>
+      <div class="score-big"><span id="score-total">0</span><small> / 100 分</small></div>
+      <div><span class="score-grade" id="score-grade"></span></div>
+      <p class="score-msg" id="score-msg"></p>
+    </div>
+    <div class="score-sections" id="score-sections"></div>
+    <p class="score-note">討論題由教師批改，不計入上面的分數。往上捲動可以看每一題的對錯與講解；下載作答檔案會包含這張成績單。</p>
+    <div class="score-actions">
+      <button class="btn-ghost" id="btn-download-2" type="button">下載作答與成績</button>
+      <button class="btn-ghost" id="btn-retry" type="button">換一組新題目，再試一次</button>
+    </div>
+  </div>
+
+  <footer>2-1 惱人的數據・互動學習單（八年級）</footer>
+</div>
+
+<!-- 未作答確認 -->
+<div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal">
+    <h3 id="confirm-title">還有題目沒作答</h3>
+    <p id="confirm-text"></p>
+    <div class="modal-btns">
+      <button class="btn btn-download" id="confirm-back" type="button">回去繼續作答</button>
+      <button class="btn btn-submit" id="confirm-go" type="button">確定送出</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var LETTERS = ["A","B","C","D"];
+
+  var PART_A_BANK = [
+    { q:"想知道「小明在哪一家店花最多錢」，應該看哪一欄來分類統計？",
+      options:["日期","店家","品項","金額"], answer:1, pts:4,
+      explain:"先用「店家」欄把消費分組，再把每一組的金額加起來比較，就能知道哪一家店花最多。" },
+    { q:"想算出小明這幾天總共花了多少錢，要把哪一欄的數字加起來？",
+      options:["日期","店家","金額","品項"], answer:2, pts:4,
+      explain:"「金額」欄是數字，可以加總：45＋80＋60＋55＝240 元。" },
+    { q:"每一張電子發票都有一個獨一無二的「發票號碼」，它最重要的用途是什麼？",
+      options:["讓發票看起來比較漂亮","辨識每一筆消費，避免重複計算","記錄買了什麼東西","計算折扣"], answer:1, pts:4,
+      explain:"發票號碼就像身分證字號，每筆消費都不一樣；整理數據時靠它檢查有沒有同一筆被算了兩次。" },
+    { q:"下面哪一欄的資料「不能」直接拿來計算平均值？",
+      options:["金額","品項名稱","消費次數","每筆的數量"], answer:1, pts:4,
+      explain:"品項名稱是文字類別（飯糰、鮮奶……），不是數字，沒辦法加起來算平均。" },
+    { q:"想找出「金額最高的一筆消費」，應該比較哪一欄？",
+      options:["日期","店家","品項","金額"], answer:3, pts:4,
+      explain:"要比較花費高低，就看「金額」欄的數字，最大值就是金額最高的一筆。" },
+    { q:"想統計小明去了幾次便利商店，應該數哪一欄中相同名稱出現的次數？",
+      options:["日期","店家","品項","金額"], answer:1, pts:4,
+      explain:"「店家」欄記錄每筆消費發生在哪裡，數「便利商店」出現幾次，就知道去了幾次。" },
+    { q:"在這張發票紀錄表中，「每一列」通常代表什麼？",
+      options:["一筆消費紀錄","一家店一整年的營業額","一種品項的平均價格","一個月份的總支出"], answer:0, pts:4,
+      explain:"表格的每一列是一筆紀錄，包含這筆消費的日期、店家、品項與金額。" },
+    { q:"想把發票紀錄依消費時間由早到晚排列，應該用哪一欄排序？",
+      options:["店家","品項","日期","金額"], answer:2, pts:4,
+      explain:"「日期」欄記錄消費發生的時間，用它排序就能看出消費的先後順序。" }
+  ];
+
+  var PROBLEM_TYPES = ["資料正確","重複資料","格式錯誤","格式不一致","異常值","缺漏值"];
+  var TRANSACTION_POOL = [
+    { store:"便利商店", items:[["飯糰",35,65],["鮮奶",45,75],["飲料",20,45],["三明治",40,70]] },
+    { store:"書店", items:[["筆記本",60,120],["原子筆",20,50],["資料夾",40,90],["小說",180,350]] },
+    { store:"麵包店", items:[["吐司",45,85],["可頌",35,70],["貝果",40,75],["蛋糕",120,280]] },
+    { store:"文具店", items:[["鉛筆盒",80,180],["橡皮擦",10,30],["螢光筆",25,60],["計算紙",30,70]] },
+    { store:"早餐店", items:[["蛋餅",35,60],["豆漿",20,40],["三明治",40,75],["蘿蔔糕",35,65]] },
+    { store:"藥妝店", items:[["口罩",50,150],["洗手乳",60,140],["牙膏",45,110],["濕紙巾",30,80]] }
+  ];
+
+  function randomInt(min, max){
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  function pickOne(list){
+    return list[Math.floor(Math.random() * list.length)];
+  }
+  function randomTransaction(){
+    var group = pickOne(TRANSACTION_POOL);
+    var item = pickOne(group.items);
+    var day = randomInt(1, 27);
+    return {
+      date:"2026-12-" + (day < 10 ? "0" + day : String(day)),
+      store:group.store,
+      item:item[0],
+      amount:randomInt(Math.ceil(item[1] / 5), Math.floor(item[2] / 5)) * 5
+    };
+  }
+
+  /* 六種判斷各有兩種以上變化，店家、品項、日期與金額再隨機組合。 */
+  function makeDirtyRecord(category){
+    var tx = randomTransaction();
+    var fields = [["日期",tx.date],["店家",tx.store],["品項",tx.item],["金額",String(tx.amount)]];
+    var note = "";
+    var explain = "";
+    var variant = randomInt(0, 1);
+
+    if(category === "資料正確"){
+      explain = "這一筆的日期、店家、品項與金額都完整，金額也在合理範圍內，是乾淨的數據。";
+    } else if(category === "重複資料"){
+      if(variant === 0){
+        note = "系統提示：發票號碼 " + pickOne(["AB","CD","EF","GH"]) + randomInt(10000000, 99999999) + " 已有一筆相同紀錄。";
+      } else {
+        note = "系統提示：資料庫中已有一筆日期、店家、品項與金額完全相同的紀錄。";
+      }
+      explain = "同一筆消費被記錄了兩次。統計時不處理，消費次數與總金額都會被高估。";
+    } else if(category === "格式錯誤"){
+      if(variant === 0){
+        fields[0][1] = pickOne(["2026-13-08","2026-02-30","2026-00-15","2026-12-32"]);
+        explain = "「" + fields[0][1] + "」不是實際存在的日期，屬於輸入造成的格式錯誤，必須回查原始發票修正。";
+      } else {
+        fields[3][1] = tx.amount + "..0";
+        explain = "「" + fields[3][1] + "」不是合法的數字寫法，電腦無法把它當金額計算，屬於格式錯誤。";
+      }
+    } else if(category === "格式不一致"){
+      fields[3][1] = variant === 0 ? "NT$" + tx.amount : tx.amount + "元";
+      explain = "其他紀錄的金額是純數字，這一筆卻寫成「" + fields[3][1] + "」。格式不統一，電腦無法直接加總，必須先統一成相同格式。";
+    } else if(category === "異常值"){
+      if(variant === 0){
+        fields[3][1] = String(tx.amount * 1000 + randomInt(1, 999));
+        explain = "「" + tx.item + "」不可能賣到 " + fields[3][1] + " 元，這種遠遠偏離正常範圍的數字是異常值，會嚴重拉歪平均金額。";
+      } else {
+        fields[3][1] = String(-tx.amount);
+        explain = "一般消費金額不應是負數；若是退貨也應另外標記。未標記的負金額是異常值，會扭曲支出統計。";
+      }
+    } else if(category === "缺漏值"){
+      var blankIndex = randomInt(0, 3);
+      var blankName = fields[blankIndex][0];
+      fields[blankIndex][1] = "";
+      explain = "「" + blankName + "」欄是空白的，資料少了一塊，這就是缺漏值。應回查原始發票，查不到也要明確標記。";
+    }
+
+    return { fields:fields, note:note, answer:category, pts:4, explain:explain };
+  }
+  var PART_C_BANK = [
+    { q:"什麼是「資料清洗」（Data Cleaning）？",
+      options:["把電腦螢幕擦乾淨","找出並處理數據中的錯誤、重複與缺漏，讓數據變得可用","把所有數據都刪除","幫數據換一個新名字"], answer:1, pts:10,
+      explain:"資料清洗就是檢查數據、修正錯誤、刪掉重複、處理缺漏，讓數據乾淨到可以正確分析。" },
+    { q:"全班身高資料裡出現一個「2500 公分」，這最可能是什麼問題？",
+      options:["缺漏值","重複資料","異常值","格式不一致"], answer:2, pts:10,
+      explain:"2500 公分＝25 公尺，不可能是人的身高（大概是把 25.00 公分之類的數字打錯或單位弄錯），是明顯的異常值。" },
+    { q:"同一筆發票被不小心輸入了兩次，統計總支出時會發生什麼事？",
+      options:["總金額被高估","總金額變成 0","沒有任何影響","平均金額變得更準確"], answer:0, pts:10,
+      explain:"同一筆消費算了兩次錢，總支出就會比實際多出那一筆的金額。" },
+    { q:"聯絡人電話有人寫「0912-345-678」、有人寫「0912345678」，這屬於哪一種髒數據？",
+      options:["異常值","缺漏值","重複資料","格式不一致"], answer:3, pts:10,
+      explain:"內容其實是同一支電話，但寫法不統一。格式不一致會讓電腦誤判成兩筆不同的資料，必須統一格式。" },
+    { q:"為什麼訓練 AI 之前，要先把數據整理乾淨？",
+      options:["因為 AI 喜歡整齊的畫面","髒數據會讓 AI 學到錯誤的規律，預測就不準確","乾淨的數據占的空間比較小","這樣訓練速度比較快而已"], answer:1, pts:10,
+      explain:"AI 是從數據裡學規律的。數據有錯，學到的規律就跟著錯，這就是常說的「垃圾進，垃圾出」（Garbage in, garbage out）。" },
+    { q:"整理發票數據時，發現某一筆的「金額」欄是空白的，比較好的處理方式是？",
+      options:["直接填 0，反正沒差","隨便猜一個數字填進去","回查原始發票確認；查不到就標記為缺漏並記錄處理方式","把整份數據刪掉重做"], answer:2, pts:10,
+      explain:"填 0 或亂猜都會扭曲統計結果。正確做法是回查原始資料；真的查不到，就明確標記缺漏，讓看報告的人知道。" },
+    { q:"學生年齡欄出現「-3 歲」，這最可能是什麼問題？",
+      options:["異常值","重複資料","缺漏值","資料正確"], answer:0, pts:10,
+      explain:"年齡不可能小於 0，-3 明顯超出合理範圍，是異常值，應該回查是否輸入錯誤。" },
+    { q:"發現兩筆學生資料姓名相同，但學號不同，清理時應該怎麼做？",
+      options:["只看姓名相同就刪掉一筆","把兩個學號改成一樣","核對學號等識別欄位，確認不是同一人就保留兩筆","把姓名欄全部清空"], answer:2, pts:10,
+      explain:"同名不代表同一人。判斷重複資料要核對學號等能辨識身分的欄位，避免誤刪不同學生的資料。" },
+    { q:"資料清洗時，為什麼要記錄自己刪改了哪些資料？",
+      options:["讓檔案看起來比較長","方便之後檢查與追溯處理原因","可以把錯誤藏起來","這樣就不用備份原始資料"], answer:1, pts:10,
+      explain:"留下處理紀錄，別人才能知道哪些資料被改過、為什麼改，也方便發現問題時回頭檢查。" },
+    { q:"只用一家便利商店的消費資料訓練 AI 預測全校學生的購物喜好，最可能有什麼問題？",
+      options:["資料太乾淨，AI 學不會","預測一定百分之百準確","訓練資料不具代表性，AI 可能學到偏頗的規律","AI 會自動補齊其他店家的資料"], answer:2, pts:10,
+      explain:"一家店的顧客與商品不能代表全校學生。訓練資料來源太單一，AI 學到的規律就可能偏頗，換到其他情境便不準確。" },
+    { q:"下面哪一組最符合「乾淨數據」的特徵？",
+      options:["完整、合理、格式一致、沒有重複","數量越多越好，不必檢查","只要沒有空白欄位就可以","所有數字都一樣大"], answer:0, pts:10,
+      explain:"乾淨數據不只是沒有空白，還要內容合理、格式一致，而且同一筆資料沒有被重複記錄。" },
+    { q:"金額欄大多是數字，卻有一筆寫「免費」。分析前比較好的處理方式是？",
+      options:["直接把整欄刪掉","確認它代表 0 元或特殊情況，再統一成可計算的格式並留下紀錄","把「免費」當成 999 元","不處理，電腦會自己猜"], answer:1, pts:10,
+      explain:"「免費」是文字，無法和其他金額直接加總。應先確認意思，再統一格式並記錄處理方式，避免統計失真。" }
+  ];
+
+  var DISCUSS = [
+    { id:"discuss-1", title:"討論 1：午餐滿意度調查的重複填答與亂填分數，會造成什麼影響？你會怎麼清理？" },
+    { id:"discuss-2", title:"討論 2：舉一個生活中遇過的髒數據例子，說明它可能造成的問題。" }
+  ];
+
+  var PART_A = [];
+  var PART_B = [];
+  var PART_C = [];
+
+  function shuffled(list){
+    var copy = list.slice();
+    for(var i = copy.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = copy[i]; copy[i] = copy[j]; copy[j] = temp;
+    }
+    return copy;
+  }
+  function drawChoiceQuestions(bank, count){
+    return shuffled(bank).slice(0, count).map(function(item){
+      var order = shuffled(item.options.map(function(_, index){ return index; }));
+      return {
+        q:item.q,
+        options:order.map(function(index){ return item.options[index]; }),
+        answer:order.indexOf(item.answer),
+        pts:item.pts,
+        explain:item.explain
+      };
+    });
+  }
+  function prepareRandomQuestions(){
+    PART_A = drawChoiceQuestions(PART_A_BANK, 4);
+    PART_B = shuffled(PROBLEM_TYPES).map(function(category){ return makeDirtyRecord(category); });
+    PART_C = drawChoiceQuestions(PART_C_BANK, 6);
+  }
+
+  function el(html){ var d=document.createElement("div"); d.innerHTML=html; return d.firstElementChild; }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+  function renderChoice(containerId, questions, prefix){
+    var box = document.getElementById(containerId);
+    box.innerHTML = "";
+    questions.forEach(function(item, qi){
+      var qDiv = el('<div class="question" data-q="'+prefix+qi+'"></div>');
+      qDiv.appendChild(el('<p class="q-title"><span class="q-no">第 '+(qi+1)+' 題.</span> '+esc(item.q)+' <span class="q-pts">（'+item.pts+' 分）</span></p>'));
+      var opts = el('<div class="options"></div>');
+      item.options.forEach(function(opt, oi){
+        var label = el('<label class="option"><input type="radio" name="'+prefix+qi+'" value="'+oi+'"><span><span class="opt-letter">'+LETTERS[oi]+'.</span> '+esc(opt)+'</span></label>');
+        opts.appendChild(label);
+      });
+      qDiv.appendChild(opts);
+      qDiv.appendChild(el('<div class="feedback" id="fb-'+prefix+qi+'"></div>'));
+      box.appendChild(qDiv);
+    });
+  }
+  function renderB(){
+    var box = document.getElementById("part-b");
+    box.innerHTML = "";
+    PART_B.forEach(function(item, qi){
+      var rec = el('<div class="record" data-q="b'+qi+'"></div>');
+      rec.appendChild(el('<div class="record-top"><span class="record-badge">第 '+(qi+1)+' 筆</span><span style="color:var(--muted);font-size:15px;font-weight:700">（'+item.pts+' 分）</span></div>'));
+      var fields = el('<div class="record-fields"></div>');
+      item.fields.forEach(function(f){
+        var blank = f[1] === "";
+        fields.appendChild(el('<div class="rf"><div class="rf-label">'+esc(f[0])+'</div><div class="rf-value'+(blank?" blank":"")+'">'+(blank?"（空白）":esc(f[1]))+'</div></div>'));
+      });
+      rec.appendChild(fields);
+      if(item.note) rec.appendChild(el('<div class="record-note">'+esc(item.note)+'</div>'));
+      var optsHtml = '<option value="">— 請判斷這筆數據的問題 —</option>' +
+        shuffled(PROBLEM_TYPES).map(function(t){ return '<option value="'+esc(t)+'">'+esc(t)+'</option>'; }).join("");
+      rec.appendChild(el('<div class="field"><label for="b-sel-'+qi+'">這筆數據的問題是：</label><select id="b-sel-'+qi+'" name="b'+qi+'">'+optsHtml+'</select></div>'));
+      rec.appendChild(el('<div class="feedback" id="fb-b'+qi+'"></div>'));
+      box.appendChild(rec);
+    });
+  }
+  function setupWorksheet(){
+    prepareRandomQuestions();
+    renderChoice("part-a", PART_A, "a");
+    renderB();
+    renderChoice("part-c", PART_C, "c");
+  }
+  setupWorksheet();
+
+  /* ---------- 進度 ---------- */
+  var TOTAL_ITEMS = 3 + PART_A.length + PART_B.length + PART_C.length + DISCUSS.length;
+  function identityValues(){
+    return {
+      cls: document.getElementById("f-class").value.trim(),
+      seat: document.getElementById("f-seat").value.trim(),
+      name: document.getElementById("f-name").value.trim()
+    };
+  }
+  function choiceValue(prefix, qi){
+    var checked = document.querySelector('input[name="'+prefix+qi+'"]:checked');
+    return checked ? parseInt(checked.value, 10) : null;
+  }
+  function answeredCount(){
+    var idv = identityValues(), n = 0;
+    if(idv.cls) n++; if(idv.seat) n++; if(idv.name) n++;
+    PART_A.forEach(function(_,i){ if(choiceValue("a",i)!==null) n++; });
+    PART_B.forEach(function(_,i){ if(document.getElementById("b-sel-"+i).value) n++; });
+    PART_C.forEach(function(_,i){ if(choiceValue("c",i)!==null) n++; });
+    DISCUSS.forEach(function(d){ if(document.getElementById(d.id).value.trim()) n++; });
+    return n;
+  }
+  function updateProgress(){
+    var pct = Math.round(answeredCount() / TOTAL_ITEMS * 100);
+    document.getElementById("progress-fill").style.width = pct + "%";
+    document.getElementById("progress-pct").textContent = pct + "%";
+  }
+  document.addEventListener("input", updateProgress);
+  document.addEventListener("change", updateProgress);
+  updateProgress();
+
+  /* ---------- 批改 ---------- */
+  var lastResult = null;
+
+  function gradeChoice(questions, prefix){
+    var score = 0, full = 0, details = [];
+    questions.forEach(function(item, qi){
+      full += item.pts;
+      var v = choiceValue(prefix, qi);
+      var correct = v === item.answer;
+      if(correct) score += item.pts;
+      details.push({ item:item, picked:v, correct:correct });
+      var qDiv = document.querySelector('[data-q="'+prefix+qi+'"]');
+      qDiv.querySelectorAll(".option").forEach(function(label, oi){
+        label.classList.remove("is-correct","is-wrong");
+        if(oi === item.answer) label.classList.add("is-correct");
+        else if(oi === v) label.classList.add("is-wrong");
+        label.querySelector("input").disabled = true;
+      });
+      var fb = document.getElementById("fb-"+prefix+qi);
+      fb.className = "feedback show " + (correct ? "ok" : "bad");
+      fb.innerHTML = "<b>" + (correct ? "答對了！＋"+item.pts+" 分" :
+        (v===null ? "未作答。正確答案是 "+LETTERS[item.answer]+". "+esc(item.options[item.answer])
+                  : "答錯了。正確答案是 "+LETTERS[item.answer]+". "+esc(item.options[item.answer]))) +
+        "</b>" + esc(item.explain);
+    });
+    return { score:score, full:full, details:details };
+  }
+
+  function gradeB(){
+    var score = 0, full = 0, details = [];
+    PART_B.forEach(function(item, qi){
+      full += item.pts;
+      var sel = document.getElementById("b-sel-"+qi);
+      var v = sel.value;
+      var correct = v === item.answer;
+      if(correct) score += item.pts;
+      details.push({ item:item, picked:v, correct:correct });
+      sel.disabled = true;
+      sel.classList.remove("is-correct","is-wrong");
+      sel.classList.add(correct ? "is-correct" : "is-wrong");
+      var fb = document.getElementById("fb-b"+qi);
+      fb.className = "feedback show " + (correct ? "ok" : "bad");
+      fb.innerHTML = "<b>" + (correct ? "判斷正確！＋"+item.pts+" 分" :
+        (v==="" ? "未作答。正確答案是「"+esc(item.answer)+"」"
+                : "判斷錯誤。正確答案是「"+esc(item.answer)+"」")) +
+        "</b>" + esc(item.explain);
+    });
+    return { score:score, full:full, details:details };
+  }
+
+  function gradeAll(){
+    var a = gradeChoice(PART_A, "a");
+    var b = gradeB();
+    var c = gradeChoice(PART_C, "c");
+    var total = a.score + b.score + c.score;
+    lastResult = { a:a, b:b, c:c, total:total };
+    document.body.classList.add("graded");
+
+    var idv = identityValues();
+    document.getElementById("score-who").textContent = idv.cls + "・座號 " + idv.seat + "・" + idv.name;
+    document.getElementById("score-total").textContent = total;
+    var grade, msg;
+    if(total >= 90){ grade = "優"; msg = "太厲害了！你已經是數據清洗小達人，髒數據逃不過你的眼睛。"; }
+    else if(total >= 80){ grade = "良"; msg = "做得很好！再複習一下錯的題目，就能完全掌握。"; }
+    else if(total >= 70){ grade = "可"; msg = "不錯喔！看看下面講解，把觀念再補強一點。"; }
+    else if(total >= 60){ grade = "尚可"; msg = "已經有基本概念了，建議再看一次影片，複習髒數據的種類。"; }
+    else { grade = "待加強"; msg = "別灰心！回去再看一次影片，認識五種髒數據，再試一次。"; }
+    document.getElementById("score-grade").textContent = "等第：" + grade;
+    document.getElementById("score-msg").textContent = msg;
+
+    var rows = [
+      ["第一關・發票數據找一找", a],
+      ["第二關・髒數據判斷", b],
+      ["第三關・選擇題小測驗", c]
+    ];
+    document.getElementById("score-sections").innerHTML = rows.map(function(r){
+      var pct = r[1].full ? Math.round(r[1].score / r[1].full * 100) : 0;
+      return '<div class="score-row"><span class="s-name">'+r[0]+'</span>' +
+        '<span class="s-bar"><span class="s-fill" style="display:block;width:'+pct+'%"></span></span>' +
+        '<span class="s-pts">'+r[1].score+' / '+r[1].full+' 分</span></div>';
+    }).join("");
+
+    var card = document.getElementById("score-card");
+    card.classList.add("show");
+    card.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+
+  function unansweredObjective(){
+    var n = 0;
+    PART_A.forEach(function(_,i){ if(choiceValue("a",i)===null) n++; });
+    PART_B.forEach(function(_,i){ if(!document.getElementById("b-sel-"+i).value) n++; });
+    PART_C.forEach(function(_,i){ if(choiceValue("c",i)===null) n++; });
+    DISCUSS.forEach(function(d){ if(!document.getElementById(d.id).value.trim()) n++; });
+    return n;
+  }
+
+  document.getElementById("btn-submit").addEventListener("click", function(){
+    var idv = identityValues();
+    var fields = [["f-class",idv.cls],["f-seat",idv.seat],["f-name",idv.name]];
+    var missing = false;
+    fields.forEach(function(f){
+      var input = document.getElementById(f[0]);
+      input.classList.toggle("invalid", !f[1]);
+      if(!f[1]) missing = true;
+    });
+    document.getElementById("identity-error").classList.toggle("show", missing);
+    if(missing){
+      document.getElementById("identity-card").scrollIntoView({ behavior:"smooth", block:"start" });
+      return;
+    }
+    var un = unansweredObjective();
+    if(un > 0){
+      document.getElementById("confirm-text").textContent =
+        "你還有 " + un + " 題沒有作答（包含討論題）。未作答的客觀題會以 0 分計算，確定要送出批改嗎？";
+      document.getElementById("confirm-modal").classList.add("show");
+      return;
+    }
+    gradeAll();
+  });
+  document.getElementById("confirm-back").addEventListener("click", function(){
+    document.getElementById("confirm-modal").classList.remove("show");
+  });
+  document.getElementById("confirm-go").addEventListener("click", function(){
+    document.getElementById("confirm-modal").classList.remove("show");
+    gradeAll();
+  });
+
+  document.getElementById("btn-retry").addEventListener("click", function(){
+    setupWorksheet();
+    document.getElementById("score-card").classList.remove("show");
+    document.body.classList.remove("graded");
+    lastResult = null;
+    updateProgress();
+    window.scrollTo({ top:0, behavior:"smooth" });
+  });
+
+  /* ---------- 下載 ---------- */
+  function buildReport(){
+    var idv = identityValues();
+    var lines = [];
+    lines.push("2-1 惱人的數據・互動學習單");
+    lines.push("==============================");
+    lines.push("班級：" + (idv.cls || "（未填）"));
+    lines.push("座號：" + (idv.seat || "（未填）"));
+    lines.push("姓名：" + (idv.name || "（未填）"));
+    lines.push("");
+
+    if(lastResult){
+      lines.push("【成績單】");
+      lines.push("總分：" + lastResult.total + " / 100 分（等第：" + document.getElementById("score-grade").textContent.replace("等第：","") + "）");
+      lines.push("第一關・發票數據找一找：" + lastResult.a.score + " / " + lastResult.a.full + " 分");
+      lines.push("第二關・髒數據判斷：" + lastResult.b.score + " / " + lastResult.b.full + " 分");
+      lines.push("第三關・選擇題小測驗：" + lastResult.c.score + " / " + lastResult.c.full + " 分");
+      lines.push("討論題：教師批改（不計入總分）");
+      lines.push("");
+    } else {
+      lines.push("【成績】尚未送出批改");
+      lines.push("");
+    }
+
+    function dumpChoice(title, questions, prefix, result){
+      lines.push("【" + title + "】");
+      questions.forEach(function(item, qi){
+        var v = choiceValue(prefix, qi);
+        lines.push("第 " + (qi+1) + " 題：" + item.q);
+        lines.push("　本次選項：" + item.options.map(function(opt, oi){ return LETTERS[oi] + ". " + opt; }).join("；"));
+        lines.push("　我的答案：" + (v===null ? "（未作答）" : LETTERS[v] + ". " + item.options[v]));
+        if(result){
+          var d = result.details[qi];
+          lines.push("　批改：" + (d.correct ? "答對（＋"+item.pts+" 分）" :
+            "答錯，正確答案是 " + LETTERS[item.answer] + ". " + item.options[item.answer]));
+          lines.push("　講解：" + item.explain);
+        }
+        lines.push("");
+      });
+    }
+    dumpChoice("第一關・發票數據找一找", PART_A, "a", lastResult && lastResult.a);
+
+    lines.push("【第二關・髒數據判斷】");
+    PART_B.forEach(function(item, qi){
+      var desc = item.fields.map(function(f){ return f[0] + "：" + (f[1] || "（空白）"); }).join("，");
+      var v = document.getElementById("b-sel-"+qi).value;
+      lines.push("第 " + (qi+1) + " 筆（" + desc + "）");
+      if(item.note) lines.push("　" + item.note);
+      var selectOptions = Array.prototype.slice.call(document.getElementById("b-sel-"+qi).options)
+        .map(function(opt){ return opt.value; }).filter(function(value){ return value; });
+      lines.push("　本次可選判斷：" + selectOptions.join("；"));
+      lines.push("　我的判斷：" + (v || "（未作答）"));
+      if(lastResult){
+        var d = lastResult.b.details[qi];
+        lines.push("　批改：" + (d.correct ? "判斷正確（＋"+item.pts+" 分）" : "判斷錯誤，正確答案是「"+item.answer+"」"));
+        lines.push("　講解：" + item.explain);
+      }
+      lines.push("");
+    });
+
+    dumpChoice("第三關・選擇題小測驗", PART_C, "c", lastResult && lastResult.c);
+
+    lines.push("【第四關・想一想，寫下來（教師批改）】");
+    DISCUSS.forEach(function(d){
+      lines.push(d.title);
+      lines.push("　我的回答：" + (document.getElementById(d.id).value.trim() || "（未作答）"));
+      lines.push("");
+    });
+
+    return lines.join("\n");
+  }
+
+  function downloadReport(){
+    var idv = identityValues();
+    function safe(s){ return (s || "未填").replace(/[\\/:*?"<>|\s]+/g, "_"); }
+    var filename = "2-1惱人的數據學習單_" + safe(idv.cls) + "_" + safe(idv.seat) + "號_" + safe(idv.name) + ".txt";
+    var blob = new Blob(["\ufeff" + buildReport()], { type:"text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  }
+  document.getElementById("btn-download").addEventListener("click", downloadReport);
+  document.getElementById("btn-download-2").addEventListener("click", downloadReport);
+})();
+</script>
+
+<!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->
+<script src="config.js"></script>
+<script>
+(function(){
+  var WORKSHEET_NAME = "2-1 惱人的數據";
+  var lastSignature = "";
+  function val(ids){
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el && el.value) return String(el.value).trim();
+    }
+    return "";
+  }
+  function scoreText(){
+    var ids = ["total-score","scoreBig"];
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el){
+        var t = (el.innerText || el.textContent || "").trim();
+        var m = t.match(/(\d+(?:\.\d+)?)/);
+        // 成績區必須是看得見的（送出批改後才顯示）
+        var box = el, visible = true;
+        while (box && box !== document.body){
+          var s = window.getComputedStyle(box);
+          if (s.display === "none" || s.visibility === "hidden"){ visible = false; break; }
+          box = box.parentElement;
+        }
+        if (m && visible) return m[1];
+      }
+    }
+    return "";
+  }
+  function collectAnswers(){
+    var parts = [];
+    // 已勾選的選項
+    var checked = document.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked");
+    checked.forEach(function(el){
+      var lab = el.closest("label");
+      var txt = lab ? lab.innerText.trim().replace(/\s+/g," ") : el.value;
+      parts.push((el.name || el.id || "選項") + "：" + txt);
+    });
+    // 下拉選單（連連看等）
+    document.querySelectorAll("select").forEach(function(el){
+      if (el.value) parts.push((el.id || el.name || "選單") + "：" + el.options[el.selectedIndex].text.trim());
+    });
+    // 文字作答（排除班級/座號/姓名欄）
+    var skip = {cls:1,seat:1,name:1,classInput:1,seatInput:1,nameInput:1,stuClass:1,stuSeat:1,stuName:1};
+    document.querySelectorAll("textarea, input[type=text], input[type=number]").forEach(function(el){
+      if (skip[el.id]) return;
+      if (el.value && String(el.value).trim())
+        parts.push((el.id || el.name || "填答") + "：" + String(el.value).trim());
+    });
+    // 成績單文字（逐題對錯與講解）
+    var rep = document.getElementById("report") || document.getElementById("scoreBox");
+    if (rep && rep.innerText) parts.push("【成績單】\n" + rep.innerText.trim().slice(0, 6000));
+    return parts.join("\n");
+  }
+  function trySend(){
+    var url = (window.WORKSHEET_CONFIG && window.WORKSHEET_CONFIG.appsScriptUrl) || "";
+    if (!url) return; // 老師尚未填入 Apps Script 網址：不報錯，學生照常看分數
+    var score = scoreText();
+    if (score === "") return;
+    var payload = {
+      worksheet: WORKSHEET_NAME,
+      className: val(["cls","classInput","stuClass"]),
+      seat: val(["seat","seatInput","stuSeat"]),
+      studentName: val(["name","nameInput","stuName"]),
+      score: score,
+      answers: collectAnswers(),
+      submittedAt: new Date().toISOString()
+    };
+    if (!payload.studentName) return;
+    var sig = payload.className + "|" + payload.seat + "|" + payload.studentName + "|" + payload.score + "|" + payload.answers.length;
+    if (sig === lastSignature) return; // 同一次送出只記錄一筆；重新作答再送出會再記錄
+    lastSignature = sig;
+    try {
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).catch(function(){});
+    } catch(e) {}
+  }
+  // 送出批改後成績會出現在畫面上：用 MutationObserver + 點擊後延遲檢查雙保險
+  var timer = null;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(trySend, 600); }
+  document.addEventListener("click", schedule, true);
+  if (window.MutationObserver){
+    new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+})();
+</script>
+
+</body>
+</html>

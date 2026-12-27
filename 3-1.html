@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>3-1 決策樹互動學習單</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9edff; --card:#ffffff; --ink:#1c1b4b; --muted:#56548a;
+  --blue:#2563eb; --violet:#7c3aed; --violet-soft:#ede9fe; --blue-soft:#dbeafe;
+  --line:#c7cdf5; --good:#047857; --good-bg:#d1fae5; --bad:#b91c1c; --bad-bg:#fee2e2;
+  --amber:#b45309; --amber-bg:#fef3c7; --input-bg:#f5f7ff;
+  --shadow:0 10px 30px rgba(49,46,129,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12122e; --card:#1e1e42; --ink:#eceaff; --muted:#b3b0e0;
+    --blue:#60a5fa; --violet:#a78bfa; --violet-soft:#2e2a5e; --blue-soft:#1e3a5f;
+    --line:#3d3a75; --good:#34d399; --good-bg:#064e3b; --bad:#f87171; --bad-bg:#5b1a1a;
+    --amber:#fbbf24; --amber-bg:#57400a; --input-bg:#171736;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  font-size:19px; line-height:1.65;
+  padding-bottom:calc(120px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+/* progress */
+.progressbar{
+  position:sticky;top:0;z-index:30;background:var(--card);
+  border-bottom:2px solid var(--line);padding:10px 16px;
+}
+.progressbar .inner{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.progressbar .label{font-weight:900;white-space:nowrap;font-size:17px}
+.track{flex:1;height:16px;border-radius:99px;background:var(--violet-soft);overflow:hidden;border:1px solid var(--line)}
+.fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--violet));transition:width .35s ease}
+.pct{font-weight:900;color:var(--violet);min-width:52px;text-align:right}
+/* header */
+header.hero{
+  margin:22px 0 20px;border-radius:26px;padding:34px 30px;color:#fff;
+  background:linear-gradient(130deg,#1d4ed8 0%,#6d28d9 62%,#9333ea 100%);
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+header.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.14)}
+header.hero::before{content:"";position:absolute;right:90px;bottom:-110px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.10)}
+.chapter{display:inline-block;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.5);
+  padding:3px 16px;border-radius:99px;font-weight:900;font-size:17px;letter-spacing:.06em}
+h1{margin:14px 0 8px;font-size:clamp(34px,6vw,52px);font-weight:900;line-height:1.25;position:relative;z-index:1}
+.hero p{margin:0;font-size:20px;max-width:640px;position:relative;z-index:1}
+.video-btn{
+  display:inline-flex;align-items:center;gap:10px;margin-top:22px;position:relative;z-index:1;
+  background:#fff;color:#4c1d95;font-weight:900;font-size:19px;text-decoration:none;
+  padding:14px 26px;border-radius:16px;min-height:56px;box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+.video-btn:active{transform:scale(.98)}
+/* cards */
+section.card{background:var(--card);border:2px solid var(--line);border-radius:24px;
+  padding:28px;margin:0 0 22px;box-shadow:var(--shadow);scroll-margin-top:76px}
+h2{margin:0 0 6px;font-size:clamp(26px,4.5vw,34px);font-weight:900;line-height:1.35}
+h2 .pts{font-size:18px;color:#fff;background:linear-gradient(90deg,var(--blue),var(--violet));
+  border-radius:99px;padding:3px 14px;vertical-align:middle;margin-left:8px;white-space:nowrap}
+.sub{color:var(--muted);margin:0 0 18px;font-size:18px}
+.goals{margin:0;padding-left:1.3em}
+.goals li{margin:6px 0}
+.goals b{color:var(--violet)}
+/* identity */
+.id-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:16px}
+@media(max-width:640px){.id-grid{grid-template-columns:1fr 1fr}.id-grid .name-field{grid-column:1/-1}}
+.field label{display:block;font-weight:900;margin-bottom:6px;font-size:19px}
+.field label .req{color:var(--bad)}
+.field input,.field textarea{
+  width:100%;font:inherit;font-size:20px;color:var(--ink);background:var(--input-bg);
+  border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:56px;
+}
+.field textarea{min-height:64px;resize:vertical}
+.field input:focus,.field textarea:focus{outline:3px solid var(--violet);outline-offset:1px;border-color:var(--violet)}
+.field.invalid input{border-color:var(--bad);background:var(--bad-bg)}
+.err-msg{display:none;color:var(--bad);font-weight:700;margin-top:12px}
+.err-msg.show{display:block}
+/* vocab */
+.vocab{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+@media(max-width:640px){.vocab{grid-template-columns:1fr}}
+.vocab .v{background:var(--violet-soft);border:2px solid var(--line);border-radius:18px;padding:18px}
+.vocab .v .term{font-size:24px;font-weight:900;color:var(--violet)}
+.vocab .v p{margin:6px 0 0;font-size:18px}
+/* tree diagram */
+.tree-svg{width:100%;height:auto;display:block;margin:6px 0 4px}
+.tree-svg .node rect{fill:var(--blue-soft);stroke:var(--blue);stroke-width:2.5}
+.tree-svg .leaf rect{fill:var(--violet-soft);stroke:var(--violet);stroke-width:2.5}
+.tree-svg text{fill:var(--ink);font-size:20px;font-weight:700;font-family:inherit}
+.tree-svg .branch{stroke:var(--muted);stroke-width:2.5;fill:none}
+.tree-svg .blabel{font-size:19px;font-weight:900;fill:var(--violet)}
+.tree-svg .node.active rect,.tree-svg .leaf.active rect{fill:var(--amber-bg);stroke:var(--amber);stroke-width:5}
+.stairs{display:none}
+@media(max-width:700px){
+  .tree-svg{display:none}
+  .stairs{display:block;margin:8px 0}
+  .stairs .step{border:2px solid var(--line);background:var(--blue-soft);border-radius:16px;padding:14px 16px;font-weight:900;font-size:20px}
+  .stairs .step .yes{color:var(--violet)}
+  .stairs .step.active{border-color:var(--amber);background:var(--amber-bg);box-shadow:0 0 0 3px var(--amber-bg)}
+  .stairs .down{text-align:center;color:var(--muted);font-weight:900;padding:2px 0;font-size:17px}
+  .stairs .final{border:2px solid var(--violet);background:var(--violet-soft);border-radius:16px;padding:14px 16px;font-weight:900;font-size:20px}
+  .stairs .final.active{border-color:var(--amber);background:var(--amber-bg)}
+}
+/* scenario */
+.scen-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 16px}
+.scen-tab{
+  font:inherit;font-weight:900;font-size:18px;min-height:52px;padding:10px 20px;border-radius:99px;
+  border:2.5px solid var(--violet);background:var(--card);color:var(--violet);cursor:pointer;
+}
+.scen-tab.current{background:linear-gradient(90deg,var(--blue),var(--violet));color:#fff;border-color:transparent}
+.scen-tab.done{border-color:var(--good);color:var(--good)}
+.scen-tab.done.current{background:var(--good);color:#fff}
+.scen-box{border:2.5px dashed var(--violet);border-radius:20px;padding:22px;background:var(--input-bg)}
+.scen-title{font-size:23px;font-weight:900;margin:0 0 4px}
+.scen-desc{margin:0 0 16px;font-size:20px}
+.scen-desc b{color:var(--violet)}
+.path-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;min-height:40px;align-items:center}
+.path-chips .empty{color:var(--muted);font-size:17px}
+.chip{background:var(--blue-soft);border:2px solid var(--blue);color:var(--ink);
+  border-radius:99px;padding:4px 14px;font-weight:700;font-size:17px}
+.chip b{color:var(--blue)}
+.cur-q{font-size:clamp(24px,5vw,32px);font-weight:900;margin:0 0 16px;line-height:1.4}
+.yn-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.yn-btn{
+  font:inherit;font-size:26px;font-weight:900;min-height:72px;border-radius:18px;cursor:pointer;
+  border:3px solid var(--blue);background:var(--card);color:var(--blue);
+}
+.yn-btn.no{border-color:var(--violet);color:var(--violet)}
+.yn-btn:active{transform:scale(.98)}
+.yn-btn:disabled{opacity:.45;cursor:default;transform:none}
+.leaf-result{border-radius:18px;padding:20px;font-size:24px;font-weight:900;background:var(--violet-soft);
+  border:3px solid var(--violet);margin-bottom:14px;line-height:1.5}
+.leaf-result small{display:block;font-size:18px;font-weight:700;color:var(--muted)}
+.reset-btn{
+  font:inherit;font-size:18px;font-weight:900;min-height:52px;padding:10px 22px;border-radius:14px;
+  border:2.5px solid var(--muted);background:var(--card);color:var(--muted);cursor:pointer;
+}
+/* quiz */
+.q-block{border:2px solid var(--line);border-radius:20px;padding:22px;margin-bottom:18px;background:var(--input-bg)}
+.q-block.invalid{border-color:var(--bad)}
+.q-text{font-size:22px;font-weight:900;margin:0 0 14px;line-height:1.5}
+.q-text .qno{color:var(--violet)}
+.opts{display:grid;gap:10px}
+.opt{
+  display:flex;gap:12px;align-items:flex-start;border:2.5px solid var(--line);border-radius:16px;
+  padding:14px 16px;cursor:pointer;background:var(--card);font-size:20px;min-height:56px;
+}
+.opt input{width:26px;height:26px;margin-top:4px;accent-color:var(--violet);flex:none}
+.opt:has(input:checked){border-color:var(--violet);background:var(--violet-soft);font-weight:700}
+.opts .opt.correct{border-color:var(--good);background:var(--good-bg)}
+.opts .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.explain{display:none;margin-top:14px;border-radius:14px;padding:14px 16px;font-size:18px;font-weight:700}
+.explain.show{display:block}
+.explain.ok{background:var(--good-bg);color:var(--good)}
+.explain.no{background:var(--bad-bg);color:var(--bad)}
+/* design */
+.design-grid{display:grid;gap:16px}
+.tree-form{border:2.5px dashed var(--violet);border-radius:20px;padding:20px;background:var(--input-bg)}
+.branch-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:640px){.branch-grid{grid-template-columns:1fr}}
+.branch-box{border-radius:16px;padding:16px}
+.branch-box.yes{background:var(--blue-soft)}
+.branch-box.no{background:var(--violet-soft)}
+.branch-box .b-title{font-weight:900;font-size:20px;margin-bottom:10px}
+.branch-box .field{margin-bottom:12px}
+.branch-box .field:last-child{margin-bottom:0}
+.teacher-tag{display:inline-block;background:var(--amber-bg);color:var(--amber);font-weight:900;
+  border-radius:99px;padding:3px 14px;font-size:16px;margin-left:8px;vertical-align:middle}
+/* report */
+#report{display:none}
+#report.show{display:block}
+.score-hero{text-align:center;padding:10px 0 4px}
+.score-num{font-size:clamp(64px,14vw,96px);font-weight:900;line-height:1.1;
+  background:linear-gradient(90deg,var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.score-grade{font-size:26px;font-weight:900;color:var(--violet)}
+.score-who{color:var(--muted);font-weight:700}
+.sec-scores{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+@media(max-width:560px){.sec-scores{grid-template-columns:1fr}}
+.sec-score{border:2px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--input-bg)}
+.sec-score .name{font-weight:900;font-size:19px}
+.sec-score .val{font-size:32px;font-weight:900;color:var(--violet)}
+.sec-score .bar{height:12px;border-radius:99px;background:var(--violet-soft);overflow:hidden;margin-top:8px}
+.sec-score .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--violet))}
+.review-item{border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px;font-size:18px}
+.review-item.ok{border-color:var(--good)}
+.review-item.no{border-color:var(--bad)}
+.review-item .mark{font-weight:900}
+.review-item.ok .mark{color:var(--good)}
+.review-item.no .mark{color:var(--bad)}
+.review-item p{margin:6px 0 0}
+h3{font-size:24px;font-weight:900;margin:26px 0 12px}
+/* bottom bar */
+.actionbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);
+  border-top:2px solid var(--line);
+  padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+}
+.actionbar .inner{max-width:920px;margin:0 auto;display:flex;gap:12px}
+.btn{
+  font:inherit;font-weight:900;font-size:20px;min-height:60px;border-radius:16px;cursor:pointer;
+  padding:12px 22px;border:3px solid var(--violet);background:var(--card);color:var(--violet);flex:1;
+}
+.btn.primary{background:linear-gradient(90deg,var(--blue),var(--violet));color:#fff;border-color:transparent;flex:1.4}
+.btn:active{transform:scale(.98)}
+@media(max-width:640px){
+  header.hero{padding:24px 22px;margin:16px 0}
+  .hero p{font-size:19px}
+  .video-btn{padding:12px 20px;margin-top:16px}
+  section.card{padding:22px 20px}
+  .btn{font-size:18px;min-height:56px;padding:10px 12px;white-space:nowrap}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="progressbar" aria-label="作答進度">
+  <div class="inner">
+    <span class="label">作答進度</span>
+    <div class="track"><div class="fill" id="progressFill"></div></div>
+    <span class="pct" id="progressPct">0%</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+<header class="hero">
+  <span class="chapter">第三章 從樣本中大膽預言 ・ 3-1</span>
+  <h1>決策樹互動學習單</h1>
+  <p>決策樹就像玩「二十個問題」：一步一步問是非題，把資料分組，最後走到結論。先看影片，再來親手走一棵樹！</p>
+  <a class="video-btn" href="https://www.instagram.com/reel/Dg4uJuBtxND/" target="_blank" rel="noopener">▶ 先看影片：一分鐘看懂決策樹</a>
+</header>
+
+<section class="card" id="identityCard">
+  <h2>我的資料</h2>
+  <p class="sub">三格都要填，送出批改和下載檔案時會用到。</p>
+  <div class="id-grid">
+    <div class="field" id="f-class">
+      <label for="inClass">班級 <span class="req">＊必填</span></label>
+      <input id="inClass" type="text" placeholder="例：八年三班" autocomplete="off">
+    </div>
+    <div class="field" id="f-seat">
+      <label for="inSeat">座號 <span class="req">＊必填</span></label>
+      <input id="inSeat" type="text" inputmode="numeric" placeholder="例：12" autocomplete="off">
+    </div>
+    <div class="field name-field" id="f-name">
+      <label for="inName">姓名 <span class="req">＊必填</span></label>
+      <input id="inName" type="text" placeholder="請填你的姓名" autocomplete="off">
+    </div>
+  </div>
+  <p class="err-msg" id="idError">請先把班級、座號、姓名填完整喔！</p>
+</section>
+
+<section class="card">
+  <h2>先認識三個詞</h2>
+  <p class="sub">影片裡用「下雨、溫度」決定要不要打球，這就是一棵決策樹。</p>
+  <div class="vocab">
+    <div class="v"><div class="term">節點</div><p>樹上的一個問題，例如「今天下雨嗎？」最上面第一個問題叫<strong>根節點</strong>。</p></div>
+    <div class="v"><div class="term">分支</div><p>回答「是」或「否」之後走的那條路，把資料分成兩組。</p></div>
+    <div class="v"><div class="term">葉子</div><p>走到最後的結論，例如「去打球！」，不再往下問了。</p></div>
+  </div>
+  <ul class="goals" style="margin-top:20px">
+    <li>好的問題，要選<strong>最能把不同結果分開</strong>的那一個。</li>
+    <li>樹長得<strong>太深、太複雜</strong>，會把練習資料背得太熟，遇到新情況反而猜不準，這叫<strong>過擬合</strong>。</li>
+  </ul>
+</section>
+
+<section class="card" id="treeCard">
+  <h2>一、走一棵決策樹<span class="pts">40 分</span></h2>
+  <p class="sub">下面是一棵「要不要去打球」的決策樹。共有 4 個情境（每次開啟隨機抽取，天氣與溫度數字也會變化），請依情境一題一題回答「是」或「否」，走到最後的葉子（結論）。每題 10 分。</p>
+
+  <svg class="tree-svg" viewBox="0 0 960 480" role="img" aria-label="打球決策樹：先問下雨嗎，是就不打球；否再問溫度超過30度嗎，是就太熱休息；否再問風很大嗎，是就不打球，否就去打球">
+    <path class="branch" d="M480 86 L230 150"/>
+    <path class="branch" d="M480 86 L700 150"/>
+    <path class="branch" d="M700 206 L560 272"/>
+    <path class="branch" d="M700 206 L830 272"/>
+    <path class="branch" d="M830 328 L745 396"/>
+    <path class="branch" d="M830 328 L905 396"/>
+    <text class="blabel" x="320" y="112">是</text>
+    <text class="blabel" x="612" y="112">否</text>
+    <text class="blabel" x="596" y="232">是</text>
+    <text class="blabel" x="786" y="232">否</text>
+    <text class="blabel" x="762" y="358">是</text>
+    <text class="blabel" x="884" y="358">否</text>
+    <g class="node" data-node="rain"><rect x="370" y="28" width="220" height="58" rx="29"/><text x="480" y="65" text-anchor="middle">今天下雨嗎？</text></g>
+    <g class="leaf" data-node="leafRain"><rect x="130" y="150" width="200" height="58" rx="16"/><text x="230" y="187" text-anchor="middle">不打球，室內活動</text></g>
+    <g class="node" data-node="temp"><rect x="578" y="150" width="244" height="58" rx="29"/><text x="700" y="187" text-anchor="middle">溫度超過 30°C 嗎？</text></g>
+    <g class="leaf" data-node="leafHot"><rect x="450" y="272" width="220" height="58" rx="16"/><text x="560" y="309" text-anchor="middle">太熱，先休息喝水</text></g>
+    <g class="node" data-node="wind"><rect x="740" y="272" width="180" height="58" rx="29"/><text x="830" y="309" text-anchor="middle">風很大嗎？</text></g>
+    <g class="leaf" data-node="leafWind"><rect x="650" y="396" width="190" height="58" rx="16"/><text x="745" y="433" text-anchor="middle">風太大，不打球</text></g>
+    <g class="leaf" data-node="leafPlay"><rect x="848" y="396" width="104" height="58" rx="16"/><text x="900" y="433" text-anchor="middle">去打球！</text></g>
+  </svg>
+
+  <div class="stairs" aria-hidden="true">
+    <div class="step" data-node="rain">1. 今天下雨嗎？<br><span class="yes">是 → 不打球，室內活動</span></div>
+    <div class="down">否 ↓</div>
+    <div class="step" data-node="temp">2. 溫度超過 30°C 嗎？<br><span class="yes">是 → 太熱，先休息喝水</span></div>
+    <div class="down">否 ↓</div>
+    <div class="step" data-node="wind">3. 風很大嗎？<br><span class="yes">是 → 風太大，不打球</span></div>
+    <div class="down">否 ↓</div>
+    <div class="final" data-node="leafPlay">去打球！</div>
+  </div>
+
+  <div class="scen-tabs" id="scenTabs" role="tablist" aria-label="情境選擇"></div>
+
+  <div class="scen-box">
+    <p class="scen-title" id="scenTitle"></p>
+    <p class="scen-desc" id="scenDesc"></p>
+    <div class="path-chips" id="pathChips"></div>
+    <div id="scenBody"></div>
+  </div>
+  <p class="err-msg" id="treeError">還有情境沒有走完，請把 4 個情境都走到結論。</p>
+</section>
+
+<section class="card" id="quizCard">
+  <h2>二、選擇題小測驗<span class="pts">60 分</span></h2>
+  <p class="sub">共 6 題，每題 10 分，選出最適合的答案。題目從題庫隨機抽出，題目順序與選項順序每次開啟都不同。</p>
+  <div id="quizList"></div>
+  <p class="err-msg" id="quizError">還有題目沒有作答，請把 6 題都選完。</p>
+</section>
+
+<section class="card" id="designCard">
+  <h2>三、換你設計一棵決策樹<span class="teacher-tag">教師批改</span></h2>
+  <p class="sub">自己想一個生活情境，設計一棵小小的決策樹。主題可以是「午餐吃什麼」「要不要帶傘」「假日去哪玩」……也可以自己想！</p>
+  <div class="design-grid">
+    <div class="field">
+      <label for="dTopic">我的主題（這棵樹要決定什麼事？）</label>
+      <input id="dTopic" type="text" placeholder="例：放學後要不要去圖書館" autocomplete="off">
+    </div>
+    <div class="tree-form">
+      <div class="field">
+        <label for="dRoot">根節點問題（第一個是非題）</label>
+        <input id="dRoot" type="text" placeholder="例：明天有考試嗎？" autocomplete="off">
+      </div>
+      <div class="branch-grid">
+        <div class="branch-box yes">
+          <div class="b-title">回答「是」→</div>
+          <div class="field">
+            <label for="dYes">直接得到結論（葉子）</label>
+            <input id="dYes" type="text" placeholder="例：去圖書館複習" autocomplete="off">
+          </div>
+        </div>
+        <div class="branch-box no">
+          <div class="b-title">回答「否」→ 再問一題</div>
+          <div class="field">
+            <label for="dNoQ">第二個是非題</label>
+            <input id="dNoQ" type="text" placeholder="例：朋友有約我嗎？" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="dNoYes">答「是」的結論</label>
+            <input id="dNoYes" type="text" placeholder="例：跟朋友去打球" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="dNoNo">答「否」的結論</label>
+            <input id="dNoNo" type="text" placeholder="例：回家休息看書" autocomplete="off">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="dWhy">為什麼選這個問題當根節點？（它為什麼最能把結果分開？）</label>
+      <textarea id="dWhy" placeholder="寫下你的理由，1～2 句就可以"></textarea>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="report" aria-live="polite">
+  <h2>成績單</h2>
+  <div class="score-hero">
+    <div class="score-who" id="scoreWho"></div>
+    <div class="score-num"><span id="scoreNum">0</span><span style="font-size:34px"> / 100 分</span></div>
+    <div class="score-grade" id="scoreGrade"></div>
+  </div>
+  <div class="sec-scores">
+    <div class="sec-score">
+      <div class="name">一、走決策樹</div>
+      <div class="val"><span id="treeScore">0</span> / 40 分</div>
+      <div class="bar"><i id="treeBar" style="width:0%"></i></div>
+    </div>
+    <div class="sec-score">
+      <div class="name">二、選擇題小測驗</div>
+      <div class="val"><span id="quizScore">0</span> / 60 分</div>
+      <div class="bar"><i id="quizBar" style="width:0%"></i></div>
+    </div>
+  </div>
+  <h3>決策樹逐題檢討</h3>
+  <div id="treeReview"></div>
+  <h3>選擇題逐題講解</h3>
+  <p class="sub">每一題下方都有講解，答錯的題目仔細看一看。</p>
+  <h3>開放題</h3>
+  <div class="review-item">
+    <span class="mark" style="color:var(--amber)">教師批改</span>
+    <p>「換你設計一棵決策樹」由老師批改，不計入上面的 100 分。記得下載檔案交給老師喔！</p>
+  </div>
+  <button class="reset-btn" id="redoBtn" type="button" style="margin-top:8px">重新作答（換一組新題目）</button>
+</section>
+
+</div>
+
+<div class="actionbar">
+  <div class="inner">
+    <button class="btn" id="downloadBtn" type="button">下載作答檔案</button>
+    <button class="btn primary" id="submitBtn" type="button">送出批改</button>
+  </div>
+</div>
+
+<script>
+var NODES = {
+  rain: { q: "今天下雨嗎？", yes: "leafRain", no: "temp" },
+  temp: { q: "溫度超過 30°C 嗎？", yes: "leafHot", no: "wind" },
+  wind: { q: "風很大嗎？", yes: "leafWind", no: "leafPlay" }
+};
+var LEAVES = {
+  leafRain: "不打球，改做室內活動",
+  leafHot: "太熱了，先休息喝水",
+  leafWind: "風太大，不打球",
+  leafPlay: "去打球！"
+};
+/* ---------- random helpers ---------- */
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function pickOne(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+function randInt(min, max){ return min + Math.floor(Math.random() * (max - min + 1)); }
+
+/* ---------- scenarios: pool per leaf, drawn + numbers randomized each open ---------- */
+var SCENARIO_POOL = {
+  leafRain: [
+    { title: "雨天的球場", rain: "下著雨", wind: "風不大", temp: [19, 26] },
+    { title: "午後雷陣雨", rain: "正在下大雨", wind: "風有點大", temp: [24, 29] },
+    { title: "毛毛雨的早晨", rain: "飄著毛毛雨", wind: "幾乎沒有風", temp: [18, 24] },
+    { title: "梅雨季來了", rain: "雨下個不停", wind: "風不大", temp: [21, 27] }
+  ],
+  leafHot: [
+    { title: "熱浪來襲", rain: "沒有下雨", wind: "風不大", temp: [32, 38] },
+    { title: "正中午的操場", rain: "天空晴朗，沒有下雨", wind: "只有微微的風", temp: [31, 36] },
+    { title: "悶熱的下午", rain: "雲很多，但沒有下雨", wind: "幾乎沒有風", temp: [31, 35] },
+    { title: "暑假第一天", rain: "沒有下雨", wind: "風很小", temp: [33, 39] }
+  ],
+  leafWind: [
+    { title: "風好大", rain: "沒有下雨", wind: "風非常大", temp: [20, 28] },
+    { title: "球被吹偏了", rain: "沒有下雨", wind: "陣風很強，球都被吹偏了", temp: [21, 29] },
+    { title: "樹枝一直搖", rain: "天空晴朗，沒有下雨", wind: "風大到樹枝一直搖晃", temp: [19, 27] },
+    { title: "海邊的球場", rain: "沒有下雨", wind: "海風非常強勁", temp: [22, 29] }
+  ],
+  leafPlay: [
+    { title: "晴空萬里", rain: "沒有下雨", wind: "只有微微的風", temp: [22, 29] },
+    { title: "涼爽的傍晚", rain: "沒有下雨", wind: "風很小", temp: [21, 27] },
+    { title: "秋高氣爽", rain: "天空晴朗，沒有下雨", wind: "幾乎沒有風", temp: [20, 26] },
+    { title: "週末好天氣", rain: "沒有下雨", wind: "只有一點點微風", temp: [23, 29] }
+  ]
+};
+function makeScenario(leaf){
+  var v = pickOne(SCENARIO_POOL[leaf]);
+  var temp = randInt(v.temp[0], v.temp[1]);
+  var explain;
+  if (leaf === "leafRain"){
+    explain = "第一題「下雨嗎」答「是」，馬上走到葉子：不打球，改做室內活動。不用再往下問了。";
+  } else if (leaf === "leafHot"){
+    explain = "沒下雨（否）→ 溫度 " + temp + "°C 超過 30°C（是），走到「太熱了，先休息喝水」。";
+  } else if (leaf === "leafWind"){
+    explain = "沒下雨（否）→ 溫度 " + temp + "°C 沒超過 30°C（否）→ 風很大（是），走到「風太大，不打球」。";
+  } else {
+    explain = "沒下雨 → 溫度 " + temp + "°C 沒超過 30°C → 風不大，一路回答「否、否、否」，走到「去打球！」。";
+  }
+  return {
+    title: v.title,
+    desc: "今天<b>" + v.rain + "</b>，氣溫 <b>" + temp + "°C</b>，<b>" + v.wind + "</b>。",
+    descText: "今天" + v.rain + "，氣溫 " + temp + "°C，" + v.wind + "。",
+    correct: leaf,
+    explain: explain
+  };
+}
+function makeScenarios(){
+  /* one scenario per leaf so all four conclusions are practised, order shuffled */
+  return shuffle(["leafRain", "leafHot", "leafWind", "leafPlay"]).map(makeScenario);
+}
+var SCENARIOS = makeScenarios();
+/* question bank (9 questions); 6 are drawn at random each open, options shuffled */
+var QUESTION_BANK = [
+  { q: "決策樹上的每一個「節點」，是在做什麼事？",
+    opts: ["把資料全部混在一起", "問一個是非問題，把資料分成兩組", "直接算出平均分數", "把資料隨機丟掉一半"],
+    ans: 1, why: "每個節點都是一個是非問題，依答案把資料分成兩組，一步一步往下分。" },
+  { q: "挑選第一個問題（根節點）時，最重要的原則是什麼？",
+    opts: ["問題越長越好", "隨便挑一個就可以", "選最能把不同結果分開的問題", "選最難回答的問題"],
+    ans: 2, why: "好的問題能把不同結果盡量分開，後面就不用問太多題。例如「下雨嗎」一問，就能先分出不能打球的人。" },
+  { q: "走到決策樹的「葉子」，代表什麼？",
+    opts: ["還要再問下一題", "得到最後的結論（預測結果）", "資料不見了", "回到根節點重來"],
+    ans: 1, why: "葉子是樹的終點，代表最終結論，例如「去打球！」，不再往下問。" },
+  { q: "如果一棵決策樹長得太深、太複雜，最可能發生什麼問題？",
+    opts: ["過擬合：把練習資料背太熟，遇到新情況反而猜不準", "電腦會自動關機", "答案會變得更正確", "樹會自己長出果實"],
+    ans: 0, why: "樹太深會把訓練資料的每個小細節都背下來（過擬合），換成沒看過的新資料時，預測反而變差。" },
+  { q: "決策樹是從「有答案的過去樣本」學出規則，再預測新情況。這屬於哪一種學習？",
+    opts: ["非監督式學習", "監督式學習", "不用學習，自己亂猜", "背課文學習"],
+    ans: 1, why: "用有標籤（有答案）的樣本來學習，叫做監督式學習。決策樹正是監督式學習的一種方法。" },
+  { q: "下列哪一個問題，最適合用決策樹來「分類」？",
+    opts: ["預測明天的氣溫是幾度", "依天氣和溫度，決定今天去不去打球", "算出全班的平均身高", "把一首歌的歌詞背下來"],
+    ans: 1, why: "決策樹擅長把結果分成幾類（去打球／不打球）。預測「幾度」這種數字，是回歸問題，不是分類。" },
+  { q: "在「要不要打球」這棵樹裡，「下雨、溫度、風」和「去不去打球」分別是什麼？",
+    opts: ["前者是特徵，後者是要預測的結果（標籤）", "前者是葉子，後者是根節點", "兩者都是分支", "前者是答案，後者是問題"],
+    ans: 0, why: "用來判斷的條件（下雨、溫度、風）叫做特徵；最後要預測的結果（去不去打球）叫做標籤。" },
+  { q: "想避免決策樹過擬合，下面哪個方法最有效？",
+    opts: ["讓樹無限往下長", "把訓練資料全部背下來", "限制樹的深度，或把太細的分支剪掉（剪枝）", "只用一筆資料來訓練"],
+    ans: 2, why: "限制深度或剪枝能讓樹保持簡單，學到的是大原則而不是每個小細節，遇到新資料才猜得準。" },
+  { q: "訓練好一棵決策樹後，來了一筆沒看過的新資料，要怎麼預測？",
+    opts: ["隨機選一片葉子", "從根節點開始，依這筆資料的特徵一題一題回答，走到葉子就是預測結果", "從葉子往回走到根節點", "看哪片葉子最大就選它"],
+    ans: 1, why: "預測時就是「走樹」：從根節點依特徵回答是非題，沿著分支走到葉子，葉子的結論就是預測。" }
+];
+function makeQuiz(){
+  return shuffle(QUESTION_BANK).slice(0, 6).map(function(item){
+    var opts = shuffle(item.opts.map(function(text, j){
+      return { text: text, correct: j === item.ans };
+    }));
+    var ans = 0;
+    opts.forEach(function(o, j){ if (o.correct) ans = j; });
+    return {
+      q: item.q,
+      opts: opts.map(function(o){ return o.text; }),
+      ans: ans,
+      why: item.why
+    };
+  });
+}
+var QUIZ = makeQuiz();
+
+function makeState(){
+  return SCENARIOS.map(function(){ return { node:"rain", path:[], done:false, leaf:null }; });
+}
+var state = makeState();
+var current = 0;
+var graded = false;
+var lastResult = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+/* ---------- quiz render ---------- */
+function renderQuiz(){
+var quizList = $("quizList");
+quizList.innerHTML = "";
+QUIZ.forEach(function(item, i){
+  var block = document.createElement("div");
+  block.className = "q-block"; block.id = "qblock" + i;
+  var html = '<p class="q-text"><span class="qno">第 ' + (i+1) + ' 題</span>　' + esc(item.q) + '</p><div class="opts">';
+  item.opts.forEach(function(opt, j){
+    html += '<label class="opt" id="opt-' + i + '-' + j + '">' +
+      '<input type="radio" name="q' + i + '" value="' + j + '">' +
+      '<span>' + "ABCD"[j] + ". " + esc(opt) + '</span></label>';
+  });
+  html += '</div><div class="explain" id="explain' + i + '"></div>';
+  block.innerHTML = html;
+  quizList.appendChild(block);
+});
+}
+
+/* ---------- scenario render ---------- */
+function renderTabs(){
+  var tabs = $("scenTabs"); tabs.innerHTML = "";
+  SCENARIOS.forEach(function(s, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "scen-tab" + (i===current ? " current" : "") + (state[i].done ? " done" : "");
+    b.textContent = "情境 " + (i+1) + (state[i].done ? " ✓" : "");
+    b.setAttribute("aria-label", s.title + (state[i].done ? "，已完成" : ""));
+    b.onclick = function(){ current = i; renderScenario(); };
+    tabs.appendChild(b);
+  });
+}
+function highlightTree(nodeId){
+  document.querySelectorAll("[data-node]").forEach(function(el){
+    el.classList.toggle("active", el.getAttribute("data-node") === nodeId);
+  });
+}
+function renderScenario(){
+  renderTabs();
+  var s = SCENARIOS[current], st = state[current];
+  $("scenTitle").textContent = "情境 " + (current + 1) + "：" + s.title + "（10 分）";
+  $("scenDesc").innerHTML = s.desc;
+  var chips = $("pathChips");
+  if (st.path.length === 0){
+    chips.innerHTML = '<span class="empty">你走過的路會顯示在這裡</span>';
+  } else {
+    chips.innerHTML = st.path.map(function(p){
+      return '<span class="chip">' + esc(p.q) + ' <b>' + (p.a === "yes" ? "是" : "否") + '</b></span>';
+    }).join('<span aria-hidden="true">→</span>');
+  }
+  var body = $("scenBody");
+  if (st.done){
+    highlightTree(st.leaf);
+    body.innerHTML =
+      '<div class="leaf-result">結論：' + esc(LEAVES[st.leaf]) +
+      '<small>你已經走到葉子了。可以切換到下一個情境，或重新走一次。</small></div>' +
+      '<button class="reset-btn" type="button" id="resetScen">重新走這個情境</button>';
+    $("resetScen").onclick = function(){
+      if (graded) return;
+      state[current] = { node:"rain", path:[], done:false, leaf:null };
+      renderScenario(); updateProgress();
+    };
+  } else {
+    highlightTree(st.node);
+    body.innerHTML =
+      '<p class="cur-q">' + esc(NODES[st.node].q) + '</p>' +
+      '<div class="yn-row">' +
+      '<button class="yn-btn" type="button" id="btnYes">是</button>' +
+      '<button class="yn-btn no" type="button" id="btnNo">否</button></div>';
+    $("btnYes").onclick = function(){ answer("yes"); };
+    $("btnNo").onclick = function(){ answer("no"); };
+  }
+}
+function answer(a){
+  if (graded) return;
+  var st = state[current];
+  st.path.push({ q: NODES[st.node].q, a: a });
+  var next = NODES[st.node][a];
+  if (LEAVES[next]){ st.done = true; st.leaf = next; st.node = next; }
+  else { st.node = next; }
+  renderScenario(); updateProgress();
+}
+
+/* ---------- progress ---------- */
+var DESIGN_IDS = ["dTopic","dRoot","dYes","dNoQ","dNoYes","dNoNo","dWhy"];
+function quizAnswer(i){
+  var el = document.querySelector('input[name="q' + i + '"]:checked');
+  return el ? parseInt(el.value, 10) : null;
+}
+function updateProgress(){
+  var total = 3 + SCENARIOS.length + QUIZ.length + DESIGN_IDS.length;
+  var done = 0;
+  ["inClass","inSeat","inName"].forEach(function(id){ if ($(id).value.trim()) done++; });
+  state.forEach(function(st){ if (st.done) done++; });
+  QUIZ.forEach(function(_, i){ if (quizAnswer(i) !== null) done++; });
+  DESIGN_IDS.forEach(function(id){ if ($(id).value.trim()) done++; });
+  var pct = Math.round(done / total * 100);
+  $("progressFill").style.width = pct + "%";
+  $("progressPct").textContent = pct + "%";
+}
+document.addEventListener("input", updateProgress);
+document.addEventListener("change", updateProgress);
+
+/* ---------- grading ---------- */
+function gradeText(score){
+  if (score >= 90) return "優等 — 決策樹高手！";
+  if (score >= 80) return "甲等 — 很棒，觀念很清楚！";
+  if (score >= 70) return "乙等 — 不錯，再看一下講解會更好。";
+  if (score >= 60) return "丙等 — 及格了，錯的題目要弄懂喔。";
+  return "再加油 — 看完講解後，重新走一次決策樹吧！";
+}
+function identity(){
+  return { cls: $("inClass").value.trim(), seat: $("inSeat").value.trim(), name: $("inName").value.trim() };
+}
+function checkIdentity(){
+  var id = identity(), ok = true;
+  [["f-class", id.cls], ["f-seat", id.seat], ["f-name", id.name]].forEach(function(pair){
+    $(pair[0]).classList.toggle("invalid", !pair[1]);
+    if (!pair[1]) ok = false;
+  });
+  $("idError").classList.toggle("show", !ok);
+  return ok;
+}
+$("submitBtn").onclick = function(){
+  if (!checkIdentity()){
+    $("identityCard").scrollIntoView({ behavior:"smooth", block:"start" });
+    return;
+  }
+  var treeDone = state.every(function(st){ return st.done; });
+  $("treeError").classList.toggle("show", !treeDone);
+  var quizDone = true;
+  QUIZ.forEach(function(_, i){
+    var missing = quizAnswer(i) === null;
+    $("qblock" + i).classList.toggle("invalid", missing);
+    if (missing) quizDone = false;
+  });
+  $("quizError").classList.toggle("show", !quizDone);
+  if (!treeDone){ $("treeCard").scrollIntoView({ behavior:"smooth" }); return; }
+  if (!quizDone){ $("quizCard").scrollIntoView({ behavior:"smooth" }); return; }
+
+  var treeScore = 0, treeReview = "";
+  SCENARIOS.forEach(function(s, i){
+    var ok = state[i].leaf === s.correct;
+    if (ok) treeScore += 10;
+    treeReview += '<div class="review-item ' + (ok ? "ok" : "no") + '">' +
+      '<span class="mark">' + (ok ? "✓ 答對" : "✗ 答錯") + '（' + (ok ? 10 : 0) + ' / 10 分）</span> 情境 ' + (i + 1) + '：' + esc(s.title) +
+      '<p>你的結論：' + esc(LEAVES[state[i].leaf]) + (ok ? "" : '；正確結論：' + esc(LEAVES[s.correct])) + '</p>' +
+      '<p>' + esc(s.explain) + '</p></div>';
+  });
+
+  var quizScore = 0;
+  QUIZ.forEach(function(item, i){
+    var a = quizAnswer(i), ok = a === item.ans;
+    if (ok) quizScore += 10;
+    item.opts.forEach(function(_, j){
+      var el = $("opt-" + i + "-" + j);
+      el.classList.toggle("correct", j === item.ans);
+      el.classList.toggle("wrong", j === a && !ok);
+    });
+    var ex = $("explain" + i);
+    ex.className = "explain show " + (ok ? "ok" : "no");
+    ex.textContent = (ok ? "✓ 答對（10 分）" : "✗ 答錯（0 分），正確答案是 " + "ABCD"[item.ans]) + "。" + item.why;
+  });
+
+  var total = treeScore + quizScore;
+  var id = identity();
+  lastResult = { treeScore: treeScore, quizScore: quizScore, total: total, grade: gradeText(total) };
+  graded = true;
+
+  $("scoreWho").textContent = id.cls + "　座號 " + id.seat + "　" + id.name;
+  $("scoreNum").textContent = total;
+  $("scoreGrade").textContent = gradeText(total);
+  $("treeScore").textContent = treeScore;
+  $("quizScore").textContent = quizScore;
+  $("treeBar").style.width = (treeScore / 40 * 100) + "%";
+  $("quizBar").style.width = (quizScore / 60 * 100) + "%";
+  $("treeReview").innerHTML = treeReview;
+  $("report").classList.add("show");
+
+  document.querySelectorAll('#quizList input[type="radio"]').forEach(function(r){ r.disabled = true; });
+  renderScenario();
+  $("report").scrollIntoView({ behavior:"smooth", block:"start" });
+};
+
+$("redoBtn").onclick = function(){
+  /* re-randomize: new scenarios, new quiz draw, shuffled options.
+     Identity and the open-ended design are kept so students don't lose them. */
+  graded = false; lastResult = null;
+  $("report").classList.remove("show");
+  SCENARIOS = makeScenarios();
+  state = makeState();
+  current = 0;
+  QUIZ = makeQuiz();
+  renderQuiz();
+  $("treeError").classList.remove("show");
+  $("quizError").classList.remove("show");
+  renderScenario();
+  updateProgress();
+  $("treeCard").scrollIntoView({ behavior:"smooth" });
+};
+
+/* ---------- download ---------- */
+function pathText(st){
+  if (!st.path.length) return "（尚未作答）";
+  return st.path.map(function(p){ return p.q + "→" + (p.a === "yes" ? "是" : "否"); }).join("；");
+}
+$("downloadBtn").onclick = function(){
+  if (!checkIdentity()){
+    $("identityCard").scrollIntoView({ behavior:"smooth", block:"start" });
+    return;
+  }
+  var id = identity();
+  var L = [];
+  L.push("3-1 決策樹互動學習單");
+  L.push("班級：" + id.cls + "　座號：" + id.seat + "　姓名：" + id.name);
+  L.push("影片：https://www.instagram.com/reel/Dg4uJuBtxND/");
+  L.push("");
+  if (lastResult){
+    L.push("【成績單】總分 " + lastResult.total + " / 100 分（" + lastResult.grade + "）");
+    L.push("一、走決策樹：" + lastResult.treeScore + " / 40 分");
+    L.push("二、選擇題小測驗：" + lastResult.quizScore + " / 60 分");
+    L.push("三、設計決策樹：教師批改（不計入 100 分）");
+    L.push("");
+  }
+  L.push("【一、走一棵決策樹】");
+  SCENARIOS.forEach(function(s, i){
+    L.push("情境 " + (i + 1) + "：" + s.title);
+    L.push("  天氣：" + s.descText);
+    L.push("  路徑：" + pathText(state[i]));
+    L.push("  結論：" + (state[i].done ? LEAVES[state[i].leaf] : "（尚未走完）"));
+    if (lastResult){
+      var ok = state[i].leaf === s.correct;
+      L.push("  批改：" + (ok ? "答對（10 分）" : "答錯（0 分），正確結論：" + LEAVES[s.correct]));
+      L.push("  講解：" + s.explain);
+    }
+  });
+  L.push("");
+  L.push("【二、選擇題小測驗】");
+  QUIZ.forEach(function(item, i){
+    var a = quizAnswer(i);
+    L.push("第 " + (i+1) + " 題：" + item.q);
+    L.push("  我的答案：" + (a === null ? "（未作答）" : "ABCD"[a] + ". " + item.opts[a]));
+    if (lastResult){
+      L.push("  批改：" + (a === item.ans ? "答對（10 分）" : "答錯（0 分），正確答案：" + "ABCD"[item.ans] + ". " + item.opts[item.ans]));
+      L.push("  講解：" + item.why);
+    }
+  });
+  L.push("");
+  L.push("【三、換你設計一棵決策樹】（教師批改）");
+  L.push("主題：" + ($("dTopic").value.trim() || "（未填）"));
+  L.push("根節點問題：" + ($("dRoot").value.trim() || "（未填）"));
+  L.push("  是 → " + ($("dYes").value.trim() || "（未填）"));
+  L.push("  否 → 再問：" + ($("dNoQ").value.trim() || "（未填）"));
+  L.push("      是 → " + ($("dNoYes").value.trim() || "（未填）"));
+  L.push("      否 → " + ($("dNoNo").value.trim() || "（未填）"));
+  L.push("為什麼選這個根節點問題：" + ($("dWhy").value.trim() || "（未填）"));
+
+  var blob = new Blob(["\ufeff" + L.join("\n")], { type: "text/plain;charset=utf-8" });
+  var safe = function(s){ return s.replace(/[\\/:*?"<>|\s]+/g, "_"); };
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "3-1決策樹學習單_" + safe(id.cls) + "_" + safe(id.seat) + "號_" + safe(id.name) + ".txt";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+};
+
+renderQuiz();
+renderScenario();
+updateProgress();
+</script>
+
+<!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->
+<script src="config.js"></script>
+<script>
+(function(){
+  var WORKSHEET_NAME = "3-1 決策樹";
+  var lastSignature = "";
+  function val(ids){
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el && el.value) return String(el.value).trim();
+    }
+    return "";
+  }
+  function scoreText(){
+    var ids = ["total-score","scoreBig"];
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el){
+        var t = (el.innerText || el.textContent || "").trim();
+        var m = t.match(/(\d+(?:\.\d+)?)/);
+        // 成績區必須是看得見的（送出批改後才顯示）
+        var box = el, visible = true;
+        while (box && box !== document.body){
+          var s = window.getComputedStyle(box);
+          if (s.display === "none" || s.visibility === "hidden"){ visible = false; break; }
+          box = box.parentElement;
+        }
+        if (m && visible) return m[1];
+      }
+    }
+    return "";
+  }
+  function collectAnswers(){
+    var parts = [];
+    // 已勾選的選項
+    var checked = document.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked");
+    checked.forEach(function(el){
+      var lab = el.closest("label");
+      var txt = lab ? lab.innerText.trim().replace(/\s+/g," ") : el.value;
+      parts.push((el.name || el.id || "選項") + "：" + txt);
+    });
+    // 下拉選單（連連看等）
+    document.querySelectorAll("select").forEach(function(el){
+      if (el.value) parts.push((el.id || el.name || "選單") + "：" + el.options[el.selectedIndex].text.trim());
+    });
+    // 文字作答（排除班級/座號/姓名欄）
+    var skip = {cls:1,seat:1,name:1,classInput:1,seatInput:1,nameInput:1,stuClass:1,stuSeat:1,stuName:1};
+    document.querySelectorAll("textarea, input[type=text], input[type=number]").forEach(function(el){
+      if (skip[el.id]) return;
+      if (el.value && String(el.value).trim())
+        parts.push((el.id || el.name || "填答") + "：" + String(el.value).trim());
+    });
+    // 成績單文字（逐題對錯與講解）
+    var rep = document.getElementById("report") || document.getElementById("scoreBox");
+    if (rep && rep.innerText) parts.push("【成績單】\n" + rep.innerText.trim().slice(0, 6000));
+    return parts.join("\n");
+  }
+  function trySend(){
+    var url = (window.WORKSHEET_CONFIG && window.WORKSHEET_CONFIG.appsScriptUrl) || "";
+    if (!url) return; // 老師尚未填入 Apps Script 網址：不報錯，學生照常看分數
+    var score = scoreText();
+    if (score === "") return;
+    var payload = {
+      worksheet: WORKSHEET_NAME,
+      className: val(["cls","classInput","stuClass"]),
+      seat: val(["seat","seatInput","stuSeat"]),
+      studentName: val(["name","nameInput","stuName"]),
+      score: score,
+      answers: collectAnswers(),
+      submittedAt: new Date().toISOString()
+    };
+    if (!payload.studentName) return;
+    var sig = payload.className + "|" + payload.seat + "|" + payload.studentName + "|" + payload.score + "|" + payload.answers.length;
+    if (sig === lastSignature) return; // 同一次送出只記錄一筆；重新作答再送出會再記錄
+    lastSignature = sig;
+    try {
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).catch(function(){});
+    } catch(e) {}
+  }
+  // 送出批改後成績會出現在畫面上：用 MutationObserver + 點擊後延遲檢查雙保險
+  var timer = null;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(trySend, 600); }
+  document.addEventListener("click", schedule, true);
+  if (window.MutationObserver){
+    new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+})();
+</script>
+
+</body>
+</html>

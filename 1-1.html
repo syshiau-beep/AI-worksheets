@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>1-1 人工智慧與生活互動學習單</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1ff; --card:#ffffff; --ink:#1e2350; --muted:#5a6090;
+  --blue:#2f5bff; --purple:#7c3aed; --violet-soft:#ece7ff; --blue-soft:#e3ebff;
+  --line:#d6dbf5; --ok:#0a7d4f; --ok-bg:#e2f6ec; --bad:#c2274b; --bad-bg:#fde7ee;
+  --warn:#9a6200; --warn-bg:#fff3d6; --input-bg:#fbfcff;
+  --shadow:0 10px 30px rgba(47,60,180,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12142e; --card:#1d2044; --ink:#eef0ff; --muted:#aab0dd;
+    --blue:#7ea2ff; --purple:#b794ff; --violet-soft:#2c2560; --blue-soft:#232c5e;
+    --line:#3a3f74; --ok:#4ade9e; --ok-bg:#123a2a; --bad:#ff8fab; --bad-bg:#47202f;
+    --warn:#ffd166; --warn-bg:#453a12; --input-bg:#171a3a;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  font-size:18px; line-height:1.65;
+  padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 24px);
+}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 8px}
+.hero{
+  background:linear-gradient(135deg,#2f5bff,#7c3aed);color:#fff;border-radius:24px;
+  padding:28px 26px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.hero::after{content:"";position:absolute;right:-50px;top:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.16)}
+.hero .tag{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);
+  padding:3px 14px;border-radius:999px;font-size:15px;font-weight:700;letter-spacing:.08em}
+.hero h1{margin:12px 0 6px;font-size:clamp(30px,6vw,42px);font-weight:900;line-height:1.25}
+.hero p{margin:0;font-size:17px;opacity:.95;max-width:620px;position:relative;z-index:1}
+.videos{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;position:relative;z-index:1}
+.videos a{
+  display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:14px;
+  background:#fff;color:#3730a3;font-weight:900;text-decoration:none;font-size:17px;
+}
+.videos a:active{transform:scale(.98)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 22px;margin-top:20px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:25px;font-weight:900;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.num{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;flex:none;
+  background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;font-size:19px;font-weight:900}
+.pts{margin-left:auto;font-size:15px;font-weight:700;color:var(--purple);background:var(--violet-soft);
+  padding:4px 14px;border-radius:999px}
+.lead{color:var(--muted);margin:6px 0 16px;font-size:16.5px}
+.identity{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:14px}
+@media(max-width:560px){.identity{grid-template-columns:1fr 1fr}.identity .name-field{grid-column:1/-1}}
+label.flabel{display:block;font-weight:900;margin-bottom:6px;font-size:17px}
+.req{color:var(--bad)}
+input[type=text],select,textarea{
+  width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--input-bg);
+  border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:52px;
+}
+textarea{min-height:96px;resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
+input.invalid,select.invalid{border-color:var(--bad)}
+.err{display:none;color:var(--bad);font-weight:700;font-size:15.5px;margin-top:6px}
+.err.show{display:block}
+.progress-box{position:sticky;top:10px;z-index:20;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:14px 18px;margin-top:20px;box-shadow:var(--shadow)}
+.progress-top{display:flex;justify-content:space-between;font-weight:900;font-size:16px;margin-bottom:8px}
+.progress-top span:last-child{color:var(--purple)}
+.bar{height:14px;background:var(--blue-soft);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .35s ease}
+.q{border:2px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+.q.correct{border-color:var(--ok);background:var(--ok-bg)}
+.q.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.q.unanswered-mark{border-color:var(--warn);background:var(--warn-bg)}
+.q p.stem{margin:0 0 12px;font-weight:700;font-size:18.5px}
+.q .qpts{color:var(--muted);font-weight:500;font-size:15px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:14px;
+  padding:13px 15px;cursor:pointer;background:var(--input-bg);min-height:52px}
+.opt input{width:22px;height:22px;margin-top:4px;flex:none;accent-color:var(--purple)}
+.opt:has(input:checked){border-color:var(--purple);background:var(--violet-soft);font-weight:700}
+.tf{display:flex;gap:12px;flex-wrap:wrap}
+.tf .opt{flex:1;min-width:130px;align-items:center}
+.match-row{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:center}
+@media(max-width:560px){.match-row{grid-template-columns:1fr}}
+.scenario{font-weight:700;font-size:18px}
+.scenario .ico{margin-right:8px}
+.feedback{display:none;margin-top:14px;border-radius:12px;padding:13px 15px;font-size:16.5px;background:var(--card)}
+.feedback.show{display:block}
+.feedback b.verdict-ok{color:var(--ok)} .feedback b.verdict-bad{color:var(--bad)}
+.open-q{margin-top:18px}
+.open-q:first-of-type{margin-top:6px}
+.open-q .stem{font-weight:700;margin:0 0 10px;font-size:18.5px}
+.teacher-tag{display:inline-block;font-size:14px;font-weight:700;color:var(--warn);background:var(--warn-bg);
+  border-radius:999px;padding:2px 12px;margin-left:8px;vertical-align:2px}
+.actions{display:grid;gap:12px;margin-top:24px}
+button{font:inherit;font-weight:900;border-radius:16px;cursor:pointer;min-height:58px;padding:14px 20px;font-size:19px}
+.btn-submit{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border:none;box-shadow:var(--shadow)}
+.btn-download{background:var(--card);color:var(--purple);border:2.5px solid var(--purple)}
+.btn-download:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--muted);border:2px solid var(--line);font-size:17px;min-height:50px}
+button:active{transform:scale(.99)}
+.hint{text-align:center;color:var(--muted);font-size:15.5px;margin:0}
+.alert{display:none;border-radius:16px;padding:16px 18px;margin-top:18px;font-size:17px;font-weight:700}
+.alert.show{display:block}
+.alert.warn{background:var(--warn-bg);color:var(--warn);border:2px solid var(--warn)}
+.alert .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.alert button{min-height:48px;font-size:16.5px;padding:10px 18px}
+#report{display:none;scroll-margin-top:96px}
+#report.show{display:block}
+.score-hero{text-align:center;padding:8px 0 4px}
+.score-big{font-size:clamp(64px,16vw,96px);font-weight:900;line-height:1.05;
+  background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.score-big small{font-size:30px}
+.grade{display:inline-block;margin-top:6px;font-size:20px;font-weight:900;color:#fff;
+  background:linear-gradient(135deg,var(--blue),var(--purple));padding:6px 26px;border-radius:999px}
+.score-note{color:var(--muted);margin:12px 0 0}
+.breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+@media(max-width:560px){.breakdown{grid-template-columns:1fr}}
+.breakdown div{background:var(--blue-soft);border-radius:16px;padding:16px;text-align:center}
+.breakdown .b-name{font-weight:700;font-size:16px;color:var(--muted)}
+.breakdown .b-score{font-size:32px;font-weight:900}
+.breakdown .b-full{color:var(--muted);font-size:16px}
+footer{text-align:center;color:var(--muted);font-size:15px;margin:26px 0 6px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="tag">八年級 · AI 入門 1-1</span>
+    <h1>人工智慧與生活</h1>
+    <p>看完影片後完成這份學習單：人臉、植物、動物、車牌辨識，還有自駕車——AI 其實早就住在你的日常生活裡。每次開啟，題目和選項順序都會隨機排列喔！</p>
+    <div class="videos">
+      <a href="https://market.cloud.edu.tw/resources/video/1829802" target="_blank" rel="noopener">▶ 影片（上）人工智慧與生活</a>
+      <a href="https://market.cloud.edu.tw/resources/video/1829803" target="_blank" rel="noopener">▶ 影片（下）人工智慧與生活</a>
+    </div>
+  </header>
+
+  <!-- 基本資料 -->
+  <section class="card" aria-label="基本資料">
+    <h2><span class="num">✎</span>我的基本資料</h2>
+    <p class="lead">先填好班級、座號、姓名，再開始作答（三格都要填）。</p>
+    <div class="identity">
+      <div>
+        <label class="flabel" for="cls">班級 <span class="req">*</span></label>
+        <input type="text" id="cls" placeholder="例：804" autocomplete="off">
+        <div class="err" id="err-cls">請填寫班級</div>
+      </div>
+      <div>
+        <label class="flabel" for="seat">座號 <span class="req">*</span></label>
+        <input type="text" id="seat" placeholder="例：12" inputmode="numeric" autocomplete="off">
+        <div class="err" id="err-seat">請填寫座號</div>
+      </div>
+      <div class="name-field">
+        <label class="flabel" for="name">姓名 <span class="req">*</span></label>
+        <input type="text" id="name" placeholder="請輸入姓名" autocomplete="off">
+        <div class="err" id="err-name">請填寫姓名</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="progress-box" aria-live="polite">
+    <div class="progress-top"><span>作答進度</span><span id="progress-text">0 / 20</span></div>
+    <div class="bar"><i id="progress-bar"></i></div>
+  </div>
+
+  <!-- 一、觀看前想一想 -->
+  <section class="card">
+    <h2><span class="num">1</span>觀看前想一想<span class="pts">教師批改</span></h2>
+    <p class="lead">先不要看影片，憑你現在的想法寫下來。看完影片後，你的想法可能會改變喔！</p>
+    <div class="open-q">
+      <p class="stem">1. 你每天的生活裡，哪些東西可能已經用到人工智慧？請舉出至少兩個例子。<span class="teacher-tag">開放題</span></p>
+      <textarea id="pre1" placeholder="例：手機的人臉解鎖、影片平台推薦我喜歡的影片……"></textarea>
+    </div>
+    <div class="open-q">
+      <p class="stem">2. 你覺得電腦是怎麼「認出」一張臉或一株植物的？先猜猜看。<span class="teacher-tag">開放題</span></p>
+      <textarea id="pre2" placeholder="我猜電腦是靠……"></textarea>
+    </div>
+  </section>
+
+  <!-- 二、影片重點：配對 -->
+  <section class="card">
+    <h2><span class="num">2</span>影片重點 · 連連看<span class="pts">每題 5 分，共 25 分</span></h2>
+    <p class="lead">看完影片後，把左邊的生活情境，配上正確的 AI 辨識技術。</p>
+    <div id="match-list"></div>
+  </section>
+
+  <!-- 三、判斷題 -->
+  <section class="card">
+    <h2><span class="num">3</span>影片重點 · 判斷題<span class="pts">每題 3 分，共 15 分</span></h2>
+    <p class="lead">想一想影片裡的說明，判斷下列敘述是「對」還是「錯」。</p>
+    <div id="tf-list"></div>
+  </section>
+
+  <!-- 四、小測驗 -->
+  <section class="card">
+    <h2><span class="num">4</span>小測驗<span class="pts">每題 10 分，共 60 分</span></h2>
+    <p class="lead">選出最正確的答案。全部寫完後，按最下面的「送出批改」看成績。</p>
+    <div id="quiz-list"></div>
+  </section>
+
+  <!-- 五、討論題 -->
+  <section class="card">
+    <h2><span class="num">5</span>想一想 · 討論題<span class="pts">教師批改</span></h2>
+    <p class="lead">沒有標準答案，寫出你的理由最重要。</p>
+    <div class="open-q">
+      <p class="stem">1. 如果學校用「人臉辨識」來點名和進出校門，你贊成還是反對？請寫出你的理由。<span class="teacher-tag">開放題</span></p>
+      <textarea id="disc1" placeholder="我贊成／反對，因為……"></textarea>
+    </div>
+    <div class="open-q">
+      <p class="stem">2. 設計一個能幫助你生活的 AI 點子：它要解決什麼問題？需要蒐集什麼資料？要注意什麼？<span class="teacher-tag">開放題</span></p>
+      <textarea id="disc2" placeholder="我的 AI 點子是……它需要……要注意……"></textarea>
+    </div>
+  </section>
+
+  <div class="alert warn" id="warn-box" role="alert">
+    <span id="warn-text"></span>
+    <div class="row">
+      <button type="button" class="btn-submit" id="force-submit">仍要送出批改</button>
+      <button type="button" class="btn-ghost" id="back-answer">回去補寫</button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn-submit" id="submit-btn">送出批改</button>
+    <button type="button" class="btn-download" id="download-btn" disabled>下載作答檔案（含成績單）</button>
+    <p class="hint" id="download-hint">送出批改後，就能下載你的作答與成績檔案，交給老師。</p>
+    <button type="button" class="btn-ghost" id="retry-btn" style="display:none">重新作答（換一組新題目）</button>
+  </div>
+
+  <!-- 成績單 -->
+  <section class="card" id="report" aria-live="polite">
+    <h2><span class="num">★</span>我的成績單</h2>
+    <div class="score-hero">
+      <div class="score-big"><span id="total-score">0</span><small> / 100 分</small></div>
+      <div class="grade" id="grade-label">等第</div>
+      <p class="score-note" id="score-note"></p>
+    </div>
+    <div class="breakdown">
+      <div><div class="b-name">連連看</div><div class="b-score" id="score-match">0</div><div class="b-full">滿分 25 分</div></div>
+      <div><div class="b-name">判斷題</div><div class="b-score" id="score-tf">0</div><div class="b-full">滿分 15 分</div></div>
+      <div><div class="b-name">小測驗</div><div class="b-score" id="score-quiz">0</div><div class="b-full">滿分 60 分</div></div>
+    </div>
+    <p class="lead" style="margin-top:18px">往上捲動，每一題下面都有對錯與講解；「觀看前想一想」和「討論題」由老師批改，不計入上面的分數。記得下載作答檔案交給老師！</p>
+  </section>
+
+  <footer>1-1 人工智慧與生活 · 配合教育部教育雲《人工智慧與生活（上）（下）》</footer>
+</div>
+
+<script>
+var MATCH = [
+  {icon:"📱", scenario:"手機看你一眼，就自動解鎖螢幕", answer:"人臉辨識",
+   why:"系統比對眼睛、鼻子、臉型等臉部特徵，確認是你本人。"},
+  {icon:"🌿", scenario:"對著路邊的葉子拍照，App 馬上告訴你這是什麼植物", answer:"植物辨識",
+   why:"App 分析葉形、葉脈等特徵，和資料庫裡的植物圖片比對。"},
+  {icon:"🐾", scenario:"野外自動相機拍到動物，系統自動分辨是山羌還是野豬", answer:"動物辨識",
+   why:"系統從外形、花紋等特徵判斷動物種類，幫助生態調查。"},
+  {icon:"🚗", scenario:"停車場的閘門自動讀出車號，記錄進出時間", answer:"車牌辨識",
+   why:"攝影機拍下車牌，AI 讀出上面的文字和數字。"},
+  {icon:"🛣️", scenario:"車子自己偵測前方行人，自動減速煞車", answer:"自駕車（自動駕駛）",
+   why:"自駕車用感測器感知路況，再由 AI 判斷要不要轉彎或煞車。"}
+];
+var MATCH_OPTIONS = ["植物辨識","自駕車（自動駕駛）","人臉辨識","車牌辨識","動物辨識"];
+
+var TF = [
+  {stem:"AI 辨識系統是先看過大量資料、學會特徵之後，才能判斷新的圖片。", answer:true,
+   why:"對。就像你看過很多貓的照片，才認得出沒見過的貓；AI 也需要大量資料來學習。"},
+  {stem:"人臉辨識非常厲害，所以永遠不會認錯人。", answer:false,
+   why:"錯。光線太暗、角度不同、長得很像的人，都可能讓系統誤判，所以重要場合還需要人工確認。"},
+  {stem:"車牌辨識可以幫助停車場管理車輛進出和計費。", answer:true,
+   why:"對。自動讀車號可以記錄進出時間，省去人工登記，也比較不容易出錯。"},
+  {stem:"自駕車只要有方向盤和油門就好，不需要感測器。", answer:false,
+   why:"錯。自駕車要靠攝影機、雷達等感測器「看見」行人、車輛和號誌，才能安全駕駛。"},
+  {stem:"使用人臉辨識時，要注意個人隱私，最好先取得當事人的同意。", answer:true,
+   why:"對。臉部資料是個人資料，蒐集和使用都要小心，也要讓本人知道。"}
+];
+
+var QUIZ = [
+  {stem:"下列哪一句最能說明「人工智慧（AI）」？",
+   options:["讓電腦模仿人類的感知、學習和判斷能力","把電腦做得越大台越好","只用來打電動的程式","會自己修理自己的機器"],
+   answer:0, why:"AI 是讓電腦像人一樣能看、能學、能判斷的技術，辨識就是其中一種能力。"},
+  {stem:"要訓練一個能分辨貓和狗的辨識系統，最需要先準備什麼？",
+   options:["一台很大的電視","大量標記好「這是貓／這是狗」的圖片","很多支手機","一本字典"],
+   answer:1, why:"AI 從大量有標記的資料中學習特徵，資料越多、越正確，學得越好。"},
+  {stem:"植物辨識 App 拍照後，是怎麼知道植物名稱的？",
+   options:["隨機猜一個名字","把照片傳給園丁看","分析葉子的形狀等特徵，和資料庫比對","看拍照的時間"],
+   answer:2, why:"App 先抓出葉形、葉脈等特徵，再和資料庫中已知的植物比對，找出最像的。"},
+  {stem:"自駕車靠什麼來感知周圍的路況？",
+   options:["攝影機、雷達等感測器","駕駛的直覺","車上的收音機","後照鏡而已"],
+   answer:0, why:"感測器就像自駕車的眼睛和耳朵，負責偵測行人、車輛、號誌和距離。"},
+  {stem:"使用人臉辨識時，最需要注意的問題是什麼？",
+   options:["手機會不會沒電","個人隱私與誤判的風險","照片好不好看","天氣會不會下雨"],
+   answer:1, why:"臉部資料被濫用會侵犯隱私，系統也可能認錯人，使用時要有規範和確認機制。"},
+  {stem:"下列哪一個是生活中 AI 應用的例子？",
+   options:["手電筒的開關","電風扇的定時器","語音助理聽懂你說的話並回答","自動鉛筆"],
+   answer:2, why:"語音助理要辨識聲音、理解意思再回答，是典型的 AI 應用；其他選項只是簡單的機械或電子裝置。"}
+];
+
+
+/* ---- 題庫擴充：每次開啟隨機抽題 ---- */
+MATCH.push(
+  {icon:"🛒", scenario:"在超商結帳時看著鏡頭，就能刷臉完成付款", answer:"人臉辨識",
+   why:"系統比對你的臉部特徵與帳戶資料，確認身分後才扣款。"},
+  {icon:"🌸", scenario:"拍下公園裡不知名的花，手機立刻顯示花名和介紹", answer:"植物辨識",
+   why:"系統分析花瓣、葉子等特徵，和資料庫比對找出植物名稱。"},
+  {icon:"🐶", scenario:"對著狗狗拍照，App 猜出牠是什麼品種", answer:"動物辨識",
+   why:"App 從體型、毛色、耳朵形狀等特徵判斷動物品種。"},
+  {icon:"🚓", scenario:"路邊系統自動掃描經過的車號，比對是否為失竊車輛", answer:"車牌辨識",
+   why:"攝影機讀出車牌號碼，再和資料庫中的名單比對。"},
+  {icon:"🚙", scenario:"車子自動和前車保持安全距離，前車停下它也跟著停", answer:"自駕車（自動駕駛）",
+   why:"感測器偵測與前車的距離，AI 即時判斷加速或煞車。"}
+);
+TF.push(
+  {stem:"植物辨識只能辨認花，完全不能辨認葉子。", answer:false,
+   why:"錯。葉子的形狀、葉脈也是重要特徵，很多 App 就是靠葉子辨認植物。"},
+  {stem:"給 AI 學習的資料如果品質不好、標記錯誤，辨識效果也會變差。", answer:true,
+   why:"對。AI 從資料中學習，資料錯了，學到的判斷也會跟著出錯。"},
+  {stem:"車牌辨識是把影像裡的文字和數字讀出來的一種應用。", answer:true,
+   why:"對。它先拍下車牌影像，再辨識出上面的文字和數字。"},
+  {stem:"濃霧或大雨時，自駕車的感測器可能看不清楚，還是要注意安全。", answer:true,
+   why:"對。天氣太差會影響攝影機和雷達的偵測，自駕車不是萬能的。"},
+  {stem:"只要照片夠清楚，動物辨識就絕對不會把兩種長得很像的動物搞混。", answer:false,
+   why:"錯。外形很相似的動物仍可能誤判，重要研究還需要專家確認。"}
+);
+QUIZ.push(
+  {stem:"下列哪一個「不是」AI 辨識技術的應用？",
+   options:["手機人臉解鎖","停車場自動讀車牌","用鑰匙開門鎖","拍照辨認植物名稱"],
+   answer:2, why:"鑰匙開鎖是機械裝置，不需要 AI 辨識；其他三個都要分析影像特徵。"},
+  {stem:"人臉辨識系統主要比對的是什麼？",
+   options:["衣服的顏色","眼睛、鼻子、臉型等臉部特徵","說話的聲音大小","走路的速度"],
+   answer:1, why:"系統把臉部特徵轉成數據，再和資料庫中登記的資料比對。"},
+  {stem:"為什麼訓練 AI 辨識系統需要大量資料？",
+   options:["資料越多，電腦越重","讓 AI 看過各種例子，學會分辨特徵","只是為了佔用儲存空間","資料多才顯得厲害"],
+   answer:1, why:"看過越多不同角度、光線的例子，AI 越能抓到真正的特徵，不容易誤判。"},
+  {stem:"車牌辨識的正確步驟順序是哪一個？",
+   options:["比對資料 → 拍照 → 讀出車號","讀出車號 → 比對資料 → 拍照","拍照 → 讀出車號 → 和資料庫比對","拍照 → 比對資料 → 讀出車號"],
+   answer:2, why:"先拍下車牌影像，辨識出文字數字，再和資料庫比對身分或計費。"},
+  {stem:"動物辨識對生態調查有什麼幫助？",
+   options:["讓動物自己寫報告","自動分辨拍到的動物種類，省下人工逐張查看的時間","讓動物跑得更快","完全取代所有研究人員"],
+   answer:1, why:"自動相機會拍下大量照片，AI 先分類，研究人員就能把時間用在分析上。"},
+  {stem:"發現 AI 辨識結果好像錯了，比較好的做法是什麼？",
+   options:["完全相信 AI，不用檢查","人工再次確認，並把錯誤回報給系統改進","把手機丟掉","假裝沒看到"],
+   answer:1, why:"AI 可能誤判，人工確認能避免錯誤造成損失，回報也能幫助系統變得更準。"}
+);
+
+var OPEN_FIELDS = [
+  {id:"pre1", label:"觀看前想一想 1：生活中用到 AI 的例子"},
+  {id:"pre2", label:"觀看前想一想 2：電腦怎麼認出臉或植物（猜測）"},
+  {id:"disc1", label:"討論題 1：學校用人臉辨識點名，贊成或反對"},
+  {id:"disc2", label:"討論題 2：設計一個幫助生活的 AI 點子"}
+];
+var TOTAL_ITEMS = 5 + 5 + 6 + OPEN_FIELDS.length; // 每次抽出的題數 + 開放題
+var graded = false, lastResult = null;
+
+function el(html){ var d=document.createElement("div"); d.innerHTML=html; return d.firstElementChild; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+/* ---- 隨機抽題與洗牌（每次開啟／重新作答都重新隨機） ---- */
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function sample(arr, n){ return shuffle(arr).slice(0, n); }
+
+var DRAW_MATCH = 5, DRAW_TF = 5, DRAW_QUIZ = 6;
+var curMatch = [], curTF = [], curQuiz = [], curMatchOptions = [];
+
+function drawQuestions(){
+  // 連連看：每個類別從題庫隨機抽一題，題目順序與右側選項都洗牌
+  var cats = [];
+  MATCH.forEach(function(m){ if(cats.indexOf(m.answer) < 0) cats.push(m.answer); });
+  curMatch = shuffle(cats.map(function(c){
+    var pool = MATCH.filter(function(m){ return m.answer === c; });
+    return pool[Math.floor(Math.random() * pool.length)];
+  })).slice(0, DRAW_MATCH);
+  curMatchOptions = shuffle(curMatch.map(function(m){ return m.answer; }));
+  // 判斷題：題庫隨機抽題
+  curTF = sample(TF, DRAW_TF);
+  // 小測驗：題庫隨機抽題，每題選項順序洗牌並重新對應正確答案
+  curQuiz = sample(QUIZ, DRAW_QUIZ).map(function(q){
+    var order = shuffle(q.options.map(function(_, i){ return i; }));
+    return {
+      stem: q.stem,
+      options: order.map(function(i){ return q.options[i]; }),
+      answer: order.indexOf(q.answer),
+      why: q.why
+    };
+  });
+}
+
+function renderMatch(){
+  var matchList = document.getElementById("match-list");
+  matchList.innerHTML = "";
+  curMatch.forEach(function(m, i){
+    var opts = '<option value="">— 請選擇 —</option>' + curMatchOptions.map(function(o){
+      return '<option value="'+esc(o)+'">'+esc(o)+'</option>';
+    }).join("");
+    matchList.appendChild(el(
+      '<div class="q" id="match-q'+i+'"><div class="match-row">'+
+        '<div class="scenario"><span class="ico">'+m.icon+'</span>'+(i+1)+'. '+esc(m.scenario)+' <span class="qpts">(5 分)</span></div>'+
+        '<select id="match-'+i+'" aria-label="第 '+(i+1)+' 題配對">'+opts+'</select>'+
+      '</div><div class="feedback" id="match-fb'+i+'"></div></div>'
+    ));
+  });
+}
+function renderTF(){
+  var tfList = document.getElementById("tf-list");
+  tfList.innerHTML = "";
+  curTF.forEach(function(t, i){
+    tfList.appendChild(el(
+      '<div class="q" id="tf-q'+i+'"><p class="stem">'+(i+1)+'. '+esc(t.stem)+' <span class="qpts">(3 分)</span></p>'+
+      '<div class="tf">'+
+        '<label class="opt"><input type="radio" name="tf-'+i+'" value="true">⭕ 對</label>'+
+        '<label class="opt"><input type="radio" name="tf-'+i+'" value="false">❌ 錯</label>'+
+      '</div><div class="feedback" id="tf-fb'+i+'"></div></div>'
+    ));
+  });
+}
+var LETTERS = ["A","B","C","D"];
+function renderQuiz(){
+  var quizList = document.getElementById("quiz-list");
+  quizList.innerHTML = "";
+  curQuiz.forEach(function(q, i){
+    var opts = q.options.map(function(o, j){
+      return '<label class="opt"><input type="radio" name="quiz-'+i+'" value="'+j+'"><span><b>'+LETTERS[j]+'.</b> '+esc(o)+'</span></label>';
+    }).join("");
+    quizList.appendChild(el(
+      '<div class="q" id="quiz-q'+i+'"><p class="stem">'+(i+1)+'. '+esc(q.stem)+' <span class="qpts">(10 分)</span></p>'+
+      '<div class="opts">'+opts+'</div><div class="feedback" id="quiz-fb'+i+'"></div></div>'
+    ));
+  });
+}
+function buildAll(){
+  drawQuestions();
+  renderMatch(); renderTF(); renderQuiz();
+}
+buildAll();
+
+/* ---- progress ---- */
+function radioVal(name){
+  var r = document.querySelector('input[name="'+name+'"]:checked');
+  return r ? r.value : null;
+}
+function countAnswered(){
+  var n = 0;
+  curMatch.forEach(function(_,i){ if(document.getElementById("match-"+i).value) n++; });
+  curTF.forEach(function(_,i){ if(radioVal("tf-"+i) !== null) n++; });
+  curQuiz.forEach(function(_,i){ if(radioVal("quiz-"+i) !== null) n++; });
+  OPEN_FIELDS.forEach(function(f){ if(document.getElementById(f.id).value.trim()) n++; });
+  return n;
+}
+function updateProgress(){
+  var n = countAnswered();
+  document.getElementById("progress-text").textContent = n + " / " + TOTAL_ITEMS;
+  document.getElementById("progress-bar").style.width = Math.round(n/TOTAL_ITEMS*100) + "%";
+}
+document.addEventListener("input", updateProgress);
+document.addEventListener("change", updateProgress);
+updateProgress();
+
+/* ---- identity validation ---- */
+function checkIdentity(){
+  var ok = true, firstBad = null;
+  ["cls","seat","name"].forEach(function(id){
+    var input = document.getElementById(id);
+    var bad = !input.value.trim();
+    input.classList.toggle("invalid", bad);
+    document.getElementById("err-"+id).classList.toggle("show", bad);
+    if(bad){ ok = false; if(!firstBad) firstBad = input; }
+  });
+  if(firstBad){ firstBad.scrollIntoView({behavior:"smooth",block:"center"}); firstBad.focus(); }
+  return ok;
+}
+["cls","seat","name"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", function(){
+    this.classList.remove("invalid");
+    document.getElementById("err-"+id).classList.remove("show");
+  });
+});
+
+/* ---- grading ---- */
+function mark(boxId, fbId, state, html){
+  var box = document.getElementById(boxId), fb = document.getElementById(fbId);
+  box.classList.remove("correct","wrong","unanswered-mark");
+  box.classList.add(state);
+  fb.innerHTML = html;
+  fb.classList.add("show");
+}
+function grade(){
+  var lines = [], sMatch = 0, sTf = 0, sQuiz = 0;
+
+  lines.push("【二、影片重點 · 連連看】(每題 5 分，共 25 分)");
+  curMatch.forEach(function(m,i){
+    var v = document.getElementById("match-"+i).value;
+    if(v === m.answer){
+      sMatch += 5;
+      mark("match-q"+i,"match-fb"+i,"correct",'<b class="verdict-ok">✔ 答對了！+5 分</b><br>'+esc(m.why));
+      lines.push((i+1)+". "+m.scenario+"\n   我的答案："+v+"　✔ 正確 (+5 分)");
+    } else if(!v){
+      mark("match-q"+i,"match-fb"+i,"unanswered-mark",'<b>⚠ 這題沒有作答。</b>正確答案是「'+esc(m.answer)+'」。<br>'+esc(m.why));
+      lines.push((i+1)+". "+m.scenario+"\n   我的答案：（未作答）　正確答案："+m.answer);
+    } else {
+      mark("match-q"+i,"match-fb"+i,"wrong",'<b class="verdict-bad">✘ 答錯了。</b>正確答案是「'+esc(m.answer)+'」。<br>'+esc(m.why));
+      lines.push((i+1)+". "+m.scenario+"\n   我的答案："+v+"　✘ 正確答案："+m.answer);
+    }
+  });
+
+  lines.push("", "【三、影片重點 · 判斷題】(每題 3 分，共 15 分)");
+  curTF.forEach(function(t,i){
+    var v = radioVal("tf-"+i);
+    var ansText = t.answer ? "對" : "錯";
+    if(v !== null && (v === "true") === t.answer){
+      sTf += 3;
+      mark("tf-q"+i,"tf-fb"+i,"correct",'<b class="verdict-ok">✔ 答對了！+3 分</b><br>'+esc(t.why));
+      lines.push((i+1)+". "+t.stem+"\n   我的答案："+ansText+"　✔ 正確 (+3 分)");
+    } else if(v === null){
+      mark("tf-q"+i,"tf-fb"+i,"unanswered-mark",'<b>⚠ 這題沒有作答。</b>正確答案是「'+ansText+'」。<br>'+esc(t.why));
+      lines.push((i+1)+". "+t.stem+"\n   我的答案：（未作答）　正確答案："+ansText);
+    } else {
+      mark("tf-q"+i,"tf-fb"+i,"wrong",'<b class="verdict-bad">✘ 答錯了。</b>正確答案是「'+ansText+'」。<br>'+esc(t.why));
+      lines.push((i+1)+". "+t.stem+"\n   我的答案："+(v==="true"?"對":"錯")+"　✘ 正確答案："+ansText);
+    }
+  });
+
+  lines.push("", "【四、小測驗】(每題 10 分，共 60 分)");
+  curQuiz.forEach(function(q,i){
+    var v = radioVal("quiz-"+i);
+    var ansText = LETTERS[q.answer] + ". " + q.options[q.answer];
+    lines.push((i+1)+". "+q.stem);
+    lines.push("   選項：" + q.options.map(function(o,j){ return LETTERS[j]+". "+o; }).join("　"));
+    if(v !== null && Number(v) === q.answer){
+      sQuiz += 10;
+      mark("quiz-q"+i,"quiz-fb"+i,"correct",'<b class="verdict-ok">✔ 答對了！+10 分</b><br>'+esc(q.why));
+      lines.push("   我的答案："+ansText+"　✔ 正確 (+10 分)");
+    } else if(v === null){
+      mark("quiz-q"+i,"quiz-fb"+i,"unanswered-mark",'<b>⚠ 這題沒有作答。</b>正確答案是「'+esc(ansText)+'」。<br>'+esc(q.why));
+      lines.push("   我的答案：（未作答）　正確答案："+ansText);
+    } else {
+      var myText = LETTERS[Number(v)] + ". " + q.options[Number(v)];
+      mark("quiz-q"+i,"quiz-fb"+i,"wrong",'<b class="verdict-bad">✘ 答錯了。</b>正確答案是「'+esc(ansText)+'」。<br>'+esc(q.why));
+      lines.push("   我的答案："+myText+"　✘ 正確答案："+ansText);
+    }
+  });
+
+  var total = sMatch + sTf + sQuiz;
+  var gradeLabel, note;
+  if(total >= 90){ gradeLabel = "等第：優"; note = "太棒了！你已經很了解 AI 怎麼走進生活。"; }
+  else if(total >= 80){ gradeLabel = "等第：良"; note = "很好！再看一次答錯題目的講解，就更完整了。"; }
+  else if(total >= 70){ gradeLabel = "等第：可"; note = "不錯喔，複習一下講解，把觀念補齊。"; }
+  else if(total >= 60){ gradeLabel = "等第：尚可"; note = "有抓到一些重點，建議再看一次影片後重新作答。"; }
+  else { gradeLabel = "等第：加油"; note = "沒關係，先把影片再看一次，留意五種辨識的例子，再試一次！"; }
+
+  document.getElementById("total-score").textContent = total;
+  document.getElementById("grade-label").textContent = gradeLabel;
+  document.getElementById("score-note").textContent = note;
+  document.getElementById("score-match").textContent = sMatch;
+  document.getElementById("score-tf").textContent = sTf;
+  document.getElementById("score-quiz").textContent = sQuiz;
+  document.getElementById("report").classList.add("show");
+
+  lastResult = { total:total, gradeLabel:gradeLabel, sMatch:sMatch, sTf:sTf, sQuiz:sQuiz, lines:lines };
+  graded = true;
+  document.getElementById("download-btn").disabled = false;
+  document.getElementById("download-hint").textContent = "成績出來了！下載作答檔案，交給老師吧。";
+  document.getElementById("retry-btn").style.display = "block";
+  document.getElementById("report").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+document.getElementById("submit-btn").addEventListener("click", function(){
+  document.getElementById("warn-box").classList.remove("show");
+  if(!checkIdentity()) return;
+  var missing = TOTAL_ITEMS - countAnswered();
+  if(missing > 0){
+    document.getElementById("warn-text").textContent =
+      "還有 " + missing + " 題沒有寫完。沒寫的客觀題會以 0 分計算，確定要送出嗎？";
+    var box = document.getElementById("warn-box");
+    box.classList.add("show");
+    box.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  grade();
+});
+document.getElementById("force-submit").addEventListener("click", function(){
+  document.getElementById("warn-box").classList.remove("show");
+  if(checkIdentity()) grade();
+});
+document.getElementById("back-answer").addEventListener("click", function(){
+  document.getElementById("warn-box").classList.remove("show");
+});
+document.getElementById("retry-btn").addEventListener("click", function(){
+  graded = false; lastResult = null;
+  document.getElementById("report").classList.remove("show");
+  document.getElementById("download-btn").disabled = true;
+  document.getElementById("download-hint").textContent = "送出批改後，就能下載你的作答與成績檔案，交給老師。";
+  this.style.display = "none";
+  buildAll();
+  updateProgress();
+  document.querySelector(".progress-box").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+/* ---- download ---- */
+document.getElementById("download-btn").addEventListener("click", function(){
+  if(!graded || !lastResult) return;
+  var cls = document.getElementById("cls").value.trim();
+  var seat = document.getElementById("seat").value.trim();
+  var name = document.getElementById("name").value.trim();
+  var now = new Date();
+  var stamp = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0") +
+    " " + String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
+
+  var out = [];
+  out.push("1-1 人工智慧與生活 互動學習單");
+  out.push("================================");
+  out.push("班級：" + cls);
+  out.push("座號：" + seat);
+  out.push("姓名：" + name);
+  out.push("完成時間：" + stamp);
+  out.push("");
+  out.push("【成績單】");
+  out.push("總分：" + lastResult.total + " / 100 分（" + lastResult.gradeLabel + "）");
+  out.push("連連看：" + lastResult.sMatch + " / 25 分");
+  out.push("判斷題：" + lastResult.sTf + " / 15 分");
+  out.push("小測驗：" + lastResult.sQuiz + " / 60 分");
+  out.push("開放題（觀看前想一想、討論題）：由教師批改");
+  out.push("");
+  out.push("【一、觀看前想一想】(教師批改)");
+  OPEN_FIELDS.slice(0,2).forEach(function(f){
+    out.push(f.label + "：");
+    out.push(document.getElementById(f.id).value.trim() || "（未作答）");
+    out.push("");
+  });
+  out.push.apply(out, lastResult.lines);
+  out.push("");
+  out.push("【五、想一想 · 討論題】(教師批改)");
+  OPEN_FIELDS.slice(2).forEach(function(f){
+    out.push(f.label + "：");
+    out.push(document.getElementById(f.id).value.trim() || "（未作答）");
+    out.push("");
+  });
+
+  var blob = new Blob(["\uFEFF" + out.join("\n")], {type:"text/plain;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = cls + "_" + seat + "號_" + name + "_1-1人工智慧與生活學習單.txt";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+});
+</script>
+
+<!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->
+<script src="config.js"></script>
+<script>
+(function(){
+  var WORKSHEET_NAME = "1-1 人工智慧與生活";
+  var lastSignature = "";
+  function val(ids){
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el && el.value) return String(el.value).trim();
+    }
+    return "";
+  }
+  function scoreText(){
+    var ids = ["total-score","scoreBig"];
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el){
+        var t = (el.innerText || el.textContent || "").trim();
+        var m = t.match(/(\d+(?:\.\d+)?)/);
+        // 成績區必須是看得見的（送出批改後才顯示）
+        var box = el, visible = true;
+        while (box && box !== document.body){
+          var s = window.getComputedStyle(box);
+          if (s.display === "none" || s.visibility === "hidden"){ visible = false; break; }
+          box = box.parentElement;
+        }
+        if (m && visible) return m[1];
+      }
+    }
+    return "";
+  }
+  function collectAnswers(){
+    var parts = [];
+    // 已勾選的選項
+    var checked = document.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked");
+    checked.forEach(function(el){
+      var lab = el.closest("label");
+      var txt = lab ? lab.innerText.trim().replace(/\s+/g," ") : el.value;
+      parts.push((el.name || el.id || "選項") + "：" + txt);
+    });
+    // 下拉選單（連連看等）
+    document.querySelectorAll("select").forEach(function(el){
+      if (el.value) parts.push((el.id || el.name || "選單") + "：" + el.options[el.selectedIndex].text.trim());
+    });
+    // 文字作答（排除班級/座號/姓名欄）
+    var skip = {cls:1,seat:1,name:1,classInput:1,seatInput:1,nameInput:1,stuClass:1,stuSeat:1,stuName:1};
+    document.querySelectorAll("textarea, input[type=text], input[type=number]").forEach(function(el){
+      if (skip[el.id]) return;
+      if (el.value && String(el.value).trim())
+        parts.push((el.id || el.name || "填答") + "：" + String(el.value).trim());
+    });
+    // 成績單文字（逐題對錯與講解）
+    var rep = document.getElementById("report") || document.getElementById("scoreBox");
+    if (rep && rep.innerText) parts.push("【成績單】\n" + rep.innerText.trim().slice(0, 6000));
+    return parts.join("\n");
+  }
+  function trySend(){
+    var url = (window.WORKSHEET_CONFIG && window.WORKSHEET_CONFIG.appsScriptUrl) || "";
+    if (!url) return; // 老師尚未填入 Apps Script 網址：不報錯，學生照常看分數
+    var score = scoreText();
+    if (score === "") return;
+    var payload = {
+      worksheet: WORKSHEET_NAME,
+      className: val(["cls","classInput","stuClass"]),
+      seat: val(["seat","seatInput","stuSeat"]),
+      studentName: val(["name","nameInput","stuName"]),
+      score: score,
+      answers: collectAnswers(),
+      submittedAt: new Date().toISOString()
+    };
+    if (!payload.studentName) return;
+    var sig = payload.className + "|" + payload.seat + "|" + payload.studentName + "|" + payload.score + "|" + payload.answers.length;
+    if (sig === lastSignature) return; // 同一次送出只記錄一筆；重新作答再送出會再記錄
+    lastSignature = sig;
+    try {
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).catch(function(){});
+    } catch(e) {}
+  }
+  // 送出批改後成績會出現在畫面上：用 MutationObserver + 點擊後延遲檢查雙保險
+  var timer = null;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(trySend, 600); }
+  document.addEventListener("click", schedule, true);
+  if (window.MutationObserver){
+    new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>3-4 KNN分類器互動學習單</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1ff; --card:#ffffff; --ink:#1c1b3a; --muted:#55517a;
+    --blue:#2563eb; --purple:#7c3aed; --deep:#2b2a6e; --soft:#e6e9ff;
+    --soft2:#f3efff; --line:#c9cdf5; --gold:#f59e0b; --good:#15803d;
+    --goodbg:#dcfce7; --bad:#dc2626; --badbg:#fee2e2; --input:#fbfbff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12122b; --card:#1e1e42; --ink:#f2f1ff; --muted:#c3c0ea;
+      --blue:#60a5fa; --purple:#a78bfa; --deep:#d9d6ff; --soft:#2a2a5c;
+      --soft2:#2c2456; --line:#45457e; --gold:#fbbf24; --good:#4ade80;
+      --goodbg:#14532d; --bad:#f87171; --badbg:#5b1d1d; --input:#171738;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    font-size:19px; line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,textarea{font:inherit}
+  button{min-height:48px;cursor:pointer}
+  .wrap{max-width:920px;margin:0 auto;padding:0 16px 64px}
+
+  /* progress */
+  .progress-bar{
+    position:sticky;top:0;z-index:50;background:var(--card);
+    border-bottom:3px solid var(--line);padding:10px 16px;
+  }
+  .progress-inner{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .progress-label{font-weight:900;white-space:nowrap;color:var(--deep)}
+  .track{flex:1;height:18px;background:var(--soft);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .35s ease}
+  .progress-pct{font-weight:900;min-width:56px;text-align:right;color:var(--purple)}
+
+  /* header */
+  header.hero{
+    margin-top:22px;border-radius:28px;padding:34px 30px;color:#fff;
+    background:linear-gradient(130deg,#1d4ed8 0%,#4f46e5 55%,#9333ea 100%);
+    box-shadow:0 14px 34px rgba(67,56,202,.35);
+  }
+  .hero .unit{font-size:17px;font-weight:700;letter-spacing:.14em;opacity:.92}
+  .hero h1{margin:6px 0 4px;font-size:clamp(32px,6vw,48px);line-height:1.2;font-weight:900}
+  .hero .sub{font-size:clamp(20px,3.6vw,26px);font-weight:700;margin:0 0 18px}
+  .hero p{margin:0 0 20px;font-size:18px;opacity:.96}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+  .chip{background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.55);
+    border-radius:99px;padding:6px 16px;font-weight:700;font-size:17px}
+  .video-btn{
+    display:inline-flex;align-items:center;gap:10px;background:#fff;color:#3730a3;
+    font-weight:900;font-size:20px;text-decoration:none;border-radius:16px;
+    padding:14px 24px;min-height:56px;box-shadow:0 6px 18px rgba(0,0,0,.25);
+  }
+  .video-note{margin-top:12px;font-size:16px;opacity:.9}
+
+  section.card{
+    background:var(--card);border:2px solid var(--line);border-radius:24px;
+    padding:28px 26px;margin-top:24px;box-shadow:0 6px 20px rgba(43,42,110,.08);
+    scroll-margin-top:76px;
+  }
+  h2{margin:0 0 6px;font-size:clamp(25px,4.5vw,32px);font-weight:900;color:var(--deep);line-height:1.3}
+  h2 .pts{font-size:17px;background:linear-gradient(90deg,var(--blue),var(--purple));color:#fff;
+    border-radius:99px;padding:3px 14px;vertical-align:middle;margin-left:8px;white-space:nowrap}
+  .lead{color:var(--muted);margin:0 0 20px}
+  h3{font-size:22px;margin:26px 0 10px;color:var(--deep)}
+
+  /* student info */
+  .info-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:16px}
+  .field label{display:block;font-weight:900;margin-bottom:6px;font-size:20px}
+  .field label .req{color:var(--bad)}
+  .field input{
+    width:100%;padding:14px 16px;font-size:21px;border:2.5px solid var(--line);
+    border-radius:14px;background:var(--input);color:var(--ink);min-height:58px;
+  }
+  .field input:focus{outline:3px solid var(--purple);outline-offset:1px;border-color:var(--purple)}
+  .field input.invalid{border-color:var(--bad);background:var(--badbg)}
+  .err{color:var(--bad);font-weight:700;margin-top:12px;display:none}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 8px}
+  .step{background:var(--soft2);border:2px solid var(--line);border-radius:18px;padding:18px 14px;text-align:center}
+  .step .num{width:46px;height:46px;margin:0 auto 8px;border-radius:50%;color:#fff;font-weight:900;
+    font-size:24px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--blue),var(--purple))}
+  .step b{display:block;font-size:20px;margin-bottom:4px}
+  .step span{font-size:16px;color:var(--muted);line-height:1.5;display:block}
+  .keyline{background:var(--soft);border-radius:14px;padding:14px 18px;font-weight:700;margin-top:16px}
+  .keyline b{color:var(--purple)}
+
+  /* plots */
+  .plot-box{background:var(--input);border:2px solid var(--line);border-radius:18px;padding:14px}
+  .plot-box svg{width:100%;height:auto;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 22px;font-weight:700;margin:4px 0 14px;font-size:18px}
+  .dot{display:inline-block;width:20px;height:20px;border-radius:50%;background:#2563eb;vertical-align:-3px;margin-right:6px}
+  .sq{display:inline-block;width:19px;height:19px;border-radius:4px;background:#9333ea;vertical-align:-3px;margin-right:6px}
+  .star{color:var(--gold);font-size:26px;vertical-align:-4px;margin-right:4px}
+  .k-btns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+  .k-btn{border:2.5px solid var(--purple);background:var(--card);color:var(--purple);
+    font-weight:900;font-size:20px;border-radius:14px;padding:10px 26px;min-height:54px}
+  .k-btn.on{background:linear-gradient(90deg,var(--blue),var(--purple));color:#fff;border-color:transparent}
+  .demo-result{background:var(--soft2);border:2px dashed var(--purple);border-radius:14px;
+    padding:14px 18px;font-size:20px;font-weight:700}
+  .votebars{margin-top:10px;display:grid;gap:8px}
+  .votebar{display:flex;align-items:center;gap:10px;font-size:17px}
+  .votebar .bar{height:20px;border-radius:6px;min-width:4px;transition:width .3s ease}
+  .bar-a{background:#2563eb}.bar-b{background:#9333ea}
+
+  /* questions */
+  .q{border-top:2px dashed var(--line);padding:22px 0 6px;margin-top:22px}
+  .q:first-of-type{border-top:none;margin-top:6px}
+  .q-title{font-weight:900;font-size:22px;margin:0 0 6px}
+  .q-title .qno{color:var(--purple)}
+  .q-sub{color:var(--muted);margin:0 0 12px}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;align-items:center;gap:12px;border:2.5px solid var(--line);border-radius:14px;
+    padding:13px 16px;cursor:pointer;background:var(--input);font-size:19px;min-height:56px}
+  .opt:hover{border-color:var(--purple)}
+  .opt input{width:24px;height:24px;accent-color:var(--purple);flex:none;margin:0}
+  .opt:has(input:checked){border-color:var(--purple);background:var(--soft2);font-weight:700}
+  .opt:has(input:disabled){cursor:default;opacity:.85}
+  .pill-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+  [data-pills],#v1rOpts,#v2rOpts{display:flex;flex-wrap:wrap;gap:10px}
+  .pill-row .cap{font-weight:900;min-width:150px}
+  .pill{position:relative}
+  .pill input{position:absolute;opacity:0;inset:0;cursor:pointer}
+  .pill span{display:inline-flex;align-items:center;justify-content:center;min-width:58px;min-height:54px;
+    padding:8px 18px;border:2.5px solid var(--line);border-radius:14px;background:var(--input);
+    font-weight:900;font-size:20px;cursor:pointer}
+  .pill input:checked + span{background:linear-gradient(90deg,var(--blue),var(--purple));color:#fff;border-color:transparent}
+  .pill input:focus-visible + span{outline:3px solid var(--gold);outline-offset:2px}
+  .pill input:disabled + span{opacity:.7;cursor:default}
+  textarea{width:100%;min-height:120px;padding:14px 16px;font-size:19px;line-height:1.6;
+    border:2.5px solid var(--line);border-radius:14px;background:var(--input);color:var(--ink);resize:vertical}
+  textarea:focus{outline:3px solid var(--purple);outline-offset:1px;border-color:var(--purple)}
+
+  /* submit / report */
+  .submit-zone{text-align:center;margin-top:28px}
+  .big-btn{border:none;border-radius:18px;padding:18px 44px;font-size:24px;font-weight:900;color:#fff;
+    background:linear-gradient(90deg,var(--blue),var(--purple));min-height:68px;
+    box-shadow:0 10px 24px rgba(124,58,237,.35)}
+  .big-btn:disabled{opacity:.55;box-shadow:none;cursor:default}
+  .confirm-box{display:none;background:var(--badbg);border:2.5px solid var(--bad);border-radius:16px;
+    padding:18px;margin-top:18px;font-weight:700}
+  .confirm-box .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .ghost-btn{border:2.5px solid var(--purple);background:var(--card);color:var(--purple);
+    font-weight:900;border-radius:14px;padding:12px 26px;font-size:19px;min-height:56px}
+  #report{display:none}
+  .score-hero{text-align:center;padding:10px 0 4px}
+  .score-num{font-size:84px;font-weight:900;line-height:1;
+    background:linear-gradient(90deg,var(--blue),var(--purple));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .score-grade{font-size:26px;font-weight:900;color:var(--deep)}
+  .score-who{color:var(--muted);font-weight:700}
+  .sec-scores{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+  .sec-score{background:var(--soft2);border:2px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+  .sec-score b{font-size:30px;color:var(--purple)}
+  .review-item{border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:14px;background:var(--input)}
+  .review-item.ok{border-color:var(--good)}
+  .review-item.no{border-color:var(--bad)}
+  .review-item .head{font-weight:900;font-size:20px}
+  .tag{display:inline-block;border-radius:99px;padding:2px 14px;font-size:16px;font-weight:900;margin-left:8px;vertical-align:middle}
+  .tag.ok{background:var(--goodbg);color:var(--good)}
+  .tag.no{background:var(--badbg);color:var(--bad)}
+  .tag.teacher{background:var(--soft);color:var(--deep)}
+  .review-item p{margin:6px 0}
+  .review-item .explain{color:var(--muted)}
+  .dl-zone{text-align:center;margin-top:26px}
+  footer{text-align:center;color:var(--muted);font-size:16px;margin-top:30px}
+  @media (max-width:680px){
+    body{font-size:18px}
+    .info-grid{grid-template-columns:1fr 1fr}
+    .field.name{grid-column:1/-1}
+    .steps{grid-template-columns:1fr 1fr}
+    .sec-scores{grid-template-columns:1fr}
+    section.card{padding:22px 16px}
+    header.hero{padding:26px 20px}
+    .pill-row .cap{min-width:100%}
+    .big-btn{width:100%;padding:18px 12px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" aria-label="作答進度">
+  <div class="progress-inner">
+    <span class="progress-label">作答進度</span>
+    <div class="track"><div class="fill" id="progressFill"></div></div>
+    <span class="progress-pct" id="progressPct">0%</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="unit">教材 3-4 ・ 監督式學習</div>
+    <h1>KNN 分類器</h1>
+    <p class="sub">看誰勢力大 —— 用「最近的鄰居」來投票分類</p>
+    <p>有一筆不知道類別的新資料，該把它分到哪一類？KNN 的想法很簡單：看看離它最近的鄰居大多是哪一類，就跟著大家走！</p>
+    <div class="chips">
+      <span class="chip">① 算距離</span>
+      <span class="chip">② 找 K 個最近鄰居</span>
+      <span class="chip">③ 多數決投票</span>
+      <span class="chip">④ K 值會影響結果</span>
+    </div>
+    <a class="video-btn" href="https://www.instagram.com/reel/DM4P2smphT8/" target="_blank" rel="noopener">▶ 先看影片：搞懂 K 近鄰演算法</a>
+    <div class="video-note">看完影片再作答。影片重點：算距離、找 K 個最近鄰居、多數決、K 值的影響。</div>
+  </header>
+
+  <!-- student info -->
+  <section class="card" id="infoCard">
+    <h2>學生資料</h2>
+    <p class="lead">三欄都要填寫，成績單和下載檔案會用到。提醒：每次開啟本頁，題目、選項順序和座標圖都會重新隨機產生，每位同學拿到的版本可能不一樣。</p>
+    <div class="info-grid">
+      <div class="field">
+        <label for="cls">班級 <span class="req">＊必填</span></label>
+        <input id="cls" type="text" placeholder="例：八年三班" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="seat">座號 <span class="req">＊必填</span></label>
+        <input id="seat" type="text" inputmode="numeric" placeholder="例：12" autocomplete="off">
+      </div>
+      <div class="field name">
+        <label for="sname">姓名 <span class="req">＊必填</span></label>
+        <input id="sname" type="text" placeholder="請輸入姓名" autocomplete="off">
+      </div>
+    </div>
+    <p class="err" id="infoErr">請先填好班級、座號、姓名，再送出批改。</p>
+  </section>
+
+  <!-- concept + demo -->
+  <section class="card">
+    <h2>一、觀念暖身：KNN 怎麼分類？</h2>
+    <p class="lead">KNN 全名是 K-Nearest Neighbors（K 個最近鄰居）。它是一種監督式學習：先有一批「已經知道類別」的資料，新資料進來時，靠鄰居投票決定它的類別。</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><b>放進新資料</b><span>把新資料依它的特徵，放到座標圖上</span></div>
+      <div class="step"><div class="num">2</div><b>算距離</b><span>算新資料和每個已知資料的距離</span></div>
+      <div class="step"><div class="num">3</div><b>找 K 個鄰居</b><span>挑出距離最近的 K 個已知資料</span></div>
+      <div class="step"><div class="num">4</div><b>多數決</b><span>這 K 個鄰居中，哪一類最多，新資料就是哪一類</span></div>
+    </div>
+    <div class="keyline">記住一句話：<b>物以類聚 —— 離得越近，越可能屬於同一類。</b>K 就是「要找幾個鄰居來投票」。</div>
+
+    <h3>動手玩玩看（練習，不計分）</h3>
+    <p class="lead" style="margin-bottom:12px">下圖 ★ 是新資料。點一點不同的 K，看看鄰居和投票結果怎麼變。</p>
+    <div class="legend">
+      <span><span class="dot"></span>A 類</span>
+      <span><span class="sq"></span>B 類</span>
+      <span><span class="star">★</span>新資料</span>
+    </div>
+    <div class="plot-box"><div id="demoPlot"></div></div>
+    <div class="k-btns" role="group" aria-label="選擇 K 值">
+      <button type="button" class="k-btn" data-k="1">K = 1</button>
+      <button type="button" class="k-btn on" data-k="3">K = 3</button>
+      <button type="button" class="k-btn" data-k="5">K = 5</button>
+      <button type="button" class="k-btn" data-k="7">K = 7</button>
+    </div>
+    <div class="demo-result" id="demoResult" aria-live="polite"></div>
+  </section>
+
+  <!-- graded vote -->
+  <section class="card">
+    <h2>二、座標投票挑戰<span class="pts">40 分</span></h2>
+    <p class="lead" id="voteLead"></p>
+    <div class="legend">
+      <span><span class="dot"></span><span id="legendA">A 類</span></span>
+      <span><span class="sq"></span><span id="legendB">B 類</span></span>
+      <span><span class="star">★</span>新資料（未知）</span>
+    </div>
+    <div class="plot-box"><div id="quizPlot"></div></div>
+    <p class="lead" style="margin-top:12px">小提示：距離看的是直線距離。可以用手指或直尺比一比，離 ★ 越近的點，距離越小。</p>
+
+    <div class="q">
+      <p class="q-title"><span class="qno">第 1 題（K = 3）</span>　找離 ★ 最近的 3 個鄰居來投票</p>
+      <p class="q-sub" id="v1Sub"></p>
+      <div class="pill-row"><span class="cap" id="v1aCap">A 類得票</span><span data-pills="v1a" data-max="3"></span></div>
+      <div class="pill-row"><span class="cap" id="v1bCap">B 類得票</span><span data-pills="v1b" data-max="3"></span></div>
+      <div class="pill-row"><span class="cap">★ 分類結果</span><span id="v1rOpts"></span></div>
+    </div>
+
+    <div class="q">
+      <p class="q-title"><span class="qno">第 2 題（K = 5）</span>　同一隻 ★，改找最近的 5 個鄰居來投票</p>
+      <p class="q-sub" id="v2Sub"></p>
+      <div class="pill-row"><span class="cap" id="v2aCap">A 類得票</span><span data-pills="v2a" data-max="5"></span></div>
+      <div class="pill-row"><span class="cap" id="v2bCap">B 類得票</span><span data-pills="v2b" data-max="5"></span></div>
+      <div class="pill-row"><span class="cap">★ 分類結果</span><span id="v2rOpts"></span></div>
+    </div>
+  </section>
+
+  <!-- quiz -->
+  <section class="card">
+    <h2>三、小測驗<span class="pts">60 分・每題 10 分</span></h2>
+    <p class="lead">從題庫隨機抽出 6 題，題目和選項順序每次都不同。選出最適合的答案。</p>
+    <div id="quizList"></div>
+  </section>
+
+  <!-- discussion -->
+  <section class="card">
+    <h2>四、想一想・討論題<span class="pts">教師批改</span></h2>
+    <p class="lead">從討論題庫隨機抽出 2 題。這兩題沒有標準答案，寫下你的想法，送出後由老師批改。</p>
+    <div id="discList"></div>
+    <div class="submit-zone">
+      <button type="button" class="big-btn" id="submitBtn">送出批改</button>
+      <div class="confirm-box" id="confirmBox">
+        <span id="confirmText"></span>
+        <div class="row">
+          <button type="button" class="ghost-btn" id="backBtn">回去繼續作答</button>
+          <button type="button" class="ghost-btn" id="forceBtn">仍要送出</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- report -->
+  <section class="card" id="report" aria-live="polite">
+    <h2>成績單</h2>
+    <div class="score-hero">
+      <div class="score-who" id="scoreWho"></div>
+      <div class="score-num"><span id="scoreNum">0</span><span style="font-size:34px"> / 100 分</span></div>
+      <div class="score-grade" id="scoreGrade"></div>
+    </div>
+    <div class="sec-scores">
+      <div class="sec-score">二、座標投票挑戰<br><b id="secVote">0</b> / 40 分</div>
+      <div class="sec-score">三、小測驗<br><b id="secQuiz">0</b> / 60 分</div>
+    </div>
+    <p class="lead">逐題檢討：答錯的題目看一下講解，想想自己卡在哪一步。討論題由老師批改，不計入這 100 分。</p>
+    <div id="reviewList"></div>
+    <div class="dl-zone">
+      <button type="button" class="big-btn" id="downloadBtn">⬇ 下載作答與成績檔</button>
+      <p class="lead" style="margin-top:12px">下載後把檔案交給老師，檔名會包含你的班級、座號、姓名。</p>
+      <button type="button" class="ghost-btn" id="redoBtn">↻ 重新作答（換一組隨機題目）</button>
+      <p class="lead" style="margin-top:12px">重新作答會換上新的座標圖、題目和選項順序，班級、座號、姓名會保留。</p>
+    </div>
+  </section>
+
+  <footer>教材 3-4 KNN 分類器・看誰勢力大｜八年級互動學習單</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- random helpers ---------- */
+  function shuffle(arr){
+    var a=arr.slice();
+    for(var i=a.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));
+      var t=a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function randInt(min,max){ return min+Math.floor(Math.random()*(max-min+1)); }
+  function escapeHtml(t){
+    return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+            .replace(/"/g,"&quot;").replace(/\n/g,"<br>");
+  }
+
+  /* ---------- plot rendering ---------- */
+  function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
+  function sortedByDist(pts, center){
+    return pts.map(function(p,i){ return {p:p,i:i,d:dist(p,center)}; })
+              .sort(function(a,b){ return a.d-b.d; });
+  }
+  function renderPlot(el, pts, center, highlightCount, xLabel, yLabel, showRank){
+    var S=560, mL=58, mB=58, mT=26, mR=26;
+    var plot=S-mL-mR;
+    var unit=plot/10;
+    function X(v){ return mL+v*unit; }
+    function Y(v){ return S-mB-v*unit; }
+    var sorted=sortedByDist(pts,center);
+    var rank={};
+    for(var r=0;r<highlightCount && r<sorted.length;r++){ rank[sorted[r].i]=r+1; }
+    var s='<svg viewBox="0 0 '+S+' '+S+'" role="img" aria-label="座標圖">';
+    for(var g=0;g<=10;g++){
+      var major=(g%2===0);
+      s+='<line x1="'+X(g)+'" y1="'+Y(0)+'" x2="'+X(g)+'" y2="'+Y(10)+'" stroke="var(--line)" stroke-width="'+(major?1.4:0.7)+'" opacity="'+(major?0.9:0.55)+'"/>';
+      s+='<line x1="'+X(0)+'" y1="'+Y(g)+'" x2="'+X(10)+'" y2="'+Y(g)+'" stroke="var(--line)" stroke-width="'+(major?1.4:0.7)+'" opacity="'+(major?0.9:0.55)+'"/>';
+      if(major){
+        s+='<text x="'+X(g)+'" y="'+(Y(0)+26)+'" text-anchor="middle" font-size="17" fill="var(--muted)" font-weight="700">'+g+'</text>';
+        s+='<text x="'+(X(0)-12)+'" y="'+(Y(g)+6)+'" text-anchor="end" font-size="17" fill="var(--muted)" font-weight="700">'+g+'</text>';
+      }
+    }
+    s+='<text x="'+((X(0)+X(10))/2)+'" y="'+(S-8)+'" text-anchor="middle" font-size="19" font-weight="900" fill="var(--deep)">'+xLabel+' →</text>';
+    s+='<text x="20" y="'+((Y(0)+Y(10))/2)+'" text-anchor="middle" font-size="19" font-weight="900" fill="var(--deep)" transform="rotate(-90 20 '+((Y(0)+Y(10))/2)+')">'+yLabel+' →</text>';
+    if(highlightCount>0){
+      for(var li=0;li<highlightCount && li<sorted.length;li++){
+        var lp=sorted[li].p;
+        s+='<line x1="'+X(center.x)+'" y1="'+Y(center.y)+'" x2="'+X(lp.x)+'" y2="'+Y(lp.y)+'" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.85"/>';
+      }
+    }
+    pts.forEach(function(p,i){
+      var cx=X(p.x), cy=Y(p.y);
+      if(rank[i]){
+        s+='<circle cx="'+cx+'" cy="'+cy+'" r="23" fill="none" stroke="var(--gold)" stroke-width="4"/>';
+      }
+      if(p.c==="A"){
+        s+='<circle cx="'+cx+'" cy="'+cy+'" r="15" fill="#2563eb" stroke="#fff" stroke-width="2.5"/>';
+      }else{
+        s+='<rect x="'+(cx-14)+'" y="'+(cy-14)+'" width="28" height="28" rx="5" fill="#9333ea" stroke="#fff" stroke-width="2.5"/>';
+      }
+      s+='<text x="'+cx+'" y="'+(cy+6)+'" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">'+p.c+'</text>';
+      if(rank[i] && showRank){
+        s+='<circle cx="'+(cx+20)+'" cy="'+(cy-20)+'" r="12" fill="var(--gold)"/>';
+        s+='<text x="'+(cx+20)+'" y="'+(cy-14)+'" text-anchor="middle" font-size="15" font-weight="900" fill="#3a2a00">'+rank[i]+'</text>';
+      }
+    });
+    s+='<text x="'+X(center.x)+'" y="'+(Y(center.y)+17)+'" text-anchor="middle" font-size="52" fill="#f59e0b" stroke="#92400e" stroke-width="1.2">★</text>';
+    s+='</svg>';
+    el.innerHTML=s;
+    return sorted;
+  }
+
+  /* ---------- randomized vote scenario ---------- */
+  var scenarios=[
+    {aFull:"A 類（貓）", bFull:"B 類（狗）", xLabel:"體型大小", yLabel:"活動量",
+     intro:"下圖是已知資料：每一個點是一隻動物，依「體型大小」和「活動量」兩個特徵放在座標圖上。★ 是一隻新來的動物，還不知道牠是貓還是狗。請你用 KNN 幫牠分類——先找出離 ★ 最近的鄰居，再數票。"},
+    {aFull:"A 類（蘋果）", bFull:"B 類（柳橙）", xLabel:"甜度", yLabel:"酸度",
+     intro:"下圖是已知資料：每一個點是一顆水果，依「甜度」和「酸度」兩個特徵放在座標圖上。★ 是一顆新水果，還不知道它是蘋果還是柳橙。請你用 KNN 幫它分類——先找出離 ★ 最近的鄰居，再數票。"},
+    {aFull:"A 類（籃球員）", bFull:"B 類（排球員）", xLabel:"身高評分", yLabel:"彈跳力評分",
+     intro:"下圖是已知資料：每一個點是一位球員，依「身高評分」和「彈跳力評分」兩個特徵放在座標圖上。★ 是一位新球員，還不知道他是籃球員還是排球員。請你用 KNN 幫他分類——先找出離 ★ 最近的鄰居，再數票。"},
+    {aFull:"A 類（小說）", bFull:"B 類（漫畫）", xLabel:"文字量", yLabel:"圖畫量",
+     intro:"下圖是已知資料：每一個點是一本書，依「文字量」和「圖畫量」兩個特徵放在座標圖上。★ 是一本新書，還不知道它是小說還是漫畫。請你用 KNN 幫它分類——先找出離 ★ 最近的鄰居，再數票。"}
+  ];
+  // Near-neighbour templates: first 3 vectors are within distance 2 of the star,
+  // next 2 are at distance sqrt(5). Classes are X,X,Y then Y,Y, so K=3 and K=5
+  // always give different winners (the teaching point), while the winning class,
+  // orientation, star position, scenario and far points are randomized.
+  var templates=[
+    {first:[[-1,1],[1,1],[0,-2]], next:[[2,-1],[-2,-1]]},
+    {first:[[1,0],[-1,1],[0,-2]], next:[[2,-1],[-2,-1]]},
+    {first:[[0,1],[1,-1],[-2,0]], next:[[2,1],[-1,-2]]},
+    {first:[[-1,-1],[1,0],[0,2]], next:[[-2,1],[2,1]]},
+    {first:[[-1,1],[0,-1],[2,0]], next:[[-2,-1],[1,2]]},
+    {first:[[1,-1],[-1,-1],[0,2]], next:[[2,1],[-2,1]]}
+  ];
+  var transforms=[
+    function(v){return [v[0],v[1]];},  function(v){return [-v[0],v[1]];},
+    function(v){return [v[0],-v[1]];}, function(v){return [-v[0],-v[1]];},
+    function(v){return [v[1],v[0]];},  function(v){return [-v[1],v[0]];},
+    function(v){return [v[1],-v[0]];}, function(v){return [-v[1],-v[0]];}
+  ];
+  function labelOf(scenario,c){ return c==="A" ? scenario.aFull : scenario.bFull; }
+
+  function generateVote(){
+    var scenario=pick(scenarios);
+    var tpl=pick(templates), tr=pick(transforms);
+    var X=pick(["A","B"]), Y=(X==="A"?"B":"A");
+    var nearVecs=tpl.first.concat(tpl.next).map(tr);
+    var nearClasses=[X,X,Y,Y,Y];
+    var center=null, near=null;
+    for(var t=0;t<200 && !center;t++){
+      var cx=randInt(3,7), cy=randInt(3,7);
+      var pts=nearVecs.map(function(v,i){ return {x:cx+v[0], y:cy+v[1], c:nearClasses[i]}; });
+      var ok=pts.every(function(p){ return p.x>=1 && p.x<=9 && p.y>=1 && p.y<=9; });
+      if(ok){ center={x:cx,y:cy}; near=pts; }
+    }
+    if(!center){ // fallback, should not happen
+      center={x:5,y:5};
+      near=templates[0].first.concat(templates[0].next).map(function(v,i){
+        return {x:5+v[0], y:5+v[1], c:nearClasses[i]};
+      });
+    }
+    var occupied={};
+    occupied[center.x+","+center.y]=true;
+    near.forEach(function(p){ occupied[p.x+","+p.y]=true; });
+    var farClasses=shuffle(["A","A","A","B","B","B",pick(["A","B"])]);
+    var far=[];
+    [3.2,2.9].forEach(function(minD){
+      var tries=0;
+      while(far.length<7 && tries<600){
+        tries++;
+        var p={x:randInt(1,9), y:randInt(1,9), c:farClasses[far.length]};
+        if(occupied[p.x+","+p.y]) continue;
+        if(dist(p,center)<minD) continue;
+        occupied[p.x+","+p.y]=true;
+        far.push(p);
+      }
+    });
+    var pts=shuffle(near.concat(far));
+    var sorted=sortedByDist(pts,center);
+    function counts(k){
+      var c={A:0,B:0};
+      for(var i=0;i<k;i++) c[sorted[i].p.c]++;
+      return c;
+    }
+    function seq(k){
+      return sorted.slice(0,k).map(function(e){ return labelOf(scenario,e.p.c); }).join("、");
+    }
+    var c3=counts(3), c5=counts(5);
+    return {
+      scenario:scenario, center:center, pts:pts,
+      counts3:c3, counts5:c5,
+      winner3:(c3.A>c3.B?"A":"B"), winner5:(c5.A>c5.B?"A":"B"),
+      seq3:seq(3), seq5:seq(5)
+    };
+  }
+
+  /* ---------- randomized demo ---------- */
+  var demoNew={x:5,y:5}, demoPts=[];
+  function generateDemo(){
+    demoNew={x:randInt(4,6), y:randInt(4,6)};
+    var classes=shuffle(["A","A","A","A","A","B","B","B","B","B"]);
+    var occupied={}; occupied[demoNew.x+","+demoNew.y]=true;
+    demoPts=[];
+    var tries=0;
+    while(demoPts.length<10 && tries<600){
+      tries++;
+      var p={x:randInt(1,9), y:randInt(1,9), c:classes[demoPts.length]};
+      if(occupied[p.x+","+p.y]) continue;
+      if(dist(p,demoNew)<1.4) continue;
+      occupied[p.x+","+p.y]=true;
+      demoPts.push(p);
+    }
+  }
+  function runDemo(k){
+    var sorted=renderPlot($("demoPlot"),demoPts,demoNew,k,"特徵 1","特徵 2",false);
+    var a=0,b=0;
+    for(var i=0;i<k;i++){ if(sorted[i].p.c==="A") a++; else b++; }
+    var win = a>b ? "A 類" : (b>a ? "B 類" : "平手");
+    $("demoResult").innerHTML =
+      "K = "+k+"：最近的 "+k+" 個鄰居中，A 類 "+a+" 票、B 類 "+b+" 票 → ★ 分到 <b>"+win+"</b>。"+
+      '<div class="votebars">'+
+      '<div class="votebar"><span style="min-width:64px">A 類 '+a+' 票</span><div class="bar bar-a" style="width:'+(a*44)+'px"></div></div>'+
+      '<div class="votebar"><span style="min-width:64px">B 類 '+b+' 票</span><div class="bar bar-b" style="width:'+(b*44)+'px"></div></div>'+
+      '</div>';
+  }
+  var kBtns=document.querySelectorAll(".k-btn");
+  kBtns.forEach(function(btn){
+    btn.addEventListener("click",function(){
+      kBtns.forEach(function(x){ x.classList.remove("on"); });
+      btn.classList.add("on");
+      runDemo(parseInt(btn.getAttribute("data-k"),10));
+    });
+  });
+
+  /* ---------- quiz bank: 9 questions, draw 6 ---------- */
+  function makeQ(stem, correct, wrongs, explain){
+    var options=shuffle(
+      [{text:correct,correct:true}].concat(wrongs.map(function(w){ return {text:w,correct:false}; }))
+    );
+    return {stem:stem, options:options, explain:explain};
+  }
+  function makeQuizBank(){
+    var voteCase=pick([[3,2],[5,3],[5,4],[7,4],[7,5]]);
+    var K=voteCase[0], maj=voteCase[1], min=K-maj;
+    var M=pick(["A","B"]), O=(M==="A"?"B":"A");
+    return [
+      makeQ("KNN 裡的「K」代表什麼？",
+        "要找幾個最近的鄰居來投票",
+        ["資料的總數量","座標圖有幾個軸","分類的類別數量"],
+        "K 是「鄰居的個數」。K = 3 就是找最近的 3 個鄰居投票。"),
+      makeQ("新資料進來後，KNN 分類的第一步是？",
+        "計算新資料和每個已知資料的距離",
+        ["直接猜一個類別","把所有資料刪掉重來","先數哪一類的資料總數最多"],
+        "先算距離，才知道誰離新資料最近、誰有資格當鄰居。"),
+      makeQ("K = "+K+" 時，最近的 "+K+" 個鄰居中有 "+maj+" 個是 "+M+" 類、"+min+" 個是 "+O+" 類，新資料應該分到？",
+        M+" 類，因為多數決",
+        [O+" 類，因為要照顧少數","平手，無法分類","要看全部資料的總數再決定"],
+        "KNN 只看最近 K 個鄰居的票數，"+maj+" > "+min+"，所以分到 "+M+" 類，不看全部資料的總數。"),
+      makeQ("K 選得太小（例如 K = 1）有什麼缺點？",
+        "容易被一個異常或標錯的鄰居影響，結果不穩定",
+        ["計算會變得很慢","一定要用奇數","完全沒有缺點，K 越小越準"],
+        "K = 1 時只聽一個鄰居的話，如果那筆資料剛好是異常值或標錯類別，答案就跟著錯。"),
+      makeQ("K 選得太大（例如把全部資料都找來投票）有什麼缺點？",
+        "離很遠的資料也來投票，附近的特徵被稀釋，分類界線變模糊",
+        ["距離會算不出來","新資料會變成已知資料","座標圖會畫不下"],
+        "K 太大時，遠方不同類的資料也進來投票，會把新資料附近的真實樣貌沖淡。"),
+      makeQ("只有 A、B 兩類時，K 常常選奇數（1、3、5…），主要原因是？",
+        "避免兩類票數相同、平手無法決定",
+        ["奇數比較好算距離","奇數是電腦的規定","偶數的鄰居不存在"],
+        "兩類投票時，奇數個鄰居不會出現平手（例如 2 比 2），一定能分出多數。"),
+      makeQ("KNN 是一種監督式學習，因為它分類之前需要什麼？",
+        "一批已經知道類別（有標籤）的資料",
+        ["一台運算速度很快的電腦","完全沒有標籤、自己分群的資料","先把所有資料都刪掉"],
+        "監督式學習要先有「有正確答案」的已知資料，KNN 靠這些已知資料的類別來投票。"),
+      makeQ("用「身高（公分）」和「體重（公斤）」兩個特徵算距離時，如果身高的數字差動不動就幾十、體重的數字差只有幾，會發生什麼事？",
+        "數字範圍大的特徵影響較大，常要先把特徵調整到相近的範圍",
+        ["距離會自動變得完全公平","體重會完全決定分類結果","兩個特徵會自動合併成一個"],
+        "距離是把各特徵的差距一起算，數字範圍大的特徵容易主導結果，所以實作時常先做正規化（調整到相近範圍）。"),
+      makeQ("影音平台想推薦你可能喜歡的影片，先找「觀看喜好和你最相近的觀眾」，再推薦他們喜歡的影片。這最接近哪一種想法？",
+        "KNN：用最近鄰居的選擇來推測新資料",
+        ["把所有影片隨機推薦","只看平台上總觀看次數最高的影片","先把觀眾資料全部刪除"],
+        "「找最相近的人，看他們選什麼」正是最近鄰居的精神：物以類聚。")
+    ];
+  }
+
+  /* ---------- discussion bank: 3 prompts, draw 2 ---------- */
+  function makeDiscussions(scenario){
+    return shuffle([
+      {title:"生活中的 KNN",
+       sub:"想一個可以用 KNN 幫忙分類的生活例子（例如：依甜度和酸度分水果、依身高體重推薦運動服尺寸）。寫出：要分哪幾類？用哪兩個特徵？新資料是什麼？",
+       placeholder:"例如：把新水果分到「蘋果」或「柳橙」，特徵用甜度和酸度，新資料是一顆不知道品種的水果……"},
+      {title:"K 不同，答案就不同？",
+       sub:"在第二部分，K = 3 和 K = 5 的分類結果不一樣。你覺得哪一個結果比較可信？為什麼？如果想更確定，還可以怎麼做（例如收集更多資料、換特徵）？",
+       placeholder:"我覺得 K = ___ 的結果比較可信，因為……"},
+      {title:"特徵選得好不好？",
+       sub:"第二部分用「"+scenario.xLabel+"」和「"+scenario.yLabel+"」兩個特徵來算距離。如果換成其他特徵，或只用其中一個特徵，最近的鄰居和分類結果可能會怎麼變？舉一個例子說明。",
+       placeholder:"如果換成……特徵，最近的鄰居可能會變成……，因為……"}
+    ]).slice(0,2);
+  }
+
+  /* ---------- current worksheet state ---------- */
+  var current=null;
+  var submitted=false;
+  var lastReportText="";
+
+  function renderResultOpts(holderId, name, scenario){
+    var order=shuffle(["A","B"]);
+    $(holderId).innerHTML=order.map(function(c){
+      return '<label class="pill"><input type="radio" name="'+name+'" value="'+c+'"><span>'
+        +escapeHtml(labelOf(scenario,c))+'</span></label>';
+    }).join("");
+  }
+  function renderVoteUI(){
+    var v=current.vote, sc=v.scenario;
+    $("voteLead").textContent=sc.intro+"座標圖每次開啟都會重新隨機產生，先看清楚這次的情境和圖例。";
+    $("legendA").textContent=sc.aFull;
+    $("legendB").textContent=sc.bFull;
+    $("v1Sub").textContent="這 3 個鄰居中，"+sc.aFull+"和"+sc.bFull+"各有幾票？最後 ★ 分到哪一類？";
+    $("v2Sub").textContent="這 5 個鄰居中，"+sc.aFull+"和"+sc.bFull+"各有幾票？最後 ★ 分到哪一類？和第 1 題比一比，結果有沒有變？";
+    $("v1aCap").textContent=sc.aFull+"得票";
+    $("v1bCap").textContent=sc.bFull+"得票";
+    $("v2aCap").textContent=sc.aFull+"得票";
+    $("v2bCap").textContent=sc.bFull+"得票";
+    renderResultOpts("v1rOpts","v1r",sc);
+    renderResultOpts("v2rOpts","v2r",sc);
+    renderPlot($("quizPlot"),v.pts,v.center,0,sc.xLabel,sc.yLabel,false);
+  }
+  function renderQuizUI(){
+    $("quizList").innerHTML=current.quiz.map(function(q,i){
+      var opts=q.options.map(function(o,j){
+        return '<label class="opt"><input type="radio" name="q'+(i+1)+'" value="'+j+'">'
+          +escapeHtml(o.text)+'</label>';
+      }).join("");
+      return '<div class="q"><p class="q-title"><span class="qno">第 '+(i+1)+' 題</span>　'
+        +escapeHtml(q.stem)+'</p><div class="opts">'+opts+'</div></div>';
+    }).join("");
+  }
+  function renderDiscUI(){
+    $("discList").innerHTML=current.discussions.map(function(d,i){
+      return '<div class="q"><p class="q-title"><span class="qno">討論 '+(i+1)+'</span>　'
+        +escapeHtml(d.title)+'</p><p class="q-sub">'+escapeHtml(d.sub)+'</p>'
+        +'<textarea id="d'+(i+1)+'" placeholder="'+escapeHtml(d.placeholder)+'"></textarea></div>';
+    }).join("");
+  }
+
+  /* ---------- vote count pills (numeric scale, kept in order) ---------- */
+  document.querySelectorAll("[data-pills]").forEach(function(holder){
+    var name=holder.getAttribute("data-pills");
+    var max=parseInt(holder.getAttribute("data-max"),10);
+    var html="";
+    for(var v=0;v<=max;v++){
+      html+='<label class="pill"><input type="radio" name="'+name+'" value="'+v+'"><span>'+v+' 票</span></label>';
+    }
+    holder.innerHTML=html;
+  });
+
+  /* ---------- progress ---------- */
+  var gradedNames=["v1a","v1b","v1r","v2a","v2b","v2r","q1","q2","q3","q4","q5","q6"];
+  function radioVal(name){
+    var el=document.querySelector('input[name="'+name+'"]:checked');
+    return el ? el.value : "";
+  }
+  function answeredCount(){
+    var n=0;
+    ["cls","seat","sname"].forEach(function(id){ if($(id).value.trim()) n++; });
+    gradedNames.forEach(function(name){ if(radioVal(name)!=="") n++; });
+    ["d1","d2"].forEach(function(id){ var el=$(id); if(el && el.value.trim()) n++; });
+    return n;
+  }
+  var TOTAL=3+gradedNames.length+2;
+  function updateProgress(){
+    var pct=Math.round(answeredCount()/TOTAL*100);
+    $("progressFill").style.width=pct+"%";
+    $("progressPct").textContent=pct+"%";
+  }
+  document.addEventListener("input",updateProgress);
+  document.addEventListener("change",updateProgress);
+
+  /* ---------- init / redo: everything re-randomizes ---------- */
+  function initWorksheet(){
+    var vote=generateVote();
+    current={
+      vote:vote,
+      quiz:shuffle(makeQuizBank()).slice(0,6),
+      discussions:makeDiscussions(vote.scenario)
+    };
+    generateDemo();
+    kBtns.forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-k")==="3"); });
+    runDemo(3);
+    renderVoteUI();
+    renderQuizUI();
+    renderDiscUI();
+    document.querySelectorAll('input[name="v1a"],input[name="v1b"],input[name="v2a"],input[name="v2b"]')
+      .forEach(function(el){ el.checked=false; });
+    document.querySelectorAll("input, textarea").forEach(function(el){ el.disabled=false; });
+    $("submitBtn").disabled=false;
+    $("submitBtn").textContent="送出批改";
+    $("confirmBox").style.display="none";
+    $("report").style.display="none";
+    submitted=false;
+    lastReportText="";
+    updateProgress();
+  }
+
+  /* ---------- grading ---------- */
+  function gradeLabel(score){
+    if(score>=90) return "優秀 🌟 你已經掌握 KNN 了！";
+    if(score>=80) return "良好 👍 觀念大致正確，再看一下錯題講解。";
+    if(score>=70) return "尚可 🙂 回去複習算距離與多數決的步驟。";
+    if(score>=60) return "待加強 💪 建議重看影片，再對照講解想一次。";
+    return "加油 🌱 先重看影片的算距離、找鄰居、多數決，再試著理解每一題。";
+  }
+
+  function doGrade(){
+    submitted=true;
+    var cls=$("cls").value.trim(), seat=$("seat").value.trim(), sname=$("sname").value.trim();
+    var v=current.vote, sc=v.scenario;
+    var voteScore=0, quizScore=0, items=[], lines=[];
+
+    var voteKeys=[
+      {name:"v1a",label:"第 1 題（K = 3）"+sc.aFull+"得票",ans:String(v.counts3.A),pts:5,
+       show:function(x){return x+" 票";},
+       explain:"離 ★ 最近的 3 個鄰居依序是："+v.seq3+"，所以 "+sc.aFull+" 得 "+v.counts3.A+" 票、"+sc.bFull+" 得 "+v.counts3.B+" 票。"},
+      {name:"v1b",label:"第 1 題（K = 3）"+sc.bFull+"得票",ans:String(v.counts3.B),pts:5,
+       show:function(x){return x+" 票";},
+       explain:"離 ★ 最近的 3 個鄰居依序是："+v.seq3+"，所以 "+sc.bFull+" 得 "+v.counts3.B+" 票。"},
+      {name:"v1r",label:"第 1 題（K = 3）分類結果",ans:v.winner3,pts:10,
+       show:function(x){return labelOf(sc,x);},
+       explain:sc.aFull+" "+v.counts3.A+" 票、"+sc.bFull+" "+v.counts3.B+" 票，多數決 → ★ 分到 "+labelOf(sc,v.winner3)+"。"},
+      {name:"v2a",label:"第 2 題（K = 5）"+sc.aFull+"得票",ans:String(v.counts5.A),pts:5,
+       show:function(x){return x+" 票";},
+       explain:"把鄰居擴大到最近 5 個，依序是："+v.seq5+"，所以 "+sc.aFull+" 共 "+v.counts5.A+" 票。"},
+      {name:"v2b",label:"第 2 題（K = 5）"+sc.bFull+"得票",ans:String(v.counts5.B),pts:5,
+       show:function(x){return x+" 票";},
+       explain:"最近 5 個鄰居依序是："+v.seq5+"，所以 "+sc.bFull+" 共 "+v.counts5.B+" 票。"},
+      {name:"v2r",label:"第 2 題（K = 5）分類結果",ans:v.winner5,pts:10,
+       show:function(x){return labelOf(sc,x);},
+       explain:sc.aFull+" "+v.counts5.A+" 票、"+sc.bFull+" "+v.counts5.B+" 票，多數決 → ★ 改分到 "+labelOf(sc,v.winner5)+"。同一筆資料，K 不同，結果就可能不同！"}
+    ];
+    voteKeys.forEach(function(k){
+      var val=radioVal(k.name);
+      var ok=(val===k.ans);
+      if(ok) voteScore+=k.pts;
+      items.push({label:k.label,ok:ok,pts:k.pts,
+        yours:val===""?"（未作答）":k.show(val),
+        correct:k.show(k.ans),explain:k.explain});
+    });
+    current.quiz.forEach(function(q,i){
+      var val=radioVal("q"+(i+1));
+      var selected=(val===""?null:q.options[parseInt(val,10)]);
+      var ok=!!(selected && selected.correct);
+      if(ok) quizScore+=10;
+      var correctText=q.options.filter(function(o){ return o.correct; })[0].text;
+      items.push({label:"小測驗第 "+(i+1)+" 題："+q.stem,ok:ok,pts:10,
+        yours:selected?selected.text:"（未作答）",
+        correct:correctText,explain:q.explain});
+    });
+    var total=voteScore+quizScore;
+
+    renderPlot($("quizPlot"),v.pts,v.center,5,sc.xLabel,sc.yLabel,true);
+    document.querySelectorAll("input, textarea").forEach(function(el){ el.disabled=true; });
+    $("submitBtn").disabled=true;
+    $("submitBtn").textContent="已送出批改 ✓";
+    $("confirmBox").style.display="none";
+
+    $("scoreWho").textContent=cls+"・座號 "+seat+"・"+sname;
+    $("scoreNum").textContent=total;
+    $("scoreGrade").textContent=gradeLabel(total);
+    $("secVote").textContent=voteScore;
+    $("secQuiz").textContent=quizScore;
+
+    var html="";
+    items.forEach(function(it){
+      html+='<div class="review-item '+(it.ok?"ok":"no")+'">'
+        +'<div class="head">'+escapeHtml(it.label)
+        +'<span class="tag '+(it.ok?"ok":"no")+'">'+(it.ok?"答對 +"+it.pts+" 分":"答錯 +0 分")+'</span></div>'
+        +'<p>你的答案：<b>'+escapeHtml(it.yours)+'</b></p>'
+        +(it.ok?"":'<p>正確答案：<b>'+escapeHtml(it.correct)+'</b></p>')
+        +'<p class="explain">講解：'+escapeHtml(it.explain)+'</p></div>';
+    });
+    var discAnswers=current.discussions.map(function(d,i){
+      var el=$("d"+(i+1));
+      return el ? el.value.trim() : "";
+    });
+    current.discussions.forEach(function(d,i){
+      html+='<div class="review-item"><div class="head">討論 '+(i+1)+'：'+escapeHtml(d.title)
+        +'<span class="tag teacher">教師批改</span></div>'
+        +'<p>'+(discAnswers[i]?escapeHtml(discAnswers[i]):"（未作答）")+'</p></div>';
+    });
+    $("reviewList").innerHTML=html;
+    $("report").style.display="block";
+    $("report").scrollIntoView({behavior:"smooth",block:"start"});
+
+    lines.push("3-4 KNN分類器互動學習單（看誰勢力大）");
+    lines.push("班級："+cls+"　座號："+seat+"　姓名："+sname);
+    lines.push("本次隨機版本：座標投票情境為 "+sc.aFull+" vs "+sc.bFull
+      +"，特徵「"+sc.xLabel+"」與「"+sc.yLabel+"」，★ 位置（"+v.center.x+", "+v.center.y+"）");
+    lines.push("");
+    lines.push("【成績單】總分："+total+" / 100 分");
+    lines.push("二、座標投票挑戰："+voteScore+" / 40 分");
+    lines.push("三、小測驗："+quizScore+" / 60 分");
+    lines.push("等第評語："+gradeLabel(total));
+    lines.push("");
+    lines.push("【逐題檢討】（題目與選項為本次實際抽到的版本）");
+    items.forEach(function(it){
+      lines.push((it.ok?"✓":"✗")+" "+it.label+"（"+(it.ok?"+"+it.pts:"0")+" 分）");
+      lines.push("　你的答案："+it.yours);
+      if(!it.ok) lines.push("　正確答案："+it.correct);
+      lines.push("　講解："+it.explain);
+    });
+    lines.push("");
+    lines.push("【討論題（教師批改）】");
+    current.discussions.forEach(function(d,i){
+      lines.push("討論 "+(i+1)+" "+d.title+"："+d.sub);
+      lines.push("　作答："+(discAnswers[i]||"（未作答）"));
+    });
+    lastReportText=lines.join("\n");
+    updateProgress();
+  }
+
+  $("submitBtn").addEventListener("click",function(){
+    if(submitted) return;
+    var missing=[];
+    ["cls","seat","sname"].forEach(function(id){
+      var bad=!$(id).value.trim();
+      $(id).classList.toggle("invalid",bad);
+      if(bad) missing.push(id);
+    });
+    if(missing.length){
+      $("infoErr").style.display="block";
+      $("infoCard").scrollIntoView({behavior:"smooth",block:"start"});
+      $(missing[0]).focus();
+      return;
+    }
+    $("infoErr").style.display="none";
+    var unanswered=gradedNames.filter(function(n){ return radioVal(n)===""; }).length
+      + ($("d1").value.trim()?0:1) + ($("d2").value.trim()?0:1);
+    if(unanswered>0){
+      $("confirmText").textContent="你還有 "+unanswered+" 題沒有作答，送出後就不能修改了，確定要送出嗎？";
+      $("confirmBox").style.display="block";
+      $("confirmBox").scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
+    doGrade();
+  });
+  $("backBtn").addEventListener("click",function(){
+    $("confirmBox").style.display="none";
+  });
+  $("forceBtn").addEventListener("click",function(){
+    if(!submitted) doGrade();
+  });
+  $("redoBtn").addEventListener("click",function(){
+    initWorksheet();
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+
+  $("downloadBtn").addEventListener("click",function(){
+    if(!lastReportText) return;
+    var cls=$("cls").value.trim(), seat=$("seat").value.trim(), sname=$("sname").value.trim();
+    var fname=("3-4KNN分類器學習單_"+cls+"_"+seat+"號_"+sname+".txt")
+      .replace(/[\\\/:*?"<>|\s]+/g,"_");
+    var blob=new Blob(["\ufeff"+lastReportText],{type:"text/plain;charset=utf-8"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download=fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },2000);
+  });
+
+  initWorksheet();
+})();
+</script>
+
+<!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->
+<script src="config.js"></script>
+<script>
+(function(){
+  var WORKSHEET_NAME = "3-4 KNN 分類器";
+  var lastSignature = "";
+  function val(ids){
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el && el.value) return String(el.value).trim();
+    }
+    return "";
+  }
+  function scoreText(){
+    var ids = ["total-score","scoreBig"];
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el){
+        var t = (el.innerText || el.textContent || "").trim();
+        var m = t.match(/(\d+(?:\.\d+)?)/);
+        // 成績區必須是看得見的（送出批改後才顯示）
+        var box = el, visible = true;
+        while (box && box !== document.body){
+          var s = window.getComputedStyle(box);
+          if (s.display === "none" || s.visibility === "hidden"){ visible = false; break; }
+          box = box.parentElement;
+        }
+        if (m && visible) return m[1];
+      }
+    }
+    return "";
+  }
+  function collectAnswers(){
+    var parts = [];
+    // 已勾選的選項
+    var checked = document.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked");
+    checked.forEach(function(el){
+      var lab = el.closest("label");
+      var txt = lab ? lab.innerText.trim().replace(/\s+/g," ") : el.value;
+      parts.push((el.name || el.id || "選項") + "：" + txt);
+    });
+    // 下拉選單（連連看等）
+    document.querySelectorAll("select").forEach(function(el){
+      if (el.value) parts.push((el.id || el.name || "選單") + "：" + el.options[el.selectedIndex].text.trim());
+    });
+    // 文字作答（排除班級/座號/姓名欄）
+    var skip = {cls:1,seat:1,name:1,classInput:1,seatInput:1,nameInput:1,stuClass:1,stuSeat:1,stuName:1};
+    document.querySelectorAll("textarea, input[type=text], input[type=number]").forEach(function(el){
+      if (skip[el.id]) return;
+      if (el.value && String(el.value).trim())
+        parts.push((el.id || el.name || "填答") + "：" + String(el.value).trim());
+    });
+    // 成績單文字（逐題對錯與講解）
+    var rep = document.getElementById("report") || document.getElementById("scoreBox");
+    if (rep && rep.innerText) parts.push("【成績單】\n" + rep.innerText.trim().slice(0, 6000));
+    return parts.join("\n");
+  }
+  function trySend(){
+    var url = (window.WORKSHEET_CONFIG && window.WORKSHEET_CONFIG.appsScriptUrl) || "";
+    if (!url) return; // 老師尚未填入 Apps Script 網址：不報錯，學生照常看分數
+    var score = scoreText();
+    if (score === "") return;
+    var payload = {
+      worksheet: WORKSHEET_NAME,
+      className: val(["cls","classInput","stuClass"]),
+      seat: val(["seat","seatInput","stuSeat"]),
+      studentName: val(["name","nameInput","stuName"]),
+      score: score,
+      answers: collectAnswers(),
+      submittedAt: new Date().toISOString()
+    };
+    if (!payload.studentName) return;
+    var sig = payload.className + "|" + payload.seat + "|" + payload.studentName + "|" + payload.score + "|" + payload.answers.length;
+    if (sig === lastSignature) return; // 同一次送出只記錄一筆；重新作答再送出會再記錄
+    lastSignature = sig;
+    try {
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).catch(function(){});
+    } catch(e) {}
+  }
+  // 送出批改後成績會出現在畫面上：用 MutationObserver + 點擊後延遲檢查雙保險
+  var timer = null;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(trySend, 600); }
+  document.addEventListener("click", schedule, true);
+  if (window.MutationObserver){
+    new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+})();
+</script>
+
+</body>
+</html>

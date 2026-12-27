@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>1-2 人工智慧發展史互動學習單</title>
+<style>
+:root{
+  --bg:#eef2ff; --card:#ffffff; --ink:#172554; --muted:#475569; --line:#c7d2fe;
+  --blue:#2563eb; --purple:#7c3aed; --blue-soft:#dbeafe; --purple-soft:#ede9fe;
+  --ok:#15803d; --ok-bg:#dcfce7; --bad:#b91c1c; --bad-bg:#fee2e2; --warn:#92400e; --warn-bg:#fef3c7;
+  --shadow:0 10px 30px rgba(37,99,235,.14); --radius:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b1026;--card:#171d3d;--ink:#eef2ff;--muted:#cbd5e1;--line:#3b4470;--blue:#60a5fa;--purple:#a78bfa;--blue-soft:#1e3a5f;--purple-soft:#2e1065;--ok:#4ade80;--ok-bg:#052e16;--bad:#f87171;--bad-bg:#450a0a;--warn:#fbbf24;--warn-bg:#451a03;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:18px;line-height:1.65;padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 96px)}
+button,input,textarea,select{font:inherit}
+button{min-height:48px;cursor:pointer}
+.wrap{max-width:920px;margin:0 auto;padding:20px 16px 40px}
+.hero{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;border-radius:28px;padding:28px 24px;box-shadow:var(--shadow)}
+.hero .unit{font-size:16px;font-weight:700;letter-spacing:.08em;opacity:.92}
+.hero h1{margin:6px 0 8px;font-size:clamp(30px,6vw,46px);line-height:1.2}
+.hero p{margin:0;font-size:19px;opacity:.96}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:20px;box-shadow:var(--shadow);scroll-margin-top:96px}
+.notice{scroll-margin-top:96px}
+.card h2{margin:0 0 6px;font-size:27px;line-height:1.3}
+.card h3{font-size:21px;margin:22px 0 8px}
+.sub{color:var(--muted);margin:0 0 16px}
+.badge{display:inline-block;background:var(--purple-soft);color:var(--purple);font-weight:800;border-radius:999px;padding:3px 12px;font-size:15px;margin-bottom:8px}
+.identity{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:14px}
+label.field{display:block;font-weight:800}
+label.field>span{display:block;margin-bottom:6px}
+.req{color:var(--bad)}
+input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:13px 14px;min-height:54px}
+input:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
+textarea{min-height:120px;resize:vertical}
+.progress-sticky{position:sticky;top:0;z-index:20;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:16px;box-shadow:var(--shadow)}
+.progress-row{display:flex;justify-content:space-between;gap:12px;font-weight:800}
+.bar{height:16px;background:var(--blue-soft);border-radius:999px;overflow:hidden;margin-top:7px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:999px;transition:width .35s}
+.video{position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tip{background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:14px 16px;font-weight:700;margin-top:14px}
+a{color:var(--blue);font-weight:800}
+.q{border-top:2px dashed var(--line);padding:18px 0 4px}
+.q:first-of-type{border-top:0}
+.q-title{font-weight:900;font-size:20px;margin:0 0 12px}
+.options{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:13px 15px;line-height:1.5}
+.opt .key{flex:0 0 34px;height:34px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:900}
+.opt.selected{border-color:var(--purple);background:var(--purple-soft)}
+.opt.selected .key{background:var(--purple);color:#fff}
+.vocab-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vocab{border:2px solid var(--line);border-radius:16px;padding:16px}
+.vocab .en{font-size:24px;font-weight:900;color:var(--blue)}
+.vocab .say{color:var(--muted);font-size:16px;margin-bottom:10px}
+.vocab .options{gap:8px}
+.vocab .opt{padding:10px 12px;font-size:17px}
+.timeline-pool{display:grid;gap:10px}
+.tl-item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:13px 15px;line-height:1.45}
+.tl-num{flex:0 0 42px;height:42px;border-radius:50%;border:3px dashed var(--line);display:grid;place-items:center;font-weight:900;color:var(--muted)}
+.tl-item.picked{border-color:var(--purple);background:var(--purple-soft)}
+.tl-item.picked .tl-num{background:var(--purple);color:#fff;border-style:solid;border-color:var(--purple)}
+.tl-item small{display:block;color:var(--muted)}
+.btn{border:0;border-radius:999px;padding:13px 24px;font-weight:900;background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;box-shadow:var(--shadow)}
+.btn.secondary{background:var(--card);color:var(--blue);border:2px solid var(--blue);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:2px solid var(--line);padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.bottombar-inner{max-width:920px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.bottombar .btn{flex:1}
+.bottombar .score-mini{font-weight:900;white-space:nowrap}
+.notice{display:none;border-radius:14px;padding:14px 16px;font-weight:800;margin-top:16px}
+.notice.show{display:block}
+.notice.warn{background:var(--warn-bg);color:var(--warn)}
+.notice.error{background:var(--bad-bg);color:var(--bad)}
+#report{display:none}
+#report.show{display:block}
+.score-hero{text-align:center;background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;border-radius:20px;padding:26px 18px}
+.score-hero .big{font-size:72px;font-weight:900;line-height:1}
+.score-hero .grade{font-size:24px;font-weight:900;margin-top:8px}
+.section-scores{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+.ss{border:2px solid var(--line);border-radius:16px;padding:14px}
+.ss b{font-size:22px}
+.ss .bar{height:12px}
+.review{border:2px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.review.ok{border-color:var(--ok);background:var(--ok-bg)}
+.review.bad{border-color:var(--bad);background:var(--bad-bg)}
+.review.teacher{border-color:var(--purple);background:var(--purple-soft)}
+.review h4{margin:0 0 8px;font-size:19px}
+.review p{margin:5px 0}
+.ans{white-space:pre-wrap;word-break:break-word}
+footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
+@media(max-width:640px){
+  body{font-size:17px}.wrap{padding:12px 12px 32px}.card{padding:18px 15px}
+  .identity{grid-template-columns:1fr 1fr}.identity label:last-child{grid-column:1/-1}
+  .vocab-grid,.section-scores{grid-template-columns:1fr}
+  .bottombar .score-mini{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <div class="unit">《和 AI 做朋友》相識篇 · 1-2</div>
+    <h1>人工智慧發展史<br>互動學習單</h1>
+    <p>八年級 · 跟著影片走過圖靈、AI 寒冬、AlphaGo 到 ChatGPT，看看 AI 如何一步步長大。每次開啟，題目與選項都會重新隨機排列。</p>
+  </header>
+
+  <section class="card" id="identityCard">
+    <span class="badge">先填基本資料</span>
+    <h2>班級、座號、姓名 <span class="req">（必填）</span></h2>
+    <p class="sub">送出批改與下載檔案時，會用這三項資料辨識你的作答。</p>
+    <div class="identity">
+      <label class="field"><span>班級 <span class="req">*</span></span><input id="cls" type="text" placeholder="例：802" autocomplete="off"></label>
+      <label class="field"><span>座號 <span class="req">*</span></span><input id="seat" type="text" inputmode="numeric" placeholder="例：15" autocomplete="off"></label>
+      <label class="field"><span>姓名 <span class="req">*</span></span><input id="name" type="text" placeholder="請輸入姓名" autocomplete="name"></label>
+    </div>
+    <div class="actions"><button type="button" class="btn secondary" id="rerandomBtn">重新作答（重新隨機出題）</button><span style="align-self:center;color:var(--muted)">重新隨機會清除作答，保留班級、座號、姓名。</span></div>
+  </section>
+
+  <div class="progress-sticky" aria-live="polite">
+    <div class="progress-row"><span>作答進度</span><span id="progressText">0 / 27（0%）</span></div>
+    <div class="bar"><i id="progressBar"></i></div>
+  </div>
+
+  <section class="card">
+    <span class="badge">先看影片</span>
+    <h2>The ENTIRE History of AI in 10 Minutes</h2>
+    <p class="sub">約 10 分鐘，帶你從圖靈、Dartmouth 會議、感知器、AI 寒冬、深藍、AlphaGo、Transformer 一路看到 ChatGPT。</p>
+    <div class="video">
+      <iframe src="https://www.youtube-nocookie.com/embed/6mrTQxwlO2g" title="The ENTIRE History of AI in 10 Minutes" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <div class="tip">字幕提醒：點影片右下角「CC」開啟字幕，再到齒輪「設定 → 字幕 → 自動翻譯 → 中文（繁體）」，就能看繁體中文字幕。若嵌入播放器無法播放，請<a href="https://www.youtube.com/watch?v=6mrTQxwlO2g" target="_blank" rel="noopener">在 YouTube 開啟影片</a>。</div>
+    <h3>看影片時，請特別留意</h3>
+    <ul>
+      <li>每個年代發生了什麼大事？為什麼重要？</li>
+      <li>AI 為什麼會經歷「寒冬」？後來又為什麼復活？</li>
+      <li>ChatGPT 和以前的 AI 有什麼不同？</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <span class="badge">第一區 · 16 分</span>
+    <h2>英文詞彙卡</h2>
+    <p class="sub">從 8 個詞彙中隨機抽 4 題，選項順序每次不同，每題 4 分。選出最正確的中文意思。</p>
+    <div class="vocab-grid" id="vocabBox"></div>
+  </section>
+
+  <section class="card">
+    <span class="badge">第二區 · 24 分</span>
+    <h2>時間軸排序</h2>
+    <p class="sub">從 12 個事件中隨機抽 8 個，卡片順序每次不同。依發生先後依序點選（最早的先點），每個位置正確得 3 分。點錯了可以再點一次取消，或按「清除重排」。</p>
+    <div class="timeline-pool" id="timelineBox"></div>
+    <div class="actions"><button type="button" class="btn secondary" id="clearTimeline">清除重排</button><span id="timelineStatus" style="align-self:center;font-weight:800"></span></div>
+  </section>
+
+  <section class="card">
+    <span class="badge">第三區 · 24 分</span>
+    <h2>重點選擇題</h2>
+    <p class="sub">從 8 題題庫隨機抽 4 題，題目與選項順序每次不同，每題 6 分，考你有沒有抓住影片的關鍵轉折。</p>
+    <div id="focusBox"></div>
+  </section>
+
+  <section class="card">
+    <span class="badge">第四區 · 36 分</span>
+    <h2>小測驗（6 題）</h2>
+    <p class="sub">從 12 題題庫隨機抽 6 題，題目與選項順序每次不同，每題 6 分。想一想再作答，送出後會逐題講解。</p>
+    <div id="quizBox"></div>
+  </section>
+
+  <section class="card">
+    <span class="badge">第五區 · 教師批改</span>
+    <h2>討論題</h2>
+    <p class="sub">從討論題庫隨機抽 2 題。開放題不計入 100 分，由老師批改。請寫出你的想法，至少各寫 2～3 句。</p>
+    <div id="discussBox"></div>
+  </section>
+
+  <div class="notice" id="notice" role="alert"></div>
+
+  <section class="card" id="report" aria-live="polite"></section>
+
+  <footer>1-2 人工智慧發展史 · 八年級互動學習單<br>客觀題滿分 100 分，討論題由教師批改。</footer>
+</main>
+
+<div class="bottombar">
+  <div class="bottombar-inner">
+    <span class="score-mini" id="miniProgress">進度 0%</span>
+    <button type="button" class="btn secondary" id="downloadBtn" style="flex:0 0 auto">下載作答</button>
+    <button type="button" class="btn" id="submitBtn">送出批改</button>
+  </div>
+</div>
+
+<script>
+var vocabPool=[
+ {en:"Turing Test",say:"圖靈提出的測試",opts:["判斷機器能否表現得像人一樣對話的測試","測量電腦運算速度的競賽","檢查網路連線是否正常的工具"],ans:0,exp:"1950 年圖靈提出：若人分不清對話對象是人還是機器，機器就通過圖靈測試。"},
+ {en:"Perceptron",say:"早期神經網路模型",opts:["一種下棋程式","模仿神經元、能從例子中學習的早期模型","儲存大量資料的硬碟"],ans:1,exp:"感知器（1958）模仿神經元，是現代神經網路的祖先。"},
+ {en:"AI Winter",say:"AI 發展的低潮期",opts:["AI 在冬天比較聰明","電腦需要散熱的季節","期望落空、資金與熱情消退，發展停滯的時期"],ans:2,exp:"AI 寒冬指技術未達期望，經費與關注大幅減少的低潮期。"},
+ {en:"Hallucination",say:"生成式 AI 的常見問題",opts:["AI 一本正經地說出錯誤或不存在的內容","AI 看見真實的影像","AI 自動關機休息"],ans:0,exp:"幻覺（Hallucination）是 AI 生成看似合理、其實錯誤的內容，使用時要查證。"},
+ {en:"Deep Learning",say:"AlphaGo 與生成式 AI 的基礎",opts:["只用一條人工規則判斷","使用多層神經網路，從大量資料中學習規律","把資料存進更深的硬碟"],ans:1,exp:"深度學習用多層神經網路自動找出特徵，是 AlphaGo 與生成式 AI 的重要基礎。"},
+ {en:"Neural Network",say:"模仿大腦連結的模型",opts:["連接多台電腦的網路線","一種社群媒體","模仿神經元連結、能調整權重的計算模型"],ans:2,exp:"神經網路由許多互相連結的節點組成，透過調整權重從資料中學習。"},
+ {en:"Expert System",say:"1980 年代流行的 AI",opts:["把專家知識寫成大量規則來推論的系統","會自己考試的學生","專門修理電腦的人員"],ans:0,exp:"專家系統把專家知識寫成規則，1980 年代曾興起，但規則難以維護。"},
+ {en:"Large Language Model",say:"ChatGPT 背後的模型類型",opts:["一本很大的字典","用海量文字訓練、能理解與生成語言的模型","只會翻譯單字的程式"],ans:1,exp:"大型語言模型（LLM）用海量文字訓練，能理解上下文並生成文字。"}
+];
+var timelinePool=[
+ {id:"t1950",label:"圖靈提出圖靈測試",hint:"Alan Turing 問：機器能思考嗎？",year:"1950"},
+ {id:"t1956",label:"Dartmouth 會議，「人工智慧」一詞誕生",hint:"AI 正式成為一個研究領域",year:"1956"},
+ {id:"t1958",label:"感知器（Perceptron）發表",hint:"早期神經網路模型出現",year:"1958"},
+ {id:"t1970",label:"第一次 AI 寒冬",hint:"期望落空，經費與熱情消退",year:"1970 年代"},
+ {id:"t1997",label:"深藍（Deep Blue）擊敗西洋棋世界冠軍",hint:"IBM 的深藍打敗卡斯帕羅夫",year:"1997"},
+ {id:"t2016",label:"AlphaGo 擊敗圍棋高手李世乭",hint:"深度學習震撼世界",year:"2016"},
+ {id:"t2017",label:"Transformer 架構發表",hint:"注意力機制，後來 LLM 的基礎",year:"2017"},
+ {id:"t2022",label:"ChatGPT 推出，生成式 AI 爆紅",hint:"一般人也能和 AI 對話創作",year:"2022"},
+ {id:"t1966",label:"聊天程式 ELIZA 出現",hint:"用關鍵字規則模仿心理治療師對話",year:"1966"},
+ {id:"t1980",label:"專家系統興起，AI 再次受到重視",hint:"用大量規則模仿專家判斷",year:"1980 年代"},
+ {id:"t2012",label:"AlexNet 在影像辨識競賽大勝",hint:"深度學習證明能處理大量圖片",year:"2012"},
+ {id:"t2020",label:"GPT-3 發表，大型語言模型受矚目",hint:"模型規模大增，能寫文章與程式片段",year:"2020"}
+];
+var focusPool=[
+ {q:"1956 年 Dartmouth 會議為什麼重要？",opts:["發明了第一支智慧型手機","「人工智慧（AI）」一詞誕生，AI 成為正式研究領域","ChatGPT 在這一年推出","人類第一次登上月球"],ans:1,exp:"Dartmouth 會議首次使用 Artificial Intelligence 一詞，被視為 AI 學科的起點。"},
+ {q:"造成 AI 寒冬的主要原因是什麼？",opts:["電腦太便宜了","大家不喜歡機器人","技術與算力未達過高期望，經費和信心消退","網路速度太快"],ans:2,exp:"早期 AI 能力有限、資料與算力不足，承諾無法兌現，導致資金與熱情退潮。"},
+ {q:"1997 年「深藍」擊敗卡斯帕羅夫，代表什麼？",opts:["AI 在西洋棋這種規則明確的遊戲超越世界冠軍","AI 已經能像人一樣聊天","圍棋被 AI 攻克了","生成式 AI 誕生了"],ans:0,exp:"深藍靠強大搜尋與評估在西洋棋獲勝；圍棋則要等到 2016 年 AlphaGo。"},
+ {q:"2016 年 AlphaGo 為什麼震撼世界？",opts:["它會自己寫作業","它擊敗圍棋高手，展現深度學習處理複雜局面的能力","它是第一台電腦","它發明了網際網路"],ans:1,exp:"圍棋變化極多，AlphaGo 用深度學習與自我對弈擊敗李世乭，是重要里程碑。"},
+ {q:"1966 年 ELIZA 聊天程式讓人驚訝，但它其實如何運作？",opts:["真正理解人類情感","用關鍵字與規則拼湊回覆，並不真正理解","連上現代網際網路搜尋","使用 ChatGPT 的模型"],ans:1,exp:"ELIZA 靠關鍵字與句型規則回話，看似在對話，其實不理解內容。"},
+ {q:"1980 年代專家系統興起後，為何又走向第二次 AI 寒冬？",opts:["規則太多、難以維護，遇到新情況容易失效","電腦完全消失","大家不再使用電","專家系統太便宜"],ans:0,exp:"專家系統規則寫不完、更新困難，成本高又不夠靈活，熱情再次消退。"},
+ {q:"2012 年 AlexNet 在影像辨識競賽大勝，代表什麼？",opts:["深度學習加上大數據與 GPU 能大幅提升影像辨識","AI 已能通過所有考試","圍棋被攻克","聊天機器人誕生"],ans:0,exp:"AlexNet 證明深度神經網路配上大數據與 GPU，影像辨識能大幅進步。"},
+ {q:"2022 年 ChatGPT 推出後迅速普及，主要原因之一是什麼？",opts:["只能在實驗室使用","一般人能用自然對話方式使用強大的語言模型","它不需要電力","它只會下棋"],ans:1,exp:"ChatGPT 把大型語言模型做成好用的對話介面，一般人也能直接使用。"}
+];
+var quizPool=[
+ {q:"圖靈在 1950 年提出的核心問題是什麼？",opts:["電腦能跑多快？","機器能思考嗎？","網路能連多遠？","機器人能跳多高？"],ans:1,exp:"圖靈以「機器能思考嗎？」開啟討論，並提出圖靈測試。"},
+ {q:"感知器（單層神經網路）的一大限制是什麼？",opts:["完全不能學習","只能處理很簡單的問題，連 XOR 這類問題都解不了","需要太多電力才會動","只能用在下棋"],ans:1,exp:"單層感知器能力有限，無法處理 XOR 等非線性問題，讓神經網路研究一度降溫。"},
+ {q:"2017 年 Transformer 架構的關鍵是什麼？",opts:["注意力機制，能抓住詞與詞之間的關係","更大的螢幕","更快的鍵盤","把資料印在紙上"],ans:0,exp:"Transformer 用注意力機制理解上下文，成為 ChatGPT 等大型語言模型的基礎。"},
+ {q:"ChatGPT 生成回答的基本方式最接近哪一個？",opts:["查字典逐字抄答案","根據前文，預測下一個最可能的詞（token）","隨機亂打字","把老師的話錄下來重播"],ans:1,exp:"大型語言模型一步步預測下一個 token，所以回答流暢，但也可能出現幻覺。"},
+ {q:"近年 AI 快速進步，主要靠哪三件事一起成熟？",opts:["大數據、強大算力（GPU）、更好的演算法","更大的教室、更多課本、更長的假期","更便宜的紙、更快的印表機、更多鉛筆","天氣變冷、電費變便宜、螢幕變大"],ans:0,exp:"資料、算力、演算法三者同時進步，推動深度學習與生成式 AI 爆發。"},
+ {q:"使用 ChatGPT 查資料時，最負責任的做法是？",opts:["它說的一定正確，直接抄","看起來很專業就不用查證","把重要內容再對照可靠來源查證","只問一次就交作業"],ans:2,exp:"AI 可能產生幻覺，重要資訊應查證來源，並用自己的話整理。"},
+ {q:"專家系統最主要的弱點是什麼？",opts:["不能顯示文字","規則寫不完，知識更新與維護困難","只能在冬天運作","不需要任何資料"],ans:1,exp:"專家系統靠人寫規則，知識一多就難以維護，遇到沒寫到的情況也會失效。"},
+ {q:"AlexNet 成功的重要條件組合是什麼？",opts:["紙本照片、手寫規則、小螢幕","更多鍵盤與滑鼠","大數據、GPU 算力、深度神經網路","把電腦關機休息"],ans:2,exp:"AlexNet 結合大量標記圖片、GPU 平行運算與深度神經網路而大勝。"},
+ {q:"深度學習和傳統規則式 AI 最大的不同是什麼？",opts:["深度學習從資料中學規律，規則式 AI 靠人寫規則","深度學習不需要資料","規則式 AI 會自己改程式","兩者完全相同"],ans:0,exp:"規則式 AI 由人寫判斷規則；深度學習則從大量例子中自己學出規律。"},
+ {q:"2020 年 GPT-3 顯示了什麼趨勢？",opts:["AI 只能做算術","模型變大、資料變多後，語言能力明顯提升","電腦不再需要晶片","聊天程式消失"],ans:1,exp:"GPT-3 顯示模型與資料規模擴大後，語言理解與生成能力明顯提升。"},
+ {q:"為什麼 ChatGPT 對同一問題的回答可能不完全相同？",opts:["它故意藏答案","螢幕亮度不同","它以機率方式生成文字，每次選詞可能不同","問題會自動改變"],ans:2,exp:"語言模型依機率逐詞生成，同一問題每次可能選出不同說法。"},
+ {q:"AI 寒冬給科技發展的教訓是什麼？",opts:["期望要符合技術成熟度，不能過度承諾","新技術永遠不會成功","只要宣傳夠大就好","資料完全不重要"],ans:0,exp:"過度承諾又做不到會讓資金與信任消退，期望應配合技術成熟度。"}
+];
+var answers={vocab:{},focus:{},quiz:{}};
+var timelineOrder=[];
+var graded=null;
+var confirmSubmit=false;
+var keys=["A","B","C","D"];
+
+var discussPool=[
+ {q:"你覺得 AI 發展史上，哪一個里程碑最重要？為什麼？",placeholder:"我覺得最重要的是……，因為……"},
+ {q:"ChatGPT 出現後，你會如何負責任地使用 AI 幫助學習？請舉一個例子。",placeholder:"我會……，例如……。我也會注意……"},
+ {q:"AI 寒冬的經驗，對今天發展新科技有什麼提醒？",placeholder:"我覺得提醒我們……，因為……"},
+ {q:"你希望未來的 AI 幫人類解決什麼問題？又擔心什麼？",placeholder:"我希望 AI 能……。我擔心……，所以應該……"}
+];
+var vocab=[],focus=[],quiz=[],timeline=[],timelineShuffle=[],discussActive=[];
+var lastSignature=null;
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+function shuffledOptions(item){
+  var order=null,tries=0;
+  do{
+    order=shuffle(item.opts.map(function(_,i){return i}));
+    tries++;
+  }while(tries<20&&order.every(function(v,i){return v===i}));
+  var copy={};
+  for(var k in item)copy[k]=item[k];
+  copy.opts=order.map(function(i){return item.opts[i]});
+  copy.ans=order.indexOf(item.ans);
+  return copy;
+}
+function drawQuestions(pool,count){
+  return shuffle(pool).slice(0,count).map(shuffledOptions);
+}
+function randomizeQuestions(){
+  var sig="",attempt=0;
+  do{
+    attempt++;
+    vocab=drawQuestions(vocabPool,4);
+    focus=drawQuestions(focusPool,4);
+    quiz=drawQuestions(quizPool,6);
+    timeline=shuffle(timelinePool).slice(0,8).sort(function(a,b){return parseInt(a.year,10)-parseInt(b.year,10)});
+    var sortedIds=timeline.map(function(t){return t.id}).join(",");
+    var tries=0;
+    do{timelineShuffle=shuffle(timeline).map(function(t){return t.id});tries++;}
+    while(tries<20&&timelineShuffle.join(",")===sortedIds);
+    discussActive=shuffle(discussPool).slice(0,2);
+    sig=JSON.stringify([vocab,focus,quiz,timelineShuffle,discussActive]);
+  }while(attempt<30&&sig===lastSignature);
+  lastSignature=sig;
+}
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+function renderOptions(box,section,idx,opts){
+  var html='<div class="options" role="group">';
+  opts.forEach(function(o,i){
+    html+='<button type="button" class="opt" data-sec="'+section+'" data-idx="'+idx+'" data-val="'+i+'"><span class="key">'+keys[i]+'</span><span>'+esc(o)+'</span></button>';
+  });
+  return html+'</div>';
+}
+function renderAll(){
+  el("vocabBox").innerHTML=vocab.map(function(v,i){
+    return '<div class="vocab"><div class="en">'+esc(v.en)+'</div><div class="say">'+esc(v.say)+' · 選出正確意思</div>'+renderOptions(null,"vocab",i,v.opts)+'</div>';
+  }).join("");
+  el("focusBox").innerHTML=focus.map(function(v,i){
+    return '<div class="q"><p class="q-title">重點 '+(i+1)+'. '+esc(v.q)+'</p>'+renderOptions(null,"focus",i,v.opts)+'</div>';
+  }).join("");
+  el("quizBox").innerHTML=quiz.map(function(v,i){
+    return '<div class="q"><p class="q-title">測驗 '+(i+1)+'. '+esc(v.q)+'</p>'+renderOptions(null,"quiz",i,v.opts)+'</div>';
+  }).join("");
+  el("discussBox").innerHTML=discussActive.map(function(d,i){
+    return '<h3>討論 '+(i+1)+'：'+esc(d.q)+'</h3><textarea id="discuss'+(i+1)+'" placeholder="'+esc(d.placeholder)+'"></textarea>';
+  }).join("");
+  renderTimeline();
+  document.querySelectorAll(".opt").forEach(function(b){
+    b.addEventListener("click",function(){
+      answers[b.dataset.sec][b.dataset.idx]=Number(b.dataset.val);
+      document.querySelectorAll('.opt[data-sec="'+b.dataset.sec+'"][data-idx="'+b.dataset.idx+'"]').forEach(function(x){x.classList.toggle("selected",x===b)});
+      confirmSubmit=false; updateProgress();
+    });
+  });
+  ["discuss1","discuss2"].forEach(function(id){el(id).addEventListener("input",function(){confirmSubmit=false;updateProgress()})});
+}
+function renderTimeline(){
+  var byId={}; timeline.forEach(function(t){byId[t.id]=t});
+  el("timelineBox").innerHTML=timelineShuffle.map(function(id){
+    var t=byId[id], pos=timelineOrder.indexOf(id);
+    return '<button type="button" class="tl-item'+(pos>=0?" picked":"")+'" data-tl="'+id+'"><span class="tl-num">'+(pos>=0?(pos+1):"")+'</span><span><strong>'+esc(t.label)+'</strong><small>'+esc(t.hint)+'</small></span></button>';
+  }).join("");
+  document.querySelectorAll("[data-tl]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=b.dataset.tl, i=timelineOrder.indexOf(id);
+      if(i>=0) timelineOrder.splice(i,1); else timelineOrder.push(id);
+      confirmSubmit=false; renderTimeline(); updateProgress();
+    });
+  });
+  el("timelineStatus").textContent="已排 "+timelineOrder.length+" / 8";
+}
+el("clearTimeline").addEventListener("click",function(){timelineOrder=[];renderTimeline();updateProgress()});
+
+function identity(){return{cls:el("cls").value.trim(),seat:el("seat").value.trim(),name:el("name").value.trim()}}
+function doneCount(){
+  var id=identity(), n=0;
+  if(id.cls)n++; if(id.seat)n++; if(id.name)n++;
+  n+=Object.keys(answers.vocab).length+Object.keys(answers.focus).length+Object.keys(answers.quiz).length;
+  n+=timelineOrder.length;
+  if(el("discuss1").value.trim())n++;
+  if(el("discuss2").value.trim())n++;
+  return n;
+}
+function updateProgress(){
+  var n=doneCount(), pct=Math.round(n/27*100);
+  el("progressText").textContent=n+" / 27（"+pct+"%）";
+  el("progressBar").style.width=pct+"%";
+  el("miniProgress").textContent="進度 "+pct+"%";
+}
+["cls","seat","name"].forEach(function(id){el(id).addEventListener("input",function(){confirmSubmit=false;updateProgress()})});
+
+function showNotice(msg,type){
+  var n=el("notice"); n.textContent=msg; n.className="notice show "+type;
+  n.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function gradeSection(list,ansMap,points){
+  var score=0,rows=[];
+  list.forEach(function(item,i){
+    var a=ansMap[i], ok=(a===item.ans);
+    if(ok)score+=points;
+    rows.push({item:item,answer:a,ok:ok,points:ok?points:0,max:points});
+  });
+  return{score:score,max:list.length*points,rows:rows};
+}
+function gradeLevel(s){
+  if(s>=90)return"優 · 太厲害了！";
+  if(s>=80)return"良 · 表現很好！";
+  if(s>=70)return"佳 · 繼續加油！";
+  if(s>=60)return"尚可 · 再複習一次會更好";
+  return"加油 · 回去重看影片重點再試一次";
+}
+function reviewHTML(title,rows,labelFn){
+  return rows.map(function(r,i){
+    var your=(r.answer===undefined||r.answer===null)?"未作答":keys[r.answer]+". "+r.item.opts[r.answer];
+    var correct=keys[r.item.ans]+". "+r.item.opts[r.item.ans];
+    return '<div class="review '+(r.ok?"ok":"bad")+'"><h4>'+(r.ok?"✓ 答對":"✗ 答錯")+' · '+esc(labelFn(r,i))+'（'+r.points+' / '+r.max+' 分）</h4>'
+      +'<p>你的答案：'+esc(your)+'</p><p>正確答案：'+esc(correct)+'</p><p>講解：'+esc(r.item.exp)+'</p></div>';
+  }).join("");
+}
+function submit(){
+  var id=identity();
+  if(!id.cls||!id.seat||!id.name){
+    showNotice("請先填寫班級、座號、姓名（必填），才能送出批改。","error");
+    el("identityCard").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+  var missing=27-doneCount();
+  if(missing>0&&!confirmSubmit){
+    confirmSubmit=true;
+    showNotice("還有 "+missing+" 項未完成。未作答的題目會以 0 分計算；確定要送出，請再按一次「送出批改」。","warn");
+    return;
+  }
+  el("notice").className="notice";
+  var v=gradeSection(vocab,answers.vocab,4);
+  var f=gradeSection(focus,answers.focus,6);
+  var q=gradeSection(quiz,answers.quiz,6);
+  var tlScore=0, tlRows=timeline.map(function(t,i){
+    var picked=timelineOrder[i], ok=(picked===t.id);
+    if(ok)tlScore+=3;
+    var pickedLabel="未作答";
+    timeline.forEach(function(x){if(x.id===picked)pickedLabel=x.label});
+    return{pos:i+1,year:t.year,correct:t.label,yours:pickedLabel,ok:ok};
+  });
+  var total=v.score+tlScore+f.score+q.score;
+  graded={total:total,vocab:v,focus:f,quiz:q,timelineScore:tlScore,timelineRows:tlRows,identity:id,
+    discuss1:el("discuss1").value.trim(),discuss2:el("discuss2").value.trim(),time:new Date()};
+  var ss=function(name,score,max){
+    return '<div class="ss"><div>'+name+'</div><b>'+score+' / '+max+' 分</b><div class="bar"><i style="width:'+(max?score/max*100:0)+'%"></i></div></div>';
+  };
+  var html='<span class="badge">批改完成</span><h2>成績單</h2>'
+    +'<p class="sub">'+esc(id.cls)+' 班 · '+esc(id.seat)+' 號 · '+esc(id.name)+'</p>'
+    +'<div class="score-hero"><div>客觀題總分</div><div class="big">'+total+'</div><div>滿分 100 分</div><div class="grade">等第：'+gradeLevel(total)+'</div></div>'
+    +'<div class="section-scores">'+ss("第一區 英文詞彙卡",v.score,16)+ss("第二區 時間軸排序",tlScore,24)+ss("第三區 重點選擇題",f.score,24)+ss("第四區 小測驗",q.score,36)+'</div>'
+    +'<h3>逐題講解</h3><h3>第一區 · 英文詞彙卡</h3>'
+    +reviewHTML("vocab",v.rows,function(r){return r.item.en})
+    +'<h3>第二區 · 時間軸排序</h3>'
+    +tlRows.map(function(r){
+      return '<div class="review '+(r.ok?"ok":"bad")+'"><h4>'+(r.ok?"✓":"✗")+' 第 '+r.pos+' 個（'+esc(r.year)+'）· '+(r.ok?3:0)+' / 3 分</h4><p>正確事件：'+esc(r.correct)+'</p><p>你排的是：'+esc(r.yours)+'</p></div>';
+    }).join("")
+    +'<h3>第三區 · 重點選擇題</h3>'
+    +reviewHTML("focus",f.rows,function(r,i){return "重點 "+(i+1)+"："+r.item.q})
+    +'<h3>第四區 · 小測驗</h3>'
+    +reviewHTML("quiz",q.rows,function(r,i){return "測驗 "+(i+1)+"："+r.item.q})
+    +'<h3>第五區 · 討論題（教師批改）</h3>'
+    +'<div class="review teacher"><h4>討論 1：'+esc(discussActive[0].q)+'（教師批改，不計入 100 分）</h4><p class="ans">'+esc(graded.discuss1||"未作答")+'</p></div>'
+    +'<div class="review teacher"><h4>討論 2：'+esc(discussActive[1].q)+'（教師批改，不計入 100 分）</h4><p class="ans">'+esc(graded.discuss2||"未作答")+'</p></div>'
+    +'<div class="actions"><button type="button" class="btn" id="downloadBtn2">下載作答與成績檔案</button>'
+    +'<button type="button" class="btn secondary" id="reviseBtn">回到上方修改作答</button>'
+    +'<button type="button" class="btn secondary" id="redoBtn">重新作答（重新隨機出題）</button></div>';
+  var rep=el("report"); rep.innerHTML=html; rep.classList.add("show");
+  el("downloadBtn2").addEventListener("click",download);
+  el("reviseBtn").addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})});
+  el("redoBtn").addEventListener("click",redoRandom);
+  rep.scrollIntoView({behavior:"smooth"});
+}
+el("submitBtn").addEventListener("click",submit);
+var rerandomArmed=false;
+function redoRandom(){
+  answers={vocab:{},focus:{},quiz:{}};
+  timelineOrder=[]; graded=null; confirmSubmit=false; rerandomArmed=false;
+  el("rerandomBtn").textContent="重新作答（重新隨機出題）";
+  var rep=el("report"); rep.innerHTML=""; rep.classList.remove("show");
+  el("notice").className="notice";
+  randomizeQuestions(); renderAll(); updateProgress();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+el("rerandomBtn").addEventListener("click",function(){
+  var hasAnswers=Object.keys(answers.vocab).length+Object.keys(answers.focus).length+Object.keys(answers.quiz).length+timelineOrder.length>0
+    ||el("discuss1").value.trim()||el("discuss2").value.trim();
+  if(hasAnswers&&!rerandomArmed){
+    rerandomArmed=true;
+    el("rerandomBtn").textContent="確定清除作答並重新隨機？再按一次";
+    return;
+  }
+  redoRandom();
+});
+
+function answerLines(list,ansMap,rows,label){
+  var out=[];
+  list.forEach(function(item,i){
+    var a=ansMap[i];
+    out.push(label+" "+(i+1)+"："+(item.en||item.q));
+    out.push("  本次選項順序：");
+    item.opts.forEach(function(o,j){out.push("    "+keys[j]+". "+o)});
+    out.push("  我的答案："+(a===undefined?"未作答":keys[a]+". "+item.opts[a]));
+    if(rows){out.push("  正確答案："+keys[item.ans]+". "+item.opts[item.ans]+"（"+(rows[i].ok?"答對":"答錯")+"，"+rows[i].points+"/"+rows[i].max+" 分）");
+      out.push("  講解："+item.exp);}
+  });
+  return out;
+}
+function download(){
+  var id=identity();
+  if(!id.cls||!id.seat||!id.name){
+    showNotice("下載前請先填寫班級、座號、姓名，檔名會包含這三項資料。","error");
+    el("identityCard").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+  var lines=[];
+  lines.push("1-2 人工智慧發展史互動學習單");
+  lines.push("班級："+id.cls+"　座號："+id.seat+"　姓名："+id.name);
+  lines.push("影片：The ENTIRE History of AI in 10 Minutes");
+  lines.push("https://www.youtube.com/watch?v=6mrTQxwlO2g");
+  lines.push("本檔案記錄本次隨機抽到的題目與選項順序。");
+  lines.push("");
+  if(graded){
+    lines.push("【成績單】客觀題總分："+graded.total+" / 100　等第："+gradeLevel(graded.total));
+    lines.push("第一區 英文詞彙卡："+graded.vocab.score+"/16");
+    lines.push("第二區 時間軸排序："+graded.timelineScore+"/24");
+    lines.push("第三區 重點選擇題："+graded.focus.score+"/24");
+    lines.push("第四區 小測驗："+graded.quiz.score+"/36");
+    lines.push("第五區 討論題：教師批改，不計入 100 分");
+    lines.push("");
+  }else{
+    lines.push("【尚未送出批改】以下為目前作答內容。");
+    lines.push("");
+  }
+  lines.push("【第一區 英文詞彙卡】");
+  lines=lines.concat(answerLines(vocab,answers.vocab,graded?graded.vocab.rows:null,"詞彙"));
+  lines.push("","【第二區 時間軸排序（我排的順序）】");
+  if(timelineOrder.length===0)lines.push("未作答");
+  timelineOrder.forEach(function(tid,i){
+    var t=null; timeline.forEach(function(x){if(x.id===tid)t=x});
+    var extra="";
+    if(graded){var r=graded.timelineRows[i]; extra="（"+(r&&r.ok?"位置正確，3 分":"正確應為："+timeline[i].year+" "+timeline[i].label)+"）";}
+    lines.push((i+1)+". "+t.label+extra);
+  });
+  if(graded&&timelineOrder.length<8)lines.push("（未排完，其餘位置 0 分）");
+  lines.push("","【第三區 重點選擇題】");
+  lines=lines.concat(answerLines(focus,answers.focus,graded?graded.focus.rows:null,"重點"));
+  lines.push("","【第四區 小測驗】");
+  lines=lines.concat(answerLines(quiz,answers.quiz,graded?graded.quiz.rows:null,"測驗"));
+  lines.push("","【第五區 討論題（教師批改）】");
+  lines.push("討論 1："+discussActive[0].q);
+  lines.push(el("discuss1").value.trim()||"未作答");
+  lines.push("","討論 2："+discussActive[1].q);
+  lines.push(el("discuss2").value.trim()||"未作答");
+  var blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");
+  var safe=function(s){return s.replace(/[\\/:*?"<>|\s]+/g,"")};
+  a.href=URL.createObjectURL(blob);
+  a.download=safe(id.cls)+"班_"+safe(id.seat)+"號_"+safe(id.name)+"_1-2人工智慧發展史學習單.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+el("downloadBtn").addEventListener("click",download);
+
+randomizeQuestions(); renderAll(); updateProgress();
+</script>
+
+<!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->
+<script src="config.js"></script>
+<script>
+(function(){
+  var WORKSHEET_NAME = "1-2 人工智慧的發展史";
+  var lastSignature = "";
+  function val(ids){
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el && el.value) return String(el.value).trim();
+    }
+    return "";
+  }
+  function scoreText(){
+    var ids = ["total-score","scoreBig"];
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el){
+        var t = (el.innerText || el.textContent || "").trim();
+        var m = t.match(/(\d+(?:\.\d+)?)/);
+        // 成績區必須是看得見的（送出批改後才顯示）
+        var box = el, visible = true;
+        while (box && box !== document.body){
+          var s = window.getComputedStyle(box);
+          if (s.display === "none" || s.visibility === "hidden"){ visible = false; break; }
+          box = box.parentElement;
+        }
+        if (m && visible) return m[1];
+      }
+    }
+    return "";
+  }
+  function collectAnswers(){
+    var parts = [];
+    // 已勾選的選項
+    var checked = document.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked");
+    checked.forEach(function(el){
+      var lab = el.closest("label");
+      var txt = lab ? lab.innerText.trim().replace(/\s+/g," ") : el.value;
+      parts.push((el.name || el.id || "選項") + "：" + txt);
+    });
+    // 下拉選單（連連看等）
+    document.querySelectorAll("select").forEach(function(el){
+      if (el.value) parts.push((el.id || el.name || "選單") + "：" + el.options[el.selectedIndex].text.trim());
+    });
+    // 文字作答（排除班級/座號/姓名欄）
+    var skip = {cls:1,seat:1,name:1,classInput:1,seatInput:1,nameInput:1,stuClass:1,stuSeat:1,stuName:1};
+    document.querySelectorAll("textarea, input[type=text], input[type=number]").forEach(function(el){
+      if (skip[el.id]) return;
+      if (el.value && String(el.value).trim())
+        parts.push((el.id || el.name || "填答") + "：" + String(el.value).trim());
+    });
+    // 成績單文字（逐題對錯與講解）
+    var rep = document.getElementById("report") || document.getElementById("scoreBox");
+    if (rep && rep.innerText) parts.push("【成績單】\n" + rep.innerText.trim().slice(0, 6000));
+    return parts.join("\n");
+  }
+  function trySend(){
+    var url = (window.WORKSHEET_CONFIG && window.WORKSHEET_CONFIG.appsScriptUrl) || "";
+    if (!url) return; // 老師尚未填入 Apps Script 網址：不報錯，學生照常看分數
+    var score = scoreText();
+    if (score === "") return;
+    var payload = {
+      worksheet: WORKSHEET_NAME,
+      className: val(["cls","classInput","stuClass"]),
+      seat: val(["seat","seatInput","stuSeat"]),
+      studentName: val(["name","nameInput","stuName"]),
+      score: score,
+      answers: collectAnswers(),
+      submittedAt: new Date().toISOString()
+    };
+    if (!payload.studentName) return;
+    var sig = payload.className + "|" + payload.seat + "|" + payload.studentName + "|" + payload.score + "|" + payload.answers.length;
+    if (sig === lastSignature) return; // 同一次送出只記錄一筆；重新作答再送出會再記錄
+    lastSignature = sig;
+    try {
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).catch(function(){});
+    } catch(e) {}
+  }
+  // 送出批改後成績會出現在畫面上：用 MutationObserver + 點擊後延遲檢查雙保險
+  var timer = null;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(trySend, 600); }
+  document.addEventListener("click", schedule, true);
+  if (window.MutationObserver){
+    new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+})();
+</script>
+
+</body>
+</html>

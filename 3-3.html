@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>3-3 感知器互動學習單</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef0ff; --bg2:#e3e7ff; --card:#ffffff; --card2:#f4f5ff;
+    --ink:#1c1b3a; --muted:#55537a; --line:#c9cdf5;
+    --blue:#2563eb; --purple:#7c3aed; --deep:#3730a3;
+    --accent-ink:#ffffff; --good:#047857; --good-bg:#d1fae5;
+    --bad:#b91c1c; --bad-bg:#fee2e2; --warn-bg:#fef3c7; --warn-ink:#92400e;
+    --orange:#ea580c; --shadow:0 10px 30px rgba(55,48,163,.14);
+    --input-bg:#ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12102e; --bg2:#1a1745; --card:#1f1c4d; --card2:#262262;
+      --ink:#f1f0ff; --muted:#c3c1ea; --line:#45408f;
+      --blue:#60a5fa; --purple:#a78bfa; --deep:#c4b5fd;
+      --good:#6ee7b7; --good-bg:#064e3b; --bad:#fca5a5; --bad-bg:#5b1a1a;
+      --warn-bg:#4a3503; --warn-ink:#fcd34d; --orange:#fb923c;
+      --shadow:0 10px 30px rgba(0,0,0,.45); --input-bg:#17143d;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+  body{
+    margin:0; font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    font-size:19px; line-height:1.65; color:var(--ink);
+    background:linear-gradient(180deg,var(--bg2),var(--bg) 420px);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 64px}
+  h1{font-size:clamp(32px,6vw,48px);line-height:1.25;margin:6px 0 10px;font-weight:900;letter-spacing:.01em}
+  h2{font-size:clamp(25px,4.5vw,32px);line-height:1.35;margin:0 0 8px;font-weight:900}
+  h3{font-size:22px;margin:0 0 6px;font-weight:800}
+  p{margin:8px 0}
+  .kicker{font-weight:800;color:var(--purple);font-size:17px;letter-spacing:.14em}
+  .lead{font-size:21px;color:var(--muted);max-width:42em}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:24px;margin:22px 0;box-shadow:var(--shadow)}
+  .goals{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px;padding:0;list-style:none}
+  .goals li{background:var(--card2);border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:700;font-size:17px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;
+    padding:12px 24px;border-radius:16px;border:0;cursor:pointer;text-decoration:none;
+    font:inherit;font-weight:900;font-size:19px;color:var(--accent-ink);
+    background:linear-gradient(90deg,var(--blue),var(--purple));transition:transform .15s ease,opacity .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn.secondary{background:var(--card2);color:var(--deep);border:2px solid var(--purple)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+  /* progress */
+  .progress-shell{position:sticky;top:0;z-index:20;background:var(--card);border:2px solid var(--line);
+    border-radius:18px;padding:12px 18px;margin:18px 0;box-shadow:var(--shadow)}
+  .progress-top{display:flex;justify-content:space-between;gap:12px;font-weight:800;font-size:17px;flex-wrap:wrap}
+  .progress-track{height:16px;border-radius:999px;background:var(--card2);border:2px solid var(--line);overflow:hidden;margin-top:8px}
+  .progress-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s ease}
+  /* identity */
+  .id-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:16px}
+  @media (max-width:640px){ .id-grid{grid-template-columns:1fr 1fr} .id-grid .wide{grid-column:1/-1} }
+  label.field{display:block;font-weight:800}
+  label.field .req{color:var(--bad);font-size:15px}
+  input[type="text"],input[type="number"],textarea{
+    width:100%;font:inherit;font-size:20px;color:var(--ink);background:var(--input-bg);
+    border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:6px;min-height:54px;
+  }
+  textarea{min-height:120px;resize:vertical;line-height:1.6}
+  input:focus,textarea:focus{outline:3px solid var(--purple);outline-offset:1px;border-color:var(--purple)}
+  input.invalid{border-color:var(--bad);background:var(--bad-bg)}
+  .hint{color:var(--muted);font-size:17px}
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
+  @media (max-width:720px){ .steps{grid-template-columns:1fr} }
+  .step{background:var(--card2);border:2px solid var(--line);border-radius:18px;padding:18px}
+  .step .num{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;
+    background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;font-weight:900;font-size:22px;margin-bottom:8px}
+  .formula{font-size:clamp(20px,4vw,27px);font-weight:900;text-align:center;background:var(--card2);
+    border:2px dashed var(--purple);border-radius:18px;padding:18px 12px;margin:18px 0;line-height:1.5;overflow-wrap:anywhere}
+  .formula .hl{color:var(--purple)}
+  .example{background:var(--card2);border-radius:18px;padding:18px 20px;border:2px solid var(--line)}
+  .example ol{margin:8px 0;padding-left:1.4em}
+  .example li{margin:6px 0}
+  /* simulator */
+  .sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px;margin-top:14px}
+  @media (max-width:640px){ .sim-grid{grid-template-columns:1fr} }
+  .sim-control{font-weight:800}
+  .sim-control .val{color:var(--purple);font-size:22px}
+  input[type="range"]{width:100%;min-height:44px;accent-color:var(--purple);cursor:pointer}
+  .toggle-row{display:flex;gap:10px;margin-top:6px}
+  .toggle{flex:1;min-height:52px;font:inherit;font-weight:900;font-size:20px;border-radius:14px;cursor:pointer;
+    background:var(--card2);color:var(--muted);border:2px solid var(--line)}
+  .toggle[aria-pressed="true"]{background:linear-gradient(90deg,var(--blue),var(--purple));color:#fff;border-color:transparent}
+  .sim-out{text-align:center;margin-top:18px}
+  .sim-out .big{font-size:64px;font-weight:900;line-height:1.1;color:var(--purple)}
+  /* truth tables */
+  .tables{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+  @media (max-width:720px){ .tables{grid-template-columns:1fr} }
+  .ttable{background:var(--card2);border:2px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+  .ttable table{margin:8px auto;border-collapse:collapse;font-size:19px}
+  .ttable th,.ttable td{border:2px solid var(--line);padding:4px 16px}
+  .ttable th{background:var(--card)}
+  .tag{display:inline-block;border-radius:999px;padding:2px 14px;font-weight:900;font-size:16px}
+  .tag.ok{background:var(--good-bg);color:var(--good)}
+  .tag.no{background:var(--bad-bg);color:var(--bad)}
+  /* questions */
+  .section-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .score-chip{background:linear-gradient(90deg,var(--blue),var(--purple));color:#fff;border-radius:999px;
+    padding:4px 16px;font-weight:900;font-size:17px;white-space:nowrap}
+  .q{border-top:2px solid var(--line);padding:20px 0 6px;margin-top:14px}
+  .q:first-of-type{border-top:0}
+  .q-title{font-weight:900;font-size:21px;margin:0 0 10px}
+  .q-title .qno{color:var(--purple)}
+  .given{background:var(--card2);border-radius:14px;padding:12px 16px;font-weight:700;margin:10px 0;overflow-wrap:anywhere}
+  .answer-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:560px){ .answer-row{grid-template-columns:1fr} }
+  .options{display:grid;gap:10px;margin:12px 0}
+  .opt{display:flex;gap:12px;align-items:flex-start;background:var(--card2);border:2px solid var(--line);
+    border-radius:16px;padding:14px 16px;cursor:pointer;font-size:19px;min-height:56px}
+  .opt:hover{border-color:var(--purple)}
+  .opt input{width:26px;height:26px;flex:0 0 auto;margin-top:3px;accent-color:var(--purple);cursor:pointer}
+  .opt:has(input:checked){border-color:var(--purple);background:var(--bg2)}
+  .opt:has(input:disabled){cursor:default;opacity:.85}
+  .graph-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:720px){ .graph-grid{grid-template-columns:1fr} }
+  .graph-card{border:2px solid var(--line);border-radius:18px;padding:16px;background:var(--card)}
+  .graph-card svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;font-weight:700;font-size:17px;margin:8px 0}
+  .dot-blue{color:var(--blue)} .dot-orange{color:var(--orange)}
+  .feedback{display:none;border-radius:14px;padding:12px 16px;margin:12px 0;font-weight:700}
+  .feedback.show{display:block}
+  .feedback.good{background:var(--good-bg);color:var(--good)}
+  .feedback.bad{background:var(--bad-bg);color:var(--bad)}
+  .feedback.partial{background:var(--warn-bg);color:var(--warn-ink)}
+  .alert{display:none;background:var(--warn-bg);color:var(--warn-ink);border-radius:16px;
+    padding:14px 18px;font-weight:800;margin:16px 0}
+  .alert.show{display:block}
+  /* report */
+  #report{display:none}
+  #report.show{display:block}
+  .report-hero{text-align:center;padding:10px 0 4px}
+  .report-hero .score{font-size:clamp(72px,16vw,110px);font-weight:900;line-height:1.05;
+    background:linear-gradient(90deg,var(--blue),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .report-hero .grade{font-size:26px;font-weight:900}
+  .section-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:20px 0}
+  .sscore{background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+  .sscore .v{font-size:30px;font-weight:900;color:var(--purple)}
+  .sscore .t{font-weight:800;font-size:16px;color:var(--muted)}
+  footer{color:var(--muted);font-size:16px;text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <p class="kicker">教材 3-3 · 監督式學習</p>
+  <h1>感知器：線性還是非線性？</h1>
+  <p class="lead">感知器是神經網路的祖先。它做的事很單純：把輸入乘上權重加起來，跟門檻比一比，輸出 0 或 1。先看影片，再一步一步動手算、看圖判斷，最後完成小測驗。每次開啟這份學習單，題目、選項順序與計算數字都會隨機變化，每個人拿到的都不一樣喔！</p>
+  <ul class="goals">
+    <li>🎯 會算「輸入 × 權重加總」</li>
+    <li>🎯 知道門檻如何決定輸出 0／1</li>
+    <li>🎯 分辨一條直線能不能分開兩類資料</li>
+    <li>🎯 理解 XOR 為什麼需要多層網路</li>
+  </ul>
+  <div class="btn-row">
+    <a class="btn" href="https://www.instagram.com/reel/DaufviXo8JL/" target="_blank" rel="noopener">▶ 先看影片：神經網路的起源——感知器</a>
+  </div>
+
+  <!-- 身分 -->
+  <section class="card" aria-labelledby="id-h">
+    <h2 id="id-h">✏️ 先填你的資料</h2>
+    <p class="hint">三項都要填，送出批改和下載檔案時會用到。</p>
+    <div class="id-grid">
+      <label class="field">班級 <span class="req">＊必填</span>
+        <input type="text" id="f-class" placeholder="例：八年3班" autocomplete="off">
+      </label>
+      <label class="field">座號 <span class="req">＊必填</span>
+        <input type="text" id="f-seat" placeholder="例：12" inputmode="numeric" autocomplete="off">
+      </label>
+      <label class="field wide">姓名 <span class="req">＊必填</span>
+        <input type="text" id="f-name" placeholder="例：王小明" autocomplete="off">
+      </label>
+    </div>
+  </section>
+
+  <!-- 進度 -->
+  <div class="progress-shell" aria-label="作答進度">
+    <div class="progress-top">
+      <span>作答進度</span>
+      <span id="progress-text">0 / 20 題（0%）</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <!-- 教學 -->
+  <section class="card" aria-labelledby="learn-h">
+    <h2 id="learn-h">📘 先學會：感知器三步驟</h2>
+    <p>想像感知器是一個很認真的評審：它看幾個線索（<strong>輸入</strong>），每個線索有不同的重要程度（<strong>權重</strong>），把分數加起來，達到標準（<strong>門檻</strong>）就說「是！」（輸出 <strong>1</strong>），沒達到就說「不是」（輸出 <strong>0</strong>）。</p>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><h3>輸入 × 權重</h3><p>每個輸入 x 乘上它自己的權重 w。權重越大，這個輸入的影響力越大。</p></div>
+      <div class="step"><span class="num">2</span><h3>全部加總</h3><p>把乘好的結果通通加起來，得到「加權總和」。</p></div>
+      <div class="step"><span class="num">3</span><h3>跟門檻比較</h3><p>加權總和 <strong>大於或等於</strong>門檻 → 輸出 <strong>1</strong>；小於門檻 → 輸出 <strong>0</strong>。</p></div>
+    </div>
+    <div class="formula">加權總和 = x₁×w₁ + x₂×w₂ + …　<span class="hl">≥ 門檻 → 輸出 1</span>　／　<span class="hl">&lt; 門檻 → 輸出 0</span></div>
+
+    <div class="example">
+      <h3>範例：要不要帶傘？</h3>
+      <p>輸入：x₁＝天氣預報說會下雨（1＝會，0＝不會），x₂＝天空烏雲密布（1＝是，0＝否）。權重 w₁＝2、w₂＝3，門檻＝2。今天預報說會下雨（x₁＝1），但天空還很晴朗（x₂＝0）。</p>
+      <ol>
+        <li>輸入 × 權重：1×2＝2，0×3＝0</li>
+        <li>加總：2＋0＝<strong>2</strong></li>
+        <li>跟門檻比：2 ≥ 2，達到標準 → 輸出 <strong>1（帶傘！）</strong></li>
+      </ol>
+      <p class="hint">注意：剛好等於門檻，也算達到，輸出 1。</p>
+    </div>
+
+    <h3 style="margin-top:26px">🎛️ 動手玩玩看：感知器模擬器</h3>
+    <p class="hint">調整輸入、權重和門檻，看看輸出怎麼變。門檻拉得越高，是不是越難輸出 1？</p>
+    <div class="sim-grid">
+      <div class="sim-control">輸入 x₁
+        <div class="toggle-row" role="group" aria-label="輸入 x1">
+          <button type="button" class="toggle" id="sim-x1-0" aria-pressed="false">0</button>
+          <button type="button" class="toggle" id="sim-x1-1" aria-pressed="true">1</button>
+        </div>
+      </div>
+      <div class="sim-control">輸入 x₂
+        <div class="toggle-row" role="group" aria-label="輸入 x2">
+          <button type="button" class="toggle" id="sim-x2-0" aria-pressed="false">0</button>
+          <button type="button" class="toggle" id="sim-x2-1" aria-pressed="true">1</button>
+        </div>
+      </div>
+      <label class="sim-control">權重 w₁＝<span class="val" id="sim-w1-val">2</span>
+        <input type="range" id="sim-w1" min="-3" max="5" step="1" value="2">
+      </label>
+      <label class="sim-control">權重 w₂＝<span class="val" id="sim-w2-val">1</span>
+        <input type="range" id="sim-w2" min="-3" max="5" step="1" value="1">
+      </label>
+      <label class="sim-control">門檻＝<span class="val" id="sim-thr-val">2</span>
+        <input type="range" id="sim-thr" min="0" max="6" step="1" value="2">
+      </label>
+    </div>
+    <div class="sim-out">
+      <div class="formula" id="sim-formula" style="margin-bottom:6px"></div>
+      <div>輸出</div>
+      <div class="big" id="sim-output">1</div>
+    </div>
+
+    <h3 style="margin-top:26px">📏 一條直線的限制</h3>
+    <p>把資料畫在平面上，單一感知器其實只會做一件事：<strong>畫一條直線</strong>，把平面切成兩邊，一邊輸出 1、另一邊輸出 0。如果兩類資料能被一條直線分開，叫做<strong>線性可分</strong>；如果怎麼畫都分不開（例如一類包住另一類、或交叉排列），就是<strong>非線性</strong>問題，單一感知器就沒辦法了。</p>
+    <p>最有名的例子是邏輯運算：<strong>AND</strong>（兩個都是 1 才輸出 1）和 <strong>OR</strong>（有一個 1 就輸出 1）都能用一條直線分開；但 <strong>XOR</strong>（兩個不一樣才輸出 1）的 1 和 0 交叉排列，一條直線怎麼畫都分不開——這曾經讓神經網路研究停滯了好多年！</p>
+    <div class="tables">
+      <div class="ttable"><h3>AND</h3>
+        <table><tr><th>x₁</th><th>x₂</th><th>輸出</th></tr>
+        <tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></table>
+        <span class="tag ok">一條直線分得開 ✓</span>
+      </div>
+      <div class="ttable"><h3>OR</h3>
+        <table><tr><th>x₁</th><th>x₂</th><th>輸出</th></tr>
+        <tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr>
+        <tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></table>
+        <span class="tag ok">一條直線分得開 ✓</span>
+      </div>
+      <div class="ttable"><h3>XOR</h3>
+        <table><tr><th>x₁</th><th>x₂</th><th>輸出</th></tr>
+        <tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr>
+        <tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table>
+        <span class="tag no">一條直線分不開 ✗</span>
+      </div>
+    </div>
+    <p>解法是把很多感知器<strong>分層連起來</strong>，變成<strong>多層神經網路</strong>：第一層畫好幾條直線，後面的層再把這些直線組合起來，就能圍出彎彎曲曲的邊界，XOR 也難不倒它。今天的深度學習，就是從這個想法一路發展出來的。</p>
+  </section>
+
+  <form id="worksheet" novalidate>
+
+  <!-- A -->
+  <section class="card" aria-labelledby="a-h">
+    <div class="section-head"><h2 id="a-h">🧮 A. 動手算感知器</h2><span class="score-chip">24 分 · 每題 6 分</span></div>
+    <p class="hint">照三步驟算：先算加權總和（3 分），再判斷輸出 0 或 1（3 分）。記得：總和 ≥ 門檻輸出 1，小於門檻輸出 0。</p>
+    <div id="section-a"></div>
+  </section>
+
+  <!-- B -->
+  <section class="card" aria-labelledby="b-h">
+    <div class="section-head"><h2 id="b-h">📈 B. 一條直線分得開嗎？</h2><span class="score-chip">24 分 · 每題 6 分</span></div>
+    <p class="hint">每張圖有兩類資料。想一想：能不能畫<strong>一條直線</strong>，把兩類完全分到直線的兩邊？</p>
+    <div class="legend"><span class="dot-blue">● 藍色圓點＝第一類</span><span class="dot-orange">■ 橘色方塊＝第二類</span></div>
+    <div class="graph-grid" id="section-b"></div>
+  </section>
+
+  <!-- C -->
+  <section class="card" aria-labelledby="c-h">
+    <div class="section-head"><h2 id="c-h">💡 C. 觀念確認</h2><span class="score-chip">16 分 · 每題 4 分</span></div>
+    <div id="section-c"></div>
+  </section>
+
+  <!-- D -->
+  <section class="card" aria-labelledby="d-h">
+    <div class="section-head"><h2 id="d-h">🏆 D. 小測驗</h2><span class="score-chip">36 分 · 每題 6 分</span></div>
+    <div id="section-d"></div>
+  </section>
+
+  <!-- E -->
+  <section class="card" aria-labelledby="e-h">
+    <div class="section-head"><h2 id="e-h">💬 E. 討論與思考</h2><span class="score-chip">教師批改</span></div>
+    <p class="hint">這兩題沒有標準答案，寫下你的想法，老師會另外批改，不計入 100 分。</p>
+    <div class="q">
+      <p class="q-title"><span class="qno">E1.</span> 設計你自己的感知器</p>
+      <p>選一個生活中的判斷（例如：要不要帶傘、要不要出門運動、這封訊息是不是詐騙），設計一個感知器：寫出至少兩個輸入、你給的權重和門檻，並舉一個例子算給老師看。</p>
+      <textarea id="disc-1" placeholder="我的判斷是……輸入有……權重是……門檻是……舉例來說……"></textarea>
+    </div>
+    <div class="q">
+      <p class="q-title"><span class="qno">E2.</span> 為什麼多層比單層強？</p>
+      <p>單一感知器只能畫一條直線，解不了 XOR；多層網路卻可以。用你自己的話說明原因，也可以舉生活中的例子（例如：只看一個條件分不開，但把幾個條件組合起來就可以）。</p>
+      <textarea id="disc-2" placeholder="我認為多層網路比較強，因為……"></textarea>
+    </div>
+  </section>
+
+  <div class="alert" id="alert" role="alert"></div>
+  <div class="btn-row">
+    <button type="submit" class="btn" id="submit-btn" style="flex:1;min-width:220px;font-size:22px;min-height:60px">📨 送出批改</button>
+  </div>
+  </form>
+
+  <!-- 成績單 -->
+  <section class="card" id="report" aria-labelledby="report-h">
+    <div class="report-hero">
+      <h2 id="report-h">🎓 成績單</h2>
+      <p class="hint" id="report-who"></p>
+      <div class="score"><span id="report-score">0</span><span style="font-size:.35em"> / 100 分</span></div>
+      <p class="grade" id="report-grade"></p>
+      <p id="report-msg"></p>
+    </div>
+    <div class="section-scores" id="section-scores"></div>
+    <p class="hint">每一題的對錯和講解都標在上面的題目旁邊，往上捲回去看看吧。E. 討論題由老師另外批改。</p>
+    <div class="btn-row">
+      <button type="button" class="btn" id="download-btn">⬇️ 下載作答與成績檔</button>
+      <button type="button" class="btn secondary" id="retry-btn">🔄 重新作答（換一組新題目）</button>
+    </div>
+  </section>
+
+  <footer>教材 3-3 感知器 · 影片：神經網路的起源——感知器（Instagram）</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 隨機工具 ---------- */
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  function sample(arr,n){ return shuffle(arr).slice(0,n); }
+  function randInt(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  /* ---------- A 計算題：每次隨機產生數字 ---------- */
+  var SUB = ["₁","₂","₃"];
+  function makeCalc(xs, ws, thr){
+    var sum = 0, terms = [], xParts = [], wParts = [];
+    xs.forEach(function(x,i){
+      sum += x*ws[i];
+      terms.push(x+"×"+ws[i]);
+      xParts.push("x"+SUB[i]+"＝"+x);
+      wParts.push("w"+SUB[i]+"＝"+ws[i]);
+    });
+    var out = sum >= thr ? 1 : 0;
+    var cmp = out ? (sum+" ≥ "+thr+"，達到門檻，輸出 1。") : (sum+" < "+thr+"，沒達到門檻，輸出 0。");
+    var extra = "";
+    if(sum === thr) extra = "剛好等於門檻也算達到喔。";
+    xs.forEach(function(x,i){ if(x===0 && ws[i]>=3) extra += "注意 x"+SUB[i]+"＝0，就算 w"+SUB[i]+" 很大也不算分。"; });
+    return {
+      given: xParts.join("，")+"；權重 "+wParts.join("，")+"；門檻＝"+thr,
+      sum: sum, out: out,
+      explain: terms.join("＋")+"＝"+sum+"，"+cmp+extra
+    };
+  }
+  function makeAQuestions(){
+    var kinds = shuffle(["basic","zero","three","edge"]);
+    return kinds.map(function(kind){
+      var xs, ws, sum, thr, i;
+      if(kind==="zero"){
+        var zi = randInt(0,1);
+        xs = [1,1]; xs[zi] = 0;
+        ws = [randInt(1,3), randInt(1,3)]; ws[zi] = randInt(3,5);
+        sum = xs[0]*ws[0] + xs[1]*ws[1];
+        thr = pick([sum, sum+1, Math.max(1,sum-1)]);
+      } else if(kind==="three"){
+        do { xs = [randInt(0,1), randInt(0,1), randInt(0,1)]; }
+        while(xs[0]+xs[1]+xs[2] < 2);
+        ws = [randInt(1,3), randInt(1,3), randInt(1,3)];
+        sum = xs[0]*ws[0] + xs[1]*ws[1] + xs[2]*ws[2];
+        thr = Math.max(1, sum + pick([-2,-1,0,1,2]));
+      } else if(kind==="edge"){
+        var n = pick([2,3]);
+        do { xs = []; for(i=0;i<n;i++) xs.push(randInt(0,1)); }
+        while(xs.reduce(function(a,b){return a+b;},0) < 1);
+        ws = xs.map(function(){ return randInt(1,4); });
+        sum = xs.reduce(function(a,x,i){ return a + x*ws[i]; }, 0);
+        thr = sum;
+      } else {
+        do { xs = [randInt(0,1), randInt(0,1)]; } while(xs[0]+xs[1] < 1);
+        ws = [randInt(1,4), randInt(1,4)];
+        sum = xs[0]*ws[0] + xs[1]*ws[1];
+        thr = Math.max(1, sum + pick([-2,-1,1,2]));
+      }
+      return makeCalc(xs, ws, thr);
+    });
+  }
+
+  /* ---------- 題庫（擴充後每次隨機抽題） ---------- */
+  // B 圖題池：points 為 [x, y, 類別]，座標 0~10，類別 0=藍圓 1=橘方；每次抽 2 題可分 + 2 題不可分
+  var B_POOL = [
+    { title:"兩群資料斜斜地分開", answer:"yes",
+      points:[[2,8,0],[3,9,0],[2,6,0],[4,8,0],[7,3,1],[8,2,1],[6,2,1],[8,4,1]],
+      explain:"藍點在左上、橘點在右下，畫一條斜線就能完全分開，是線性可分。" },
+    { title:"左右兩群分開", answer:"yes",
+      points:[[2,3,0],[3,6,0],[2,8,0],[3,4,0],[7,3,1],[8,6,1],[7,8,1],[8,4,1]],
+      explain:"藍點在左邊、橘點在右邊，畫一條直的（垂直）線就能分開，是線性可分。" },
+    { title:"上下兩群分開", answer:"yes",
+      points:[[3,8,0],[5,9,0],[7,8,0],[4,7,0],[3,2,1],[5,1,1],[7,2,1],[6,3,1]],
+      explain:"藍點在上、橘點在下，畫一條水平的直線就能完全分開，是線性可分。" },
+    { title:"兩群沿著對角線分開", answer:"yes",
+      points:[[2,2,0],[3,3,0],[2,4,0],[4,2,0],[7,8,1],[8,7,1],[6,8,1],[8,6,1]],
+      explain:"藍點在左下、橘點在右上，畫一條斜線就能完全分開，是線性可分。" },
+    { title:"交叉排列（XOR 的樣子）", answer:"no",
+      points:[[2,8,0],[3,7,0],[8,2,0],[7,3,0],[2,2,1],[3,3,1],[8,8,1],[7,7,1]],
+      explain:"兩類交叉在四個角落，這正是 XOR 的排列，一條直線怎麼畫都會切到另一類，分不開。" },
+    { title:"一類被另一類包在中間", answer:"no",
+      points:[[5,5,0],[4,5,0],[6,5,0],[5,4,0],[5,6,0],[2,2,1],[8,2,1],[2,8,1],[8,8,1],[5,9,1],[5,1,1],[1,5,1],[9,5,1]],
+      explain:"藍點被橘點團團包住，直線只能切平面成兩半，沒辦法把中間單獨圈出來，需要彎曲的邊界（多層網路）。" },
+    { title:"棋盤式交錯排列", answer:"no",
+      points:[[2,8,0],[8,8,0],[5,5,0],[2,2,0],[8,2,0],[5,8,1],[2,5,1],[8,5,1],[5,2,1]],
+      explain:"兩類像棋盤一樣交錯，藍點還在正中央，任何一條直線都會同時切到兩類，分不開。" },
+    { title:"兩類一欄一欄交錯", answer:"no",
+      points:[[2,2,0],[2,8,0],[6,2,0],[6,8,0],[4,2,1],[4,8,1],[8,2,1],[8,8,1]],
+      explain:"橘點有一欄夾在兩欄藍點中間，一條直線沒辦法把中間那欄單獨分出來，分不開。" }
+  ];
+
+  // C 觀念題池：6 題，每次抽 4 題
+  var C_POOL = [
+    { q:"權重 w 越大，代表什麼？",
+      opts:["這個輸入越不重要","這個輸入對結果的影響越大","門檻會跟著變高","輸出一定會變成 1"], ans:1,
+      explain:"權重就是重要程度：權重越大，這個輸入乘出來的分數越多，對加權總和的影響越大。" },
+    { q:"如果把門檻調得很高，會發生什麼事？",
+      opts:["更容易輸出 1","更難輸出 1，需要更多證據","輸出會變成 2","權重會自動變大"], ans:1,
+      explain:"門檻是及格標準，標準越高，加權總和越難達到，就越難輸出 1。可以在上面的模擬器試試看。" },
+    { q:"下列哪一個邏輯運算，單一感知器做不到？",
+      opts:["AND（兩個都是 1 才輸出 1）","OR（有一個 1 就輸出 1）","XOR（兩個不一樣才輸出 1）","以上都做得到"], ans:2,
+      explain:"AND 和 OR 的資料能被一條直線分開；XOR 的 1 和 0 交叉排列，一條直線分不開。" },
+    { q:"多層神經網路為什麼能解決 XOR？",
+      opts:["它把門檻取消了","它畫的直線更粗","第一層畫多條直線，後面的層再組合起來，形成彎曲的邊界","它用了比較大的權重"], ans:2,
+      explain:"多層網路把好幾條直線的結果組合起來，等於能圍出彎曲、甚至封閉的邊界，所以交叉排列也分得開。" },
+    { q:"輸入 x＝0 時，就算它的權重很大，對加權總和的貢獻是？",
+      opts:["0","等於它的權重","等於門檻","無法計算"], ans:0,
+      explain:"0 × 權重 ＝ 0。輸入是 0 的線索完全不算分，權重再大也沒用。" },
+    { q:"加權總和剛好等於門檻，輸出是？",
+      opts:["1","0","0.5","要看權重大小"], ans:0,
+      explain:"規則是「大於或等於門檻輸出 1」，剛好等於也算達到，所以輸出 1。" }
+  ];
+
+  // D 小測驗題池：9 題，每次抽 6 題
+  var D_POOL = [
+    { q:"感知器的輸出只有哪兩種？",
+      opts:["0 和 1","1 和 2","任意數字","正數和負數"], ans:0,
+      explain:"感知器是做「是／否」判斷的：達到門檻輸出 1，沒達到輸出 0。" },
+    { q:"加權總和比門檻小，輸出是？",
+      opts:["1","0","等於加權總和","無法判斷"], ans:1,
+      explain:"沒達到門檻就輸出 0，這是感知器的基本規則。" },
+    { q:"「線性可分」是什麼意思？",
+      opts:["資料排成一條直線","能用一條直線把兩類資料完全分開","權重都是線性的","輸入只有一個"], ans:1,
+      explain:"線性可分就是存在一條直線，把兩類資料分到直線兩邊、互不混雜。" },
+    { q:"XOR 的輸出規則是：x₁ 和 x₂ 不一樣時輸出 1、一樣時輸出 0。它的資料排列為什麼分不開？",
+      opts:["資料太少","1 和 0 交叉在四個角落","權重太小","門檻太高"], ans:1,
+      explain:"(0,1)、(1,0) 是 1，(0,0)、(1,1) 是 0，交叉排列，任何一條直線都會同時切到 1 和 0。" },
+    { q:"訓練感知器時，調整權重的目的是什麼？",
+      opts:["讓權重變得一樣大","讓那條直線能把資料分得更正確、減少錯誤","讓門檻消失","讓輸出變得更大"], ans:1,
+      explain:"學習就是不斷微調權重（等於移動、旋轉那條直線），讓它分對越來越多的資料。" },
+    { q:"感知器和今天的神經網路、深度學習有什麼關係？",
+      opts:["完全無關","神經網路就是許多感知器式的神經元分層連接起來","感知器比深度學習更強","深度學習不需要權重"], ans:1,
+      explain:"把許多像感知器的神經元分層連接、一起調整權重，就是神經網路；層數很多時稱為深度學習。" },
+    { q:"下列哪一種資料分布，單一感知器的一條直線分不開？",
+      opts:["左右兩群","上下兩群","一類被另一類包在中間","斜斜的兩群"], ans:2,
+      explain:"兩群分開的資料都能用直線切開；一類包住另一類時需要彎曲的邊界，直線做不到。" },
+    { q:"訓練時調整權重，相當於改變什麼？",
+      opts:["那條分界直線的位置與方向","資料點的位置","輸入的個數","輸出的種類"], ans:0,
+      explain:"權重決定直線怎麼畫，調整權重就是移動、旋轉那條直線，讓它分得更正確。" },
+    { q:"感知器學習（訓練）需要什麼樣的資料？",
+      opts:["有正確答案（標籤）的範例資料","完全沒有標籤的資料","只需要一筆資料","不需要任何資料"], ans:0,
+      explain:"感知器是監督式學習：要用附有正確答案的範例來訓練，它才能知道自己分對還是分錯。" }
+  ];
+
+  /* ---------- 本次題目：抽題 + 洗牌選項 ---------- */
+  var A, B, C, D;
+  function shuffledChoice(q){
+    var order = shuffle(q.opts.map(function(_,i){ return i; }));
+    var opts = order.map(function(i){ return q.opts[i]; });
+    return Object.assign({}, q, { opts:opts, ans:order.indexOf(q.ans) });
+  }
+  function buildQuestions(){
+    A = makeAQuestions();
+    var yes = sample(B_POOL.filter(function(q){ return q.answer==="yes"; }), 2);
+    var no  = sample(B_POOL.filter(function(q){ return q.answer==="no"; }), 2);
+    B = shuffle(yes.concat(no)).map(function(q){
+      var base = ["能，一條直線分得開","不能，一條直線分不開"];
+      var correct = q.answer==="yes" ? base[0] : base[1];
+      var opts = shuffle(base);
+      return Object.assign({}, q, { opts:opts, ans:opts.indexOf(correct) });
+    });
+    C = sample(C_POOL, 4).map(shuffledChoice);
+    D = sample(D_POOL, 6).map(shuffledChoice);
+    renderAll();
+  }
+
+  var TOTAL_Q = 20; // A4 + B4 + C4 + D6 + 討論2
+  var graded = false;
+  var warnOnce = false;
+  var result = null;
+
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function $(id){ return document.getElementById(id); }
+
+  /* ---------- 產生題目 ---------- */
+  function choiceHTML(name, opts){
+    return '<div class="options">' + opts.map(function(o,i){
+      return '<label class="opt"><input type="radio" name="'+name+'" value="'+i+'"><span>'+esc(o)+'</span></label>';
+    }).join("") + '</div>';
+  }
+
+  function renderAll(){
+  $("section-a").innerHTML = A.map(function(q,i){
+    return '<div class="q" id="qa-'+i+'">'
+      + '<p class="q-title"><span class="qno">A'+(i+1)+'.</span> 算一算這個感知器</p>'
+      + '<div class="given">'+esc(q.given)+'</div>'
+      + '<div class="answer-row">'
+      +   '<label class="field">加權總和＝<input type="number" id="a-sum-'+i+'" inputmode="numeric" placeholder="填數字"></label>'
+      +   '<label class="field">輸出（0 或 1）＝<input type="number" id="a-out-'+i+'" inputmode="numeric" min="0" max="1" placeholder="0 或 1"></label>'
+      + '</div>'
+      + '<div class="feedback" id="fb-a-'+i+'"></div></div>';
+  }).join("");
+
+  function svgGraph(points){
+    var s = '<svg viewBox="0 0 100 100" role="img" aria-label="兩類資料分布圖">';
+    for(var g=10; g<100; g+=10){
+      s += '<line x1="'+g+'" y1="0" x2="'+g+'" y2="100" stroke="var(--line)" stroke-width="0.6"/>';
+      s += '<line x1="0" y1="'+g+'" x2="100" y2="'+g+'" stroke="var(--line)" stroke-width="0.6"/>';
+    }
+    s += '<rect x="1" y="1" width="98" height="98" fill="none" stroke="var(--line)" stroke-width="1.6"/>';
+    points.forEach(function(p){
+      var cx = p[0]*10, cy = 100 - p[1]*10;
+      if(p[2]===0) s += '<circle cx="'+cx+'" cy="'+cy+'" r="4.4" fill="var(--blue)"/>';
+      else s += '<rect x="'+(cx-4)+'" y="'+(cy-4)+'" width="8" height="8" rx="1.5" fill="var(--orange)"/>';
+    });
+    return s + '</svg>';
+  }
+
+  $("section-b").innerHTML = B.map(function(q,i){
+    return '<div class="graph-card q" id="qb-'+i+'" style="border-top:2px solid var(--line)">'
+      + '<p class="q-title"><span class="qno">B'+(i+1)+'.</span> '+esc(q.title)+'</p>'
+      + svgGraph(q.points)
+      + choiceHTML("b-"+i, q.opts)
+      + '<div class="feedback" id="fb-b-'+i+'"></div></div>';
+  }).join("");
+
+  function renderChoiceSection(elId, data, prefix){
+    $(elId).innerHTML = data.map(function(q,i){
+      return '<div class="q" id="q'+prefix+'-'+i+'">'
+        + '<p class="q-title"><span class="qno">'+prefix.toUpperCase()+(i+1)+'.</span> '+esc(q.q)+'</p>'
+        + choiceHTML(prefix+"-"+i, q.opts)
+        + '<div class="feedback" id="fb-'+prefix+'-'+i+'"></div></div>';
+    }).join("");
+  }
+  renderChoiceSection("section-c", C, "c");
+  renderChoiceSection("section-d", D, "d");
+  }
+  buildQuestions();
+
+  /* ---------- 模擬器 ---------- */
+  var sim = { x1:1, x2:1 };
+  function updateSim(){
+    var w1 = +$("sim-w1").value, w2 = +$("sim-w2").value, thr = +$("sim-thr").value;
+    $("sim-w1-val").textContent = w1;
+    $("sim-w2-val").textContent = w2;
+    $("sim-thr-val").textContent = thr;
+    var sum = sim.x1*w1 + sim.x2*w2;
+    var out = sum >= thr ? 1 : 0;
+    $("sim-formula").innerHTML = sim.x1+"×"+w1+" ＋ "+sim.x2+"×"+w2+" ＝ <span class='hl'>"+sum+"</span>　"
+      + (out ? sum+" ≥ "+thr+"，達到門檻" : sum+" &lt; "+thr+"，沒達到門檻");
+    $("sim-output").textContent = out;
+  }
+  ["x1","x2"].forEach(function(k){
+    [0,1].forEach(function(v){
+      $("sim-"+k+"-"+v).addEventListener("click", function(){
+        sim[k] = v;
+        $("sim-"+k+"-0").setAttribute("aria-pressed", v===0 ? "true" : "false");
+        $("sim-"+k+"-1").setAttribute("aria-pressed", v===1 ? "true" : "false");
+        updateSim();
+      });
+    });
+  });
+  ["sim-w1","sim-w2","sim-thr"].forEach(function(id){ $(id).addEventListener("input", updateSim); });
+  updateSim();
+
+  /* ---------- 進度 ---------- */
+  function radioVal(name){
+    var el = document.querySelector('input[name="'+name+'"]:checked');
+    return el ? el.value : null;
+  }
+  function answeredCount(){
+    var n = 0;
+    A.forEach(function(_,i){ if($("a-sum-"+i).value.trim()!=="" && $("a-out-"+i).value.trim()!=="") n++; });
+    B.forEach(function(_,i){ if(radioVal("b-"+i)!==null) n++; });
+    C.forEach(function(_,i){ if(radioVal("c-"+i)!==null) n++; });
+    D.forEach(function(_,i){ if(radioVal("d-"+i)!==null) n++; });
+    if($("disc-1").value.trim()!=="") n++;
+    if($("disc-2").value.trim()!=="") n++;
+    return n;
+  }
+  function updateProgress(){
+    var n = answeredCount();
+    var pct = Math.round(n / TOTAL_Q * 100);
+    $("progress-fill").style.width = pct + "%";
+    $("progress-text").textContent = n + " / " + TOTAL_Q + " 題（" + pct + "%）";
+  }
+  document.getElementById("worksheet").addEventListener("input", updateProgress);
+  document.getElementById("worksheet").addEventListener("change", updateProgress);
+  updateProgress();
+
+  /* ---------- 批改 ---------- */
+  function showFeedback(id, cls, text){
+    var el = $(id);
+    el.className = "feedback show " + cls;
+    el.textContent = text;
+  }
+  function gradeChoice(data, prefix, per){
+    var score = 0, rows = [];
+    data.forEach(function(q,i){
+      var v = radioVal(prefix+"-"+i);
+      var mine = v===null ? null : +v;
+      var ok = mine === q.ans;
+      if(ok) score += per;
+      var label = prefix.toUpperCase()+(i+1);
+      showFeedback("fb-"+prefix+"-"+i, ok ? "good" : "bad",
+        (ok ? "✅ 答對了！（+"+per+" 分）" : "❌ 答錯了。正確答案是「"+q.opts[q.ans]+"」。") + " " + q.explain);
+      rows.push({ label:label, q:q.q, mine: mine===null ? "（未作答）" : q.opts[mine],
+                  correct:q.opts[q.ans], ok:ok, explain:q.explain });
+    });
+    return { score:score, rows:rows };
+  }
+
+  function grade(){
+    var rowsA = [], scoreA = 0;
+    A.forEach(function(q,i){
+      var sumRaw = $("a-sum-"+i).value.trim(), outRaw = $("a-out-"+i).value.trim();
+      var sumOk = sumRaw !== "" && +sumRaw === q.sum;
+      var outOk = outRaw !== "" && +outRaw === q.out;
+      var pts = (sumOk?3:0) + (outOk?3:0);
+      scoreA += pts;
+      var cls = pts===6 ? "good" : (pts===3 ? "partial" : "bad");
+      var head = pts===6 ? "✅ 完全正確！（+6 分）"
+               : pts===3 ? "🟡 答對一半（+3 分）。正確答案：加權總和＝"+q.sum+"，輸出＝"+q.out+"。"
+               : "❌ 答錯了。正確答案：加權總和＝"+q.sum+"，輸出＝"+q.out+"。";
+      showFeedback("fb-a-"+i, cls, head + " " + q.explain);
+      rowsA.push({ label:"A"+(i+1), q:q.given,
+        mine:"加權總和＝"+(sumRaw||"（未填）")+"，輸出＝"+(outRaw||"（未填）"),
+        correct:"加權總和＝"+q.sum+"，輸出＝"+q.out, ok:pts===6, explain:q.explain });
+    });
+
+    var rowsB = [], scoreB = 0;
+    B.forEach(function(q,i){
+      var v = radioVal("b-"+i);
+      var mine = v===null ? null : +v;
+      var ok = mine === q.ans;
+      if(ok) scoreB += 6;
+      showFeedback("fb-b-"+i, ok ? "good" : "bad",
+        (ok ? "✅ 判斷正確！（+6 分）" : "❌ 判斷錯誤。正確答案是「"+q.opts[q.ans]+"」。") + " " + q.explain);
+      rowsB.push({ label:"B"+(i+1), q:q.title+"——一條直線分得開嗎？",
+        mine: mine===null ? "（未作答）" : q.opts[mine],
+        correct: q.opts[q.ans],
+        ok:ok, explain:q.explain });
+    });
+
+    var rc = gradeChoice(C, "c", 4);
+    var rd = gradeChoice(D, "d", 6);
+    var total = scoreA + scoreB + rc.score + rd.score;
+
+    result = {
+      cls:$("f-class").value.trim(), seat:$("f-seat").value.trim(), name:$("f-name").value.trim(),
+      total:total,
+      sections:[
+        { t:"A. 動手算感知器", v:scoreA, max:24 },
+        { t:"B. 一條直線分得開嗎", v:scoreB, max:24 },
+        { t:"C. 觀念確認", v:rc.score, max:16 },
+        { t:"D. 小測驗", v:rd.score, max:36 }
+      ],
+      rows: rowsA.concat(rowsB, rc.rows, rd.rows),
+      disc1:$("disc-1").value.trim(), disc2:$("disc-2").value.trim()
+    };
+
+    var gradeLetter, msg;
+    if(total>=90){ gradeLetter="A · 優秀"; msg="太厲害了！感知器的計算和直線判斷都掌握得很好，可以挑戰想想多層網路怎麼運作。"; }
+    else if(total>=80){ gradeLetter="B · 良好"; msg="很不錯！看看下面答錯的題目講解，把觀念補齊就更完整了。"; }
+    else if(total>=70){ gradeLetter="C · 尚可"; msg="基礎觀念有了，再複習一次三步驟和 XOR 的例子，會更穩。"; }
+    else if(total>=60){ gradeLetter="D · 待加強"; msg="先回到上面的範例和模擬器多玩幾次，再看一次影片，會清楚很多。"; }
+    else { gradeLetter="E · 再加油"; msg="別灰心！重新看一次影片和三步驟範例，用模擬器動手試試，再重新作答一次。"; }
+
+    $("report-who").textContent = result.cls + "　座號 " + result.seat + "　" + result.name;
+    $("report-score").textContent = total;
+    $("report-grade").textContent = "等第：" + gradeLetter;
+    $("report-msg").textContent = msg;
+    $("section-scores").innerHTML = result.sections.map(function(s){
+      return '<div class="sscore"><div class="v">'+s.v+'<span style="font-size:17px;color:var(--muted)"> / '+s.max+'</span></div><div class="t">'+esc(s.t)+'</div></div>';
+    }).join("");
+    $("report").classList.add("show");
+    graded = true;
+
+    // 鎖定作答區
+    document.querySelectorAll("#worksheet input, #worksheet textarea").forEach(function(el){ el.disabled = true; });
+    $("submit-btn").disabled = true;
+    $("submit-btn").textContent = "✅ 已送出批改";
+    $("alert").className = "alert";
+    $("report").scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+
+  $("worksheet").addEventListener("submit", function(e){
+    e.preventDefault();
+    if(graded) return;
+    var missing = [];
+    [["f-class","班級"],["f-seat","座號"],["f-name","姓名"]].forEach(function(pair){
+      var el = $(pair[0]);
+      var bad = el.value.trim() === "";
+      el.classList.toggle("invalid", bad);
+      if(bad) missing.push(pair[1]);
+    });
+    var alertEl = $("alert");
+    if(missing.length){
+      alertEl.textContent = "⚠️ 請先填寫：" + missing.join("、") + "（必填），才能送出批改。";
+      alertEl.className = "alert show";
+      $("f-class").scrollIntoView({ behavior:"smooth", block:"center" });
+      return;
+    }
+    var unanswered = TOTAL_Q - answeredCount();
+    if(unanswered > 0 && !warnOnce){
+      warnOnce = true;
+      alertEl.textContent = "⚠️ 還有 " + unanswered + " 題未作答。檢查一下，或再按一次「送出批改」直接批改（未作答以 0 分計算）。";
+      alertEl.className = "alert show";
+      alertEl.scrollIntoView({ behavior:"smooth", block:"center" });
+      return;
+    }
+    grade();
+  });
+
+  ["f-class","f-seat","f-name"].forEach(function(id){
+    $(id).addEventListener("input", function(){ $(id).classList.remove("invalid"); });
+  });
+
+  /* ---------- 下載 ---------- */
+  function safeName(s){ return s.replace(/[\\/:*?"<>|\s]+/g,"_"); }
+  $("download-btn").addEventListener("click", function(){
+    if(!result) return;
+    var lines = [];
+    lines.push("3-3 感知器互動學習單");
+    lines.push("========================");
+    lines.push("（本檔案記錄本次隨機抽到的題目、實際選項內容與作答結果）");
+    lines.push("班級：" + result.cls);
+    lines.push("座號：" + result.seat);
+    lines.push("姓名：" + result.name);
+    lines.push("");
+    lines.push("【成績單】總分：" + result.total + " / 100 分");
+    result.sections.forEach(function(s){ lines.push("・" + s.t + "：" + s.v + " / " + s.max + " 分"); });
+    lines.push("・E. 討論與思考：教師批改（不計入 100 分）");
+    lines.push("");
+    lines.push("【逐題作答與講解】");
+    result.rows.forEach(function(r){
+      lines.push("");
+      lines.push(r.label + ". " + r.q + "　" + (r.ok ? "✅ 答對" : "❌ 答錯"));
+      lines.push("　我的答案：" + r.mine);
+      lines.push("　正確答案：" + r.correct);
+      lines.push("　講解：" + r.explain);
+    });
+    lines.push("");
+    lines.push("【E. 討論與思考（教師批改）】");
+    lines.push("");
+    lines.push("E1. 設計你自己的感知器");
+    lines.push(result.disc1 || "（未作答）");
+    lines.push("");
+    lines.push("E2. 為什麼多層比單層強？");
+    lines.push(result.disc2 || "（未作答）");
+    lines.push("");
+    var blob = new Blob(["\ufeff" + lines.join("\n")], { type:"text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "3-3感知器學習單_" + safeName(result.cls) + "_" + safeName(result.seat) + "號_" + safeName(result.name) + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  });
+
+  /* ---------- 重新作答 ---------- */
+  $("retry-btn").addEventListener("click", function(){
+    graded = false; warnOnce = false; result = null;
+    ["disc-1","disc-2"].forEach(function(id){ var el = $(id); el.disabled = false; el.value = ""; });
+    buildQuestions();
+    $("report").classList.remove("show");
+    $("alert").className = "alert";
+    $("submit-btn").disabled = false;
+    $("submit-btn").textContent = "📨 送出批改";
+    updateProgress();
+    window.scrollTo({ top:0, behavior:"smooth" });
+  });
+})();
+</script>
+
+<!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->
+<script src="config.js"></script>
+<script>
+(function(){
+  var WORKSHEET_NAME = "3-3 感知器";
+  var lastSignature = "";
+  function val(ids){
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el && el.value) return String(el.value).trim();
+    }
+    return "";
+  }
+  function scoreText(){
+    var ids = ["total-score","scoreBig"];
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el){
+        var t = (el.innerText || el.textContent || "").trim();
+        var m = t.match(/(\d+(?:\.\d+)?)/);
+        // 成績區必須是看得見的（送出批改後才顯示）
+        var box = el, visible = true;
+        while (box && box !== document.body){
+          var s = window.getComputedStyle(box);
+          if (s.display === "none" || s.visibility === "hidden"){ visible = false; break; }
+          box = box.parentElement;
+        }
+        if (m && visible) return m[1];
+      }
+    }
+    return "";
+  }
+  function collectAnswers(){
+    var parts = [];
+    // 已勾選的選項
+    var checked = document.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked");
+    checked.forEach(function(el){
+      var lab = el.closest("label");
+      var txt = lab ? lab.innerText.trim().replace(/\s+/g," ") : el.value;
+      parts.push((el.name || el.id || "選項") + "：" + txt);
+    });
+    // 下拉選單（連連看等）
+    document.querySelectorAll("select").forEach(function(el){
+      if (el.value) parts.push((el.id || el.name || "選單") + "：" + el.options[el.selectedIndex].text.trim());
+    });
+    // 文字作答（排除班級/座號/姓名欄）
+    var skip = {cls:1,seat:1,name:1,classInput:1,seatInput:1,nameInput:1,stuClass:1,stuSeat:1,stuName:1};
+    document.querySelectorAll("textarea, input[type=text], input[type=number]").forEach(function(el){
+      if (skip[el.id]) return;
+      if (el.value && String(el.value).trim())
+        parts.push((el.id || el.name || "填答") + "：" + String(el.value).trim());
+    });
+    // 成績單文字（逐題對錯與講解）
+    var rep = document.getElementById("report") || document.getElementById("scoreBox");
+    if (rep && rep.innerText) parts.push("【成績單】\n" + rep.innerText.trim().slice(0, 6000));
+    return parts.join("\n");
+  }
+  function trySend(){
+    var url = (window.WORKSHEET_CONFIG && window.WORKSHEET_CONFIG.appsScriptUrl) || "";
+    if (!url) return; // 老師尚未填入 Apps Script 網址：不報錯，學生照常看分數
+    var score = scoreText();
+    if (score === "") return;
+    var payload = {
+      worksheet: WORKSHEET_NAME,
+      className: val(["cls","classInput","stuClass"]),
+      seat: val(["seat","seatInput","stuSeat"]),
+      studentName: val(["name","nameInput","stuName"]),
+      score: score,
+      answers: collectAnswers(),
+      submittedAt: new Date().toISOString()
+    };
+    if (!payload.studentName) return;
+    var sig = payload.className + "|" + payload.seat + "|" + payload.studentName + "|" + payload.score + "|" + payload.answers.length;
+    if (sig === lastSignature) return; // 同一次送出只記錄一筆；重新作答再送出會再記錄
+    lastSignature = sig;
+    try {
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).catch(function(){});
+    } catch(e) {}
+  }
+  // 送出批改後成績會出現在畫面上：用 MutationObserver + 點擊後延遲檢查雙保險
+  var timer = null;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(trySend, 600); }
+  document.addEventListener("click", schedule, true);
+  if (window.MutationObserver){
+    new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>AI 融入產業互動學習單</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1ff; --surface:#ffffff; --surface2:#f4f2ff; --ink:#1e1b4b; --muted:#55507a;
+    --blue:#2563eb; --violet:#7c3aed; --deep:#2e1065; --line:#d9d4f5;
+    --good:#047857; --good-bg:#d1fae5; --bad:#b91c1c; --bad-bg:#fee2e2;
+    --warn-bg:#fef3c7; --radius:18px;
+    --shadow:0 10px 30px rgba(76,29,149,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12102b; --surface:#1e1b3d; --surface2:#262152; --ink:#f1efff; --muted:#c4bff0;
+      --blue:#60a5fa; --violet:#a78bfa; --deep:#171233; --line:#3d3670;
+      --good:#6ee7b7; --good-bg:#064e3b; --bad:#fca5a5; --bad-bg:#5b1a1a;
+      --warn-bg:#4a3a08; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    font-size:18px; line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,select,input,textarea{font:inherit}
+  button{cursor:pointer}
+  a{color:var(--blue)}
+  .wrap{max-width:980px;margin:0 auto;padding:0 16px 64px}
+
+  /* sticky progress */
+  .progress-bar{
+    position:sticky;top:0;z-index:50;background:var(--surface);
+    border-bottom:2px solid var(--line);padding:10px 16px;
+  }
+  .progress-inner{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .progress-label{font-weight:900;white-space:nowrap}
+  .track{flex:1;min-width:140px;height:16px;background:var(--surface2);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+  .fill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--violet));border-radius:999px;transition:width .4s ease}
+  .progress-pct{font-weight:900;color:var(--violet);min-width:3.2em;text-align:right}
+
+  /* hero */
+  .hero{
+    margin-top:22px;border-radius:26px;padding:34px 28px;color:#fff;box-shadow:var(--shadow);
+    background:linear-gradient(135deg,#1d4ed8 0%,#6d28d9 62%,#4c1d95 100%);
+  }
+  .hero h1{margin:0 0 10px;font-size:clamp(1.9rem,5.5vw,3rem);line-height:1.25;font-weight:900}
+  .hero p{margin:0 0 8px;font-size:1.08rem;max-width:44em}
+  .hero .goal{background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.45);border-radius:14px;padding:12px 16px;margin-top:16px}
+  .video-card{
+    display:flex;gap:18px;align-items:center;margin-top:20px;background:#fff;color:#1e1b4b;
+    border-radius:18px;padding:18px;text-decoration:none;min-height:44px;
+  }
+  .video-card:hover,.video-card:focus-visible{outline:3px solid #bfdbfe;outline-offset:2px}
+  .play{
+    flex:0 0 auto;width:64px;height:64px;border-radius:50%;
+    background:linear-gradient(135deg,#2563eb,#7c3aed);display:grid;place-items:center;
+  }
+  .video-card strong{display:block;font-size:1.12rem;line-height:1.45}
+  .video-card span{color:#55507a;font-size:.98rem}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 4px}
+  .chips a{
+    display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;
+    background:var(--surface);border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;
+  }
+  .chips a:hover{border-color:var(--violet);color:var(--violet)}
+
+  section{
+    background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);
+    padding:28px;margin-top:26px;box-shadow:var(--shadow);scroll-margin-top:84px;
+  }
+  .sec-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:8px}
+  .sec-num{
+    flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;font-weight:900;font-size:1.25rem;
+  }
+  section h2{margin:2px 0 4px;font-size:clamp(1.45rem,4vw,1.9rem);line-height:1.35}
+  .sec-desc{color:var(--muted);margin:0 0 18px}
+  .q-label{display:block;font-weight:900;margin:20px 0 8px;font-size:1.05rem}
+  textarea{
+    width:100%;min-height:104px;padding:14px;border:2px solid var(--line);border-radius:14px;
+    background:var(--surface2);color:var(--ink);resize:vertical;line-height:1.6;
+  }
+  textarea:focus,select:focus,input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+
+  /* student identity + download */
+  .student-card{
+    margin-top:22px;background:var(--surface);border:2px solid var(--violet);border-radius:var(--radius);
+    padding:22px 26px;box-shadow:var(--shadow);
+  }
+  .student-card h2{margin:0 0 4px;font-size:1.35rem}
+  .student-card .sec-desc{margin-bottom:14px}
+  .student-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:16px}
+  @media (max-width:640px){ .student-grid{grid-template-columns:1fr 1fr} .student-grid .field-name{grid-column:1/-1} .student-card{padding:20px 18px} }
+  .field label{display:block;font-weight:900;margin-bottom:6px}
+  .field label .req{color:var(--bad)}
+  .field input{
+    width:100%;min-height:54px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;
+    background:var(--surface2);color:var(--ink);
+  }
+  .field input.missing{border-color:var(--bad);background:var(--bad-bg)}
+  .download-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+  .download-msg{font-weight:900;min-height:1.7em;margin:10px 0 0}
+  .download-msg.warn{color:var(--bad)}
+  .download-msg.ok{color:var(--good)}
+  .hero{margin-top:22px}
+  .hint{color:var(--muted);font-size:.95rem;margin:6px 0 0}
+
+
+  /* five domain cards */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:720px){ .cards{grid-template-columns:1fr} section{padding:22px 18px} .hero{padding:26px 20px} }
+  .card{border:2px solid var(--line);border-radius:18px;padding:20px;background:var(--surface2)}
+  .card:last-child{grid-column:1/-1}
+  @media (max-width:720px){ .card:last-child{grid-column:auto} }
+  .card-head{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+  .icon{flex:0 0 auto;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff}
+  .icon svg{width:30px;height:30px}
+  .i-blue{background:linear-gradient(135deg,#2563eb,#38bdf8)}
+  .i-violet{background:linear-gradient(135deg,#7c3aed,#c026d3)}
+  .card h3{margin:0;font-size:1.25rem;line-height:1.4}
+  .card .case{color:var(--violet);font-weight:900;margin:0}
+  .card label{display:block;font-weight:900;margin:16px 0 6px}
+  .card select{
+    width:100%;min-height:52px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;
+    background:var(--surface);color:var(--ink);
+  }
+  .feedback{min-height:1.6em;margin:6px 0 0;font-weight:700;font-size:.98rem}
+  .feedback.ok{color:var(--good)} .feedback.no{color:var(--bad)}
+  select.correct{border-color:var(--good);background:var(--good-bg)}
+  select.wrong{border-color:var(--bad);background:var(--bad-bg)}
+
+  /* matching */
+  .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;margin-top:8px}
+  @media (max-width:560px){ .match-grid{gap:12px} }
+  .match-col h3{margin:0 0 10px;font-size:1.05rem;color:var(--muted)}
+  .match-btn{
+    display:block;width:100%;min-height:56px;margin-bottom:12px;padding:12px 14px;text-align:left;
+    border:2.5px solid var(--line);border-radius:14px;background:var(--surface2);color:var(--ink);
+    font-weight:700;line-height:1.45;
+  }
+  .match-btn.selected{border-color:var(--violet);background:var(--surface);box-shadow:0 0 0 3px var(--line)}
+  .match-btn.matched{border-color:var(--good);background:var(--good-bg);color:var(--ink);cursor:default}
+  .match-btn.shake{animation:shake .35s ease;border-color:var(--bad);background:var(--bad-bg)}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .match-status{font-weight:900;min-height:1.7em;margin:6px 0}
+  .ghost-btn{
+    min-height:48px;padding:10px 20px;border-radius:999px;border:2px solid var(--violet);
+    background:var(--surface);color:var(--violet);font-weight:900;
+  }
+
+  /* quiz */
+  fieldset{border:2px solid var(--line);border-radius:16px;padding:18px 20px;margin:0 0 18px;background:var(--surface2)}
+  legend{font-weight:900;padding:0 8px;font-size:1.05rem;line-height:1.5}
+  .opt{
+    display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:13px 16px;min-height:52px;
+    border:2px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;font-weight:500;
+  }
+  .opt input{width:24px;height:24px;margin-top:3px;accent-color:var(--violet);flex:0 0 auto}
+  .opt:has(input:checked){border-color:var(--violet);box-shadow:0 0 0 3px var(--line)}
+  .opt.right{border-color:var(--good);background:var(--good-bg)}
+  .opt.missed{border-color:var(--bad);background:var(--bad-bg)}
+  .explain{display:none;margin-top:14px;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:14px 18px}
+  .explain.show{display:block}
+  .explain ol{margin:8px 0 0;padding-left:1.5em}
+  .explain li{margin:4px 0}
+  .primary-btn{
+    min-height:56px;padding:12px 30px;border:none;border-radius:999px;color:#fff;font-weight:900;font-size:1.1rem;
+    background:linear-gradient(90deg,var(--blue),var(--violet));
+  }
+  .primary-btn:hover{filter:brightness(1.12)}
+  .score{
+    display:none;margin-top:20px;border-radius:16px;padding:20px;text-align:center;
+    background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;
+  }
+  .score.show{display:block}
+  .score .big{font-size:2.4rem;font-weight:900;line-height:1.2}
+  .score p{margin:6px 0 0}
+  .quiz-msg{font-weight:900;color:var(--bad);min-height:1.7em;margin:10px 0 0}
+
+  .celebrate{
+    display:none;margin-top:26px;border-radius:var(--radius);padding:34px 26px;text-align:center;color:#fff;
+    background:linear-gradient(135deg,#2563eb,#7c3aed 60%,#c026d3);box-shadow:var(--shadow);
+  }
+  .celebrate.show{display:block}
+  .celebrate h2{margin:0 0 8px;font-size:clamp(1.6rem,5vw,2.2rem)}
+  .celebrate p{margin:6px auto;max-width:38em}
+  .stars{font-size:1.8rem;letter-spacing:.35em}
+  .final-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+  .final-actions .ghost-btn{border-color:#fff;color:#fff;background:transparent}
+  /* grading report */
+  .submit-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+  .submit-btn:disabled,.download-btn:disabled{opacity:.55;cursor:not-allowed;filter:none}
+  .confirm-panel{display:none;margin-top:18px;background:var(--warn-bg);border:2px solid #d97706;border-radius:14px;padding:18px 20px}
+  .confirm-panel.show{display:block}
+  .confirm-panel h3{margin:0 0 8px}
+  .confirm-panel ul{margin:8px 0;padding-left:1.4em}
+  .confirm-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+  .report{display:none;margin-top:24px;border:3px solid var(--violet);border-radius:18px;overflow:hidden}
+  .report.show{display:block}
+  .report-head{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;padding:26px;text-align:center}
+  .report-head h3{margin:0 0 6px;font-size:1.5rem}
+  .report-head .who{margin:0;opacity:.95}
+  .report-total{font-size:3.2rem;font-weight:900;line-height:1.15;margin:10px 0 0}
+  .report-total small{font-size:1.2rem;font-weight:700}
+  .report-grade{font-size:1.2rem;font-weight:900;margin:4px 0}
+  .report-note{margin:8px auto 0;max-width:40em}
+  .report-body{padding:22px 24px;background:var(--surface)}
+  .report-body h4{margin:22px 0 10px;font-size:1.15rem;color:var(--violet)}
+  .report-body h4:first-child{margin-top:0}
+  .score-table{width:100%;border-collapse:collapse}
+  .score-table th,.score-table td{border:1.5px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  .score-table th{background:var(--surface2)}
+  .score-table .num{text-align:right;white-space:nowrap;font-weight:900}
+  @media (max-width:560px){ .score-table th,.score-table td{padding:8px} .report-body{padding:18px 14px} }
+  .detail-item{border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:var(--surface2)}
+  .detail-item.is-right{border-color:var(--good)}
+  .detail-item.is-wrong{border-color:var(--bad)}
+  .detail-item p{margin:4px 0}
+  .detail-item .verdict{font-weight:900}
+  .detail-item.is-right .verdict{color:var(--good)}
+  .detail-item.is-wrong .verdict{color:var(--bad)}
+  .detail-item ol{margin:6px 0;padding-left:1.5em}
+  .teacher-tag{display:inline-block;padding:2px 12px;border-radius:999px;background:var(--warn-bg);border:1.5px solid #d97706;font-weight:900;font-size:.92rem}
+  .locked-note{display:none;font-weight:900;color:var(--violet);margin:14px 0 0}
+  body.locked .locked-note{display:block}
+  footer{color:var(--muted);text-align:center;margin-top:30px;font-size:.95rem}
+  @media print{
+    .progress-bar,.chips,.final-actions,.download-row{display:none}
+    body{background:#fff} section,.hero{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar">
+  <div class="progress-inner">
+    <span class="progress-label">完成進度</span>
+    <div class="track" role="progressbar" aria-label="完成進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track">
+      <div class="fill" id="fill"></div>
+    </div>
+    <span class="progress-pct" id="pct">0%</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="student-card" id="studentCard">
+    <h2>先填寫你的資料</h2>
+    <p class="sec-desc">班級、座號、姓名都要填寫。全部完成後到最下方按「送出批改」看成績單，再下載作答檔案交給老師。</p>
+    <div class="student-grid">
+      <div class="field">
+        <label for="stuClass">班級 <span class="req" aria-hidden="true">*</span></label>
+        <input id="stuClass" type="text" autocomplete="off" placeholder="例如：八年三班" aria-required="true">
+      </div>
+      <div class="field">
+        <label for="stuSeat">座號 <span class="req" aria-hidden="true">*</span></label>
+        <input id="stuSeat" type="text" inputmode="numeric" autocomplete="off" placeholder="例如：12" aria-required="true">
+      </div>
+      <div class="field field-name">
+        <label for="stuName">姓名 <span class="req" aria-hidden="true">*</span></label>
+        <input id="stuName" type="text" autocomplete="name" placeholder="請輸入姓名" aria-required="true">
+      </div>
+    </div>
+    <div class="download-row">
+      <button type="button" class="primary-btn download-btn">下載作答檔案（含成績單）</button>
+    </div>
+    <p class="download-msg" aria-live="polite"></p>
+  </div>
+
+  <header class="hero">
+    <h1>AI 怎麼走進台灣的產業？</h1>
+    <p>這份學習單配合影片《【TAIWAN AI RAP】2025亮點成果完整版｜五大領域AI應用全紀錄》。影片介紹台灣五個真實案例：醫療、畜牧、客服、製造、教育。</p>
+    <p>跟著下面的步驟走：先想一想 → 看影片 → 完成五大領域卡片、連連看和小測驗 → 最後寫下你的想法。</p>
+    <div class="goal"><strong>學習目標：</strong>能說出每個案例中「AI 幫忙做什麼、人還要做什麼」，並分辨 AI 是「輔助」還是「取代」。</div>
+    <a class="video-card" href="https://www.youtube.com/watch?v=y8tcUNCAIGs" target="_blank" rel="noopener">
+      <span class="play" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg>
+      </span>
+      <span>
+        <strong>點我看影片：【TAIWAN AI RAP】2025亮點成果完整版｜五大領域AI應用全紀錄</strong>
+        <span>在 YouTube 開啟（新分頁）・看的時候可以暫停，邊看邊填下面的卡片</span>
+      </span>
+    </a>
+  </header>
+
+  <nav class="chips" aria-label="學習單目錄">
+    <a href="#pre">1 觀看前想一想</a>
+    <a href="#cards">2 五大領域卡片</a>
+    <a href="#match">3 連連看</a>
+    <a href="#quiz">4 小測驗</a>
+    <a href="#discuss">5 觀看後討論</a>
+    <a href="#download">送出批改看成績</a>
+  </nav>
+
+  <!-- 1 觀看前 -->
+  <section id="pre">
+    <div class="sec-head"><div class="sec-num">1</div><h2>觀看前想一想</h2></div>
+    <p class="sec-desc">先不要看影片，寫下你現在的想法。沒有標準答案，寫你真的想到的就好，看完影片再回來對照。</p>
+
+    <label class="q-label" for="pre1">Q1. 你每天生活中用過或看過哪些 AI？舉一個例子，它幫你做了什麼？</label>
+    <textarea id="pre1" data-progress="text" placeholder="例如：我用過……，它幫我……"></textarea>
+
+    <label class="q-label" for="pre2">Q2. 你猜 AI 進入醫院、農場、工廠、學校之後，哪一個工作最可能改變？為什麼？</label>
+    <textarea id="pre2" data-progress="text" placeholder="我猜……最可能改變，因為……"></textarea>
+
+  </section>
+
+  <!-- 2 五大領域 -->
+  <section id="cards">
+    <div class="sec-head"><div class="sec-num">2</div><h2>五大領域卡片</h2></div>
+    <p class="sec-desc">看影片時，逐一完成每張卡片：選出「AI 幫忙做什麼」和「人還要做什麼」。選對會出現綠色勾勾，選錯可以再想一想、重新選。</p>
+
+    <div class="cards" id="cardGrid"></div>
+
+  </section>
+
+  <!-- 3 連連看 -->
+  <section id="match">
+    <div class="sec-head"><div class="sec-num">3</div><h2>連連看：產業 ↔ 案例</h2></div>
+    <p class="sec-desc">玩法：先點左邊一個「產業」，再點右邊對應的「案例」。配對正確會變綠色並鎖定；配錯會搖一搖，再試一次。</p>
+    <div class="match-grid">
+      <div class="match-col">
+        <h3>產業</h3>
+        <div id="matchLeft"></div>
+      </div>
+      <div class="match-col">
+        <h3>影片中的案例</h3>
+        <div id="matchRight"></div>
+      </div>
+    </div>
+    <p class="match-status" id="matchStatus" aria-live="polite">已配對 0 / 5，點左邊的產業開始吧！</p>
+    <button type="button" class="ghost-btn" id="matchReset">重新玩連連看</button>
+  </section>
+
+  <!-- 4 小測驗 -->
+  <section id="quiz">
+    <div class="sec-head"><div class="sec-num">4</div><h2>小測驗：AI 是輔助還是取代？</h2></div>
+    <p class="sec-desc">共 6 題，全部作答後按「送出看分數」。每題都有一步一步的講解，答錯也沒關係，看完講解就懂了。</p>
+    <form id="quizForm"></form>
+    <button type="button" class="primary-btn" id="quizSubmit">送出看分數</button>
+    <p class="quiz-msg" id="quizMsg" aria-live="polite"></p>
+    <div class="score" id="scoreBox" aria-live="polite">
+      <div class="big" id="scoreBig"></div>
+      <p id="scoreText"></p>
+    </div>
+  </section>
+
+  <!-- 5 討論 -->
+  <section id="discuss">
+    <div class="sec-head"><div class="sec-num">5</div><h2>觀看後討論</h2></div>
+    <p class="sec-desc">看完影片，寫下你的想法。可以先和同學討論，再把自己的答案寫下來。</p>
+
+    <label class="q-label" for="dis1">Q1. 五個案例中，你最有興趣的是哪一個？為什麼？它解決了什麼問題？</label>
+    <textarea id="dis1" data-progress="text" placeholder="我最有興趣的是……，因為……。它解決了……的問題。"></textarea>
+
+    <label class="q-label" for="dis2">Q2. 如果你是那個產業的工作者，你希望 AI 幫你做什麼？哪些事你想自己決定？</label>
+    <textarea id="dis2" data-progress="text" placeholder="我希望 AI 幫我……，但……我想自己決定，因為……"></textarea>
+
+    <label class="q-label" for="dis3">Q3. AI 幫忙時要注意什麼？你會怎麼檢查 AI 給的答案對不對？</label>
+    <textarea id="dis3" data-progress="text" placeholder="要注意……。我會用……的方法檢查。"></textarea>
+
+  </section>
+
+  <section id="download">
+    <div class="sec-head"><div class="sec-num">✓</div><h2>送出批改，看你的成績單</h2></div>
+    <p class="sec-desc">全部作答完成後按「送出批改」：系統會自動批改五大領域卡片、連連看和小測驗，換算成 100 分並逐題講解；觀看前與討論的開放題不自動給分，列為「教師批改」。送出後作答會鎖定，成績單確認沒問題，再下載作答檔案（含成績單）交給老師。</p>
+    <div class="submit-row">
+      <button type="button" class="primary-btn submit-btn">送出批改</button>
+      <button type="button" class="ghost-btn download-btn">下載作答檔案（含成績單）</button>
+    </div>
+    <p class="locked-note">已送出批改，作答已鎖定。如需重寫，請按成績單下方的「重新作答」清除重來。</p>
+    <p class="download-msg" aria-live="polite"></p>
+    <div class="confirm-panel" id="confirmPanel" role="alertdialog" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+      <h3 id="confirmTitle">還有題目沒有作答</h3>
+      <p id="confirmDesc" style="margin:0">下面這些題目還沒完成。未作答的客觀題送出後計 0 分，開放題會標示未填寫交給老師。你要回去補寫，還是仍要送出？</p>
+      <ul id="missingList"></ul>
+      <div class="confirm-actions">
+        <button type="button" class="primary-btn" id="confirmBack">回去補寫</button>
+        <button type="button" class="ghost-btn" id="confirmSend">仍要送出（未答計 0 分）</button>
+      </div>
+    </div>
+    <div class="report" id="report" aria-live="polite"></div>
+  </section>
+
+  <div class="celebrate" id="celebrate" aria-live="polite">
+    <div class="stars" aria-hidden="true">★ ★ ★</div>
+    <h2>全部完成了，你做得很好！</h2>
+    <p>你已經走完五大領域，知道每個案例中 AI 幫忙做什麼、人還要做什麼，也分辨了「AI 輔助」和「AI 取代」的不同。</p>
+    <p>記得這句話：<strong>AI 是好幫手，最後做決定、負責任的，還是人。</strong></p>
+    <p>最後一步：按「送出批改」看成績單，再下載作答檔案交給老師。</p>
+    <div class="final-actions">
+      <button type="button" class="ghost-btn submit-btn">送出批改</button>
+      <button type="button" class="ghost-btn download-btn">下載作答檔案（含成績單）</button>
+      <button type="button" class="ghost-btn" id="resetAll">重新開始一份新的</button>
+    </div>
+    <p class="download-msg" aria-live="polite"></p>
+  </div>
+
+  <footer>配合影片：《【TAIWAN AI RAP】2025亮點成果完整版｜五大領域AI應用全紀錄》</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 資料 ---------- */
+  var domains = [
+    {
+      name:"醫療", caseName:"高雄榮總急診智能交班", icon:"medical", color:"i-blue",
+      ai:{ q:"AI 幫忙做什麼？", options:[
+        "代替醫師決定治療方式",
+        "整理交班資訊、提醒重要事項",
+        "讓病人不用到醫院就醫"
+      ], answer:1,
+      ok:"答對了！AI 先整理資訊、提醒重點，交班更快更完整。",
+      no:"再想想：交班時最花時間的是整理和傳遞資訊，AI 適合先幫忙這一步。" },
+      human:{ q:"人還要做什麼？", options:[
+        "確認病人狀況，做醫療判斷與決定",
+        "不用再確認病人的狀況",
+        "只負責把電腦關掉"
+      ], answer:0,
+      ok:"答對了！醫護人員要確認病況，最後的醫療判斷由人負責。",
+      no:"再想想：病人的狀況和治療決定，能完全交給 AI 嗎？" },
+      teacher:"醫療：AI 整理交班資訊、提醒重要事項；醫護人員確認病人狀況並做醫療判斷。"
+    },
+    {
+      name:"畜牧", caseName:"農科院「豬事問AI」", icon:"pig", color:"i-violet",
+      ai:{ q:"AI 幫忙做什麼？", options:[
+        "協助查詢與整理養豬資訊，提供建議參考",
+        "代替獸醫到現場診斷所有疾病",
+        "自動決定賣豬的價格，不用人管"
+      ], answer:0,
+      ok:"答對了！「豬事問AI」像一位隨時可問的顧問，先給資訊和建議參考。",
+      no:"再想想：名字叫「問 AI」，它主要幫忙的是查詢和提供資訊。" },
+      human:{ q:"人還要做什麼？", options:[
+        "不用再照顧豬隻",
+        "只看 AI 的答案，完全不用確認",
+        "到現場觀察豬隻狀況，判斷是否採用建議"
+      ], answer:2,
+      ok:"答對了！豬的實際狀況要靠人到現場看，再判斷怎麼做。",
+      no:"再想想：AI 看不到你豬舍裡每一隻豬的實際狀況，誰要去現場確認？" },
+      teacher:"畜牧：AI 查詢整理養豬資訊、提供建議；飼養者到現場觀察豬隻，判斷是否採用。"
+    },
+    {
+      name:"客服", caseName:"寬豐工業 AI 智慧客服", icon:"headset", color:"i-blue",
+      ai:{ q:"AI 幫忙做什麼？", options:[
+        "處理所有客訴，完全不用真人",
+        "替客戶簽合約",
+        "先回答常見問題、整理客戶的需求"
+      ], answer:2,
+      ok:"答對了！常見、重複的問題先由 AI 回答，速度快又不怕忙不過來。",
+      no:"再想想：客服每天有很多重複的問題，AI 最適合先處理哪一種？" },
+      human:{ q:"人還要做什麼？", options:[
+        "處理複雜或特殊的問題，確認回覆正確",
+        "不用再處理任何客戶問題",
+        "把 AI 的答案不管對錯直接送出"
+      ], answer:0,
+      ok:"答對了！複雜、特殊或需要同理心的問題，還是要真人接手確認。",
+      no:"再想想：遇到生氣的客戶或複雜問題，只靠 AI 夠嗎？" },
+      teacher:"客服：AI 先回答常見問題、整理需求；真人處理複雜特殊問題並確認回覆。"
+    },
+    {
+      name:"製造", caseName:"研華智慧製造助手", icon:"factory", color:"i-violet",
+      ai:{ q:"AI 幫忙做什麼？", options:[
+        "讓工廠完全不用任何員工",
+        "協助整理生產資訊、提醒異常、提供操作參考",
+        "代替所有品質檢查的判斷"
+      ], answer:1,
+      ok:"答對了！AI 助手幫忙整理資訊、提醒異常，讓人更快發現問題。",
+      no:"再想想：「助手」的意思是幫忙，而不是把所有人換掉。" },
+      human:{ q:"人還要做什麼？", options:[
+        "不用再檢查產品品質",
+        "看到 AI 提醒就直接忽略",
+        "確認現場狀況，做品質與安全的判斷"
+      ], answer:2,
+      ok:"答對了！現場狀況、品質和安全，最後都要由人確認判斷。",
+      no:"再想想：產品好不好、現場安不安全，誰要負最後的責任？" },
+      teacher:"製造：AI 整理生產資訊、提醒異常、提供參考；人員確認現場，做品質與安全判斷。"
+    },
+    {
+      name:"教育", caseName:"宜蘭縣 AI 適性教學平台", icon:"book", color:"i-blue",
+      ai:{ q:"AI 幫忙做什麼？", options:[
+        "依學習狀況提供適合程度的練習與回饋",
+        "代替老師教所有課程",
+        "替學生把作業寫完交差"
+      ], answer:0,
+      ok:"答對了！「適性」就是依每個人的程度，給適合的練習和回饋。",
+      no:"再想想：「適性教學」的重點是配合每個學生的程度。" },
+      human:{ q:"人還要做什麼？", options:[
+        "老師不用再了解學生",
+        "老師觀察學生、調整教學；學生認真思考作答",
+        "學生不用思考，抄答案就好"
+      ], answer:1,
+      ok:"答對了！老師最了解學生，學習還是要靠自己思考。",
+      no:"再想想：平台給練習之後，誰來陪學生、調整教法？學習又是誰的事？" },
+      teacher:"教育：AI 依程度提供練習與回饋；老師觀察學生調整教學，學生認真思考作答。"
+    }
+  ];
+
+  var icons = {
+    medical:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+    pig:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="13" r="7"/><circle cx="11" cy="14.5" r="2.6"/><path d="M6 7.5 5 4.5M16 7.5l1-3"/></svg>',
+    headset:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1.6"/><rect x="17" y="13" width="4" height="6" rx="1.6"/><path d="M19 19a4 4 0 0 1-4 2h-2"/></svg>',
+    factory:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10l6 4v-4l6 4V6h4v15z"/><path d="M7 17.5h.01M12 17.5h.01M17 17.5h.01"/></svg>',
+    book:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.6-4.5-2-8-2v14c3.5 0 6 .4 8 2 2-1.6 4.5-2 8-2V4c-3.5 0-6 .4-8 2z"/><path d="M12 6v14"/></svg>'
+  };
+
+  var quiz = [
+    { q:"判斷題：AI 進入產業之後，人就完全不用做事了。",
+      options:["對","錯"], answer:1,
+      steps:["先看關鍵字：「完全不用」——說得太絕對，通常要小心。",
+             "想影片的五個案例：每個案例裡，都有人確認、判斷、做決定。",
+             "結論：AI 是輔助，人還是有重要的工作，所以這句話是錯的。"] },
+    { q:"五個案例的共同點是什麼？",
+      options:["AI 完全取代所有員工","AI 只用在玩遊戲","AI 協助整理、查詢、提醒，人負責確認與判斷"],
+      answer:2,
+      steps:["先想每個案例：交班整理、問 AI、智慧客服、製造助手、適性練習。",
+             "再找相同的地方：AI 都在幫忙整理資訊、回答問題或提醒。",
+             "結論：共同點是「AI 輔助、人主導」，選第三個。"] },
+    { q:"在醫療案例中，AI 最適合先幫忙的是哪一件事？",
+      options:["整理交班資訊、提醒重要事項","代替醫師決定治療方式","讓病人不用看醫生"],
+      answer:0,
+      steps:["先想交班在做什麼：把病人的重要資訊傳給下一班醫護人員。",
+             "整理和提醒是 AI 擅長、又能節省時間的工作。",
+             "結論：AI 先整理提醒，醫療判斷還是由醫護人員負責。"] },
+    { q:"客服遇到複雜又生氣的客戶時，比較好的做法是？",
+      options:["讓 AI 一直重複同一句話","交給真人確認並處理","直接不理客戶"],
+      answer:1,
+      steps:["先分清楚：常見問題 AI 可以先回答，速度快。",
+             "複雜問題需要理解情緒、判斷情況，這是真人比較擅長的。",
+             "結論：AI 先分流，複雜的交給真人，這就是人機合作。"] },
+    { q:"「AI 適性教學平台」的主要目的是什麼？",
+      options:["替學生寫作業","讓老師不用教書","依每個學生的程度，給適合的練習與回饋"],
+      answer:2,
+      steps:["先看「適性」兩個字：適合每個人的特性，也就是程度不同、練習不同。",
+             "平台依學習狀況調整練習，老師再觀察學生、調整教學。",
+             "結論：目的是幫助學習，不是替學生寫作業。"] },
+    { q:"判斷題：AI 給的建議可以直接當作最終決定，不用再檢查。",
+      options:["對","錯"], answer:1,
+      steps:["先想：AI 的答案有可能出錯，或不符合現場實際狀況。",
+             "影片每個案例中，都有人做最後確認——這就是檢查。",
+             "結論：AI 的建議要經過人確認，才能做決定，所以這句話是錯的。"] }
+  ];
+
+  /* ---------- 進度 ---------- */
+  var TOTAL = 2 + 10 + 5 + 6 + 1 + 3; /* 觀看前2 + 卡片10 + 連連看5 + 測驗作答6 + 送出1 + 討論3 */
+  var state = { cardCorrect:{}, matched:0, quizAnswered:{}, quizSubmitted:false, quizScore:null, graded:false, gradeResult:null };
+
+  function countDone(){
+    var n = 0;
+    document.querySelectorAll('textarea[data-progress="text"]').forEach(function(t){
+      if(t.value.trim().length >= 2) n++;
+    });
+    Object.keys(state.cardCorrect).forEach(function(k){ if(state.cardCorrect[k]) n++; });
+    n += state.matched;
+    Object.keys(state.quizAnswered).forEach(function(k){ if(state.quizAnswered[k]) n++; });
+    if(state.quizSubmitted) n++;
+    return n;
+  }
+  function updateProgress(){
+    var done = countDone();
+    var pct = Math.round(done / TOTAL * 100);
+    document.getElementById('fill').style.width = pct + '%';
+    document.getElementById('pct').textContent = pct + '%';
+    document.getElementById('track').setAttribute('aria-valuenow', pct);
+    var celeb = document.getElementById('celebrate');
+    if(done >= TOTAL){
+      if(!celeb.classList.contains('show')){
+        celeb.classList.add('show');
+        celeb.scrollIntoView({behavior:'smooth', block:'center'});
+      }
+    } else {
+      celeb.classList.remove('show');
+    }
+  }
+
+  /* ---------- 五大領域卡片 ---------- */
+  var grid = document.getElementById('cardGrid');
+  domains.forEach(function(d, di){
+    var card = document.createElement('div');
+    card.className = 'card';
+    var html = '<div class="card-head"><div class="icon ' + d.color + '" aria-hidden="true">' + icons[d.icon] + '</div>' +
+      '<div><h3>' + d.name + '</h3><p class="case">' + d.caseName + '</p></div></div>';
+    ['ai','human'].forEach(function(kind){
+      var part = d[kind];
+      var id = 'card-' + di + '-' + kind;
+      html += '<label for="' + id + '">' + part.q + '</label>' +
+        '<select id="' + id + '" data-domain="' + di + '" data-kind="' + kind + '">' +
+        '<option value="">— 請選擇 —</option>';
+      part.options.forEach(function(opt, oi){
+        html += '<option value="' + oi + '">' + opt + '</option>';
+      });
+      html += '</select><p class="feedback" id="fb-' + id + '" aria-live="polite"></p>';
+    });
+    card.innerHTML = html;
+    grid.appendChild(card);
+  });
+
+  grid.addEventListener('change', function(e){
+    var sel = e.target;
+    if(sel.tagName !== 'SELECT') return;
+    var part = domains[+sel.dataset.domain][sel.dataset.kind];
+    var fb = document.getElementById('fb-' + sel.id);
+    var key = sel.dataset.domain + '-' + sel.dataset.kind;
+    if(sel.value === ''){
+      sel.className = ''; fb.textContent = ''; fb.className = 'feedback';
+      state.cardCorrect[key] = false;
+    } else if(+sel.value === part.answer){
+      sel.className = 'correct'; fb.textContent = '✓ ' + part.ok; fb.className = 'feedback ok';
+      state.cardCorrect[key] = true;
+    } else {
+      sel.className = 'wrong'; fb.textContent = '✗ ' + part.no; fb.className = 'feedback no';
+      state.cardCorrect[key] = false;
+    }
+    updateProgress();
+  });
+
+  /* ---------- 連連看 ---------- */
+  var rightOrder = [4,1,3,0,2]; /* 教育、畜牧、製造、醫療、客服 */
+  var leftBox = document.getElementById('matchLeft');
+  var rightBox = document.getElementById('matchRight');
+  var matchStatus = document.getElementById('matchStatus');
+  var selectedLeft = null;
+
+  function buildMatch(){
+    leftBox.innerHTML = ''; rightBox.innerHTML = '';
+    selectedLeft = null; state.matched = 0;
+    domains.forEach(function(d, i){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'match-btn'; b.textContent = d.name;
+      b.dataset.idx = i;
+      b.addEventListener('click', function(){
+        if(b.classList.contains('matched')) return;
+        leftBox.querySelectorAll('.match-btn').forEach(function(x){ x.classList.remove('selected'); });
+        b.classList.add('selected'); selectedLeft = i;
+        matchStatus.textContent = '你選了「' + d.name + '」，再點右邊對應的案例。';
+      });
+      leftBox.appendChild(b);
+    });
+    rightOrder.forEach(function(i){
+      var d = domains[i];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'match-btn'; b.textContent = d.caseName;
+      b.dataset.idx = i;
+      b.addEventListener('click', function(){
+        if(b.classList.contains('matched')) return;
+        if(selectedLeft === null){
+          matchStatus.textContent = '先點左邊的一個產業，再點右邊的案例喔！';
+          return;
+        }
+        if(selectedLeft === i){
+          b.classList.add('matched'); b.textContent = '✓ ' + d.caseName;
+          var leftBtn = leftBox.querySelector('[data-idx="' + i + '"]');
+          leftBtn.classList.remove('selected'); leftBtn.classList.add('matched');
+          leftBtn.textContent = '✓ ' + d.name;
+          selectedLeft = null; state.matched++;
+          matchStatus.textContent = state.matched >= 5
+            ? '全部配對正確，太厲害了！（5 / 5）'
+            : '配對正確！已完成 ' + state.matched + ' / 5，繼續加油。';
+        } else {
+          b.classList.add('shake');
+          matchStatus.textContent = '這個配對不對，再想一想：' + domains[selectedLeft].name + '領域的案例是哪一個？';
+          setTimeout(function(){ b.classList.remove('shake'); }, 400);
+        }
+        updateProgress();
+      });
+      rightBox.appendChild(b);
+    });
+    matchStatus.textContent = '已配對 0 / 5，點左邊的產業開始吧！';
+  }
+  buildMatch();
+  document.getElementById('matchReset').addEventListener('click', function(){
+    buildMatch(); updateProgress();
+  });
+
+  /* ---------- 小測驗 ---------- */
+  var form = document.getElementById('quizForm');
+  quiz.forEach(function(item, qi){
+    var fs = document.createElement('fieldset');
+    var html = '<legend>第 ' + (qi+1) + ' 題：' + item.q + '</legend>';
+    item.options.forEach(function(opt, oi){
+      html += '<label class="opt" id="opt-' + qi + '-' + oi + '">' +
+        '<input type="radio" name="q' + qi + '" value="' + oi + '">' +
+        '<span>' + opt + '</span></label>';
+    });
+    html += '<div class="explain" id="explain-' + qi + '"><strong>一步一步想：</strong><ol>';
+    item.steps.forEach(function(s){ html += '<li>' + s + '</li>'; });
+    html += '</ol></div>';
+    fs.innerHTML = html;
+    form.appendChild(fs);
+  });
+
+  form.addEventListener('change', function(e){
+    var m = /^q(\d+)$/.exec(e.target.name || '');
+    if(m) state.quizAnswered[m[1]] = true;
+    updateProgress();
+  });
+
+  document.getElementById('quizSubmit').addEventListener('click', function(){
+    var missing = [];
+    quiz.forEach(function(item, qi){
+      if(!form.querySelector('input[name="q' + qi + '"]:checked')) missing.push(qi+1);
+    });
+    var msg = document.getElementById('quizMsg');
+    if(missing.length){
+      msg.textContent = '還有第 ' + missing.join('、') + ' 題沒有作答，寫完再送出喔！';
+      return;
+    }
+    msg.textContent = '';
+    var score = 0;
+    quiz.forEach(function(item, qi){
+      var chosen = +form.querySelector('input[name="q' + qi + '"]:checked').value;
+      item.options.forEach(function(_, oi){
+        var label = document.getElementById('opt-' + qi + '-' + oi);
+        label.classList.remove('right','missed');
+        if(oi === item.answer) label.classList.add('right');
+        else if(oi === chosen) label.classList.add('missed');
+      });
+      if(chosen === item.answer) score++;
+      document.getElementById('explain-' + qi).classList.add('show');
+    });
+    var box = document.getElementById('scoreBox');
+    document.getElementById('scoreBig').textContent = score + ' / ' + quiz.length + ' 題答對';
+    document.getElementById('scoreText').textContent =
+      score === quiz.length ? '滿分！你完全分辨得出 AI 輔助和 AI 取代了。' :
+      score >= 4 ? '很不錯！看看下面答錯題目的講解，就能全部搞懂。' :
+      '沒關係，錯誤是最好的老師。慢慢看每題的講解，再回頭想想影片的案例。';
+    box.classList.add('show');
+    state.quizSubmitted = true;
+    state.quizScore = score;
+    updateProgress();
+    box.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+
+  /* ---------- 文字題進度 ---------- */
+  document.querySelectorAll('textarea[data-progress="text"]').forEach(function(t){
+    t.addEventListener('input', updateProgress);
+  });
+
+  /* ---------- 送出批改與成績單 ---------- */
+  var openItems = [
+    { id:'pre1', section:'1. 觀看前想一想', q:'Q1. 你每天生活中用過或看過哪些 AI？舉一個例子，它幫你做了什麼？' },
+    { id:'pre2', section:'1. 觀看前想一想', q:'Q2. 你猜 AI 進入醫院、農場、工廠、學校之後，哪一個工作最可能改變？為什麼？' },
+    { id:'dis1', section:'5. 觀看後討論', q:'Q1. 五個案例中，你最有興趣的是哪一個？為什麼？它解決了什麼問題？' },
+    { id:'dis2', section:'5. 觀看後討論', q:'Q2. 如果你是那個產業的工作者，你希望 AI 幫你做什麼？哪些事你想自己決定？' },
+    { id:'dis3', section:'5. 觀看後討論', q:'Q3. AI 幫忙時要注意什麼？你會怎麼檢查 AI 給的答案對不對？' }
+  ];
+
+  function escapeHtml(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function identityInfo(){
+    return {
+      cls: document.getElementById('stuClass').value.trim(),
+      seat: document.getElementById('stuSeat').value.trim(),
+      name: document.getElementById('stuName').value.trim()
+    };
+  }
+  function checkIdentity(actionWord){
+    var missing = [];
+    stuFields.forEach(function(f){
+      var el = document.getElementById(f.id);
+      if(!el.value.trim()){ missing.push(f.label); el.classList.add('missing'); }
+      else { el.classList.remove('missing'); }
+    });
+    if(missing.length){
+      setDownloadMsg('還沒填「' + missing.join('、') + '」，請先到學習單最上方填寫，再' + actionWord + '喔！', 'warn');
+      document.getElementById('studentCard').scrollIntoView({behavior:'smooth', block:'center'});
+      var firstMissing = stuFields.filter(function(f){ return !document.getElementById(f.id).value.trim(); })[0];
+      if(firstMissing) document.getElementById(firstMissing.id).focus({preventScroll:true});
+      return false;
+    }
+    return true;
+  }
+  function collectMissing(){
+    var missing = [];
+    domains.forEach(function(d, di){
+      ['ai','human'].forEach(function(kind){
+        var sel = document.getElementById('card-' + di + '-' + kind);
+        if(sel.value === '') missing.push('五大領域卡片「' + d.name + '」：' + d[kind].q);
+      });
+    });
+    domains.forEach(function(d, i){
+      var btn = leftBox.querySelector('[data-idx="' + i + '"]');
+      if(!(btn && btn.classList.contains('matched'))) missing.push('連連看：「' + d.name + '」尚未配對');
+    });
+    quiz.forEach(function(item, qi){
+      if(!form.querySelector('input[name="q' + qi + '"]:checked')) missing.push('小測驗第 ' + (qi+1) + ' 題尚未作答');
+    });
+    openItems.forEach(function(o){
+      if(document.getElementById(o.id).value.trim().length < 2)
+        missing.push(o.section + ' ' + o.q.split('。')[0] + '（開放題，教師批改）');
+    });
+    return missing;
+  }
+
+  function gradeAndShow(){
+    var info = identityInfo();
+    var details = [];   /* {group, title, right, student, correct, explainHtml, explainText[]} */
+    var cardRight = 0, quizRight = 0;
+
+    domains.forEach(function(d, di){
+      ['ai','human'].forEach(function(kind){
+        var part = d[kind];
+        var sel = document.getElementById('card-' + di + '-' + kind);
+        var answered = sel.value !== '';
+        var right = answered && +sel.value === part.answer;
+        if(right) cardRight++;
+        var fb = document.getElementById('fb-' + sel.id);
+        if(!right){
+          sel.className = answered ? 'wrong' : '';
+          fb.textContent = '正確答案：' + part.options[part.answer] + '。' + part.ok;
+          fb.className = 'feedback no';
+        }
+        details.push({ group:'五大領域卡片（每題 4 分，共 40 分）',
+          title:d.name + '｜' + d.caseName + ' — ' + part.q, right:right,
+          student: answered ? part.options[+sel.value] : '（未作答，計 0 分）',
+          correct: part.options[part.answer],
+          explainHtml:'<p><strong>講解：</strong>' + escapeHtml(part.ok) + '</p>',
+          explainText:['講解：' + part.ok] });
+      });
+    });
+
+    domains.forEach(function(d, i){
+      var btn = leftBox.querySelector('[data-idx="' + i + '"]');
+      var right = !!(btn && btn.classList.contains('matched'));
+      details.push({ group:'連連看（每題 6 分，共 30 分）',
+        title:'「' + d.name + '」配對的案例', right:right,
+        student: right ? d.caseName : '（尚未配對成功，計 0 分）',
+        correct: d.caseName,
+        explainHtml:'<p><strong>講解：</strong>' + escapeHtml(d.teacher) + '</p>',
+        explainText:['講解：' + d.teacher] });
+    });
+
+    quiz.forEach(function(item, qi){
+      var picked = form.querySelector('input[name="q' + qi + '"]:checked');
+      var chosen = picked ? +picked.value : -1;
+      var right = chosen === item.answer;
+      if(right) quizRight++;
+      item.options.forEach(function(_, oi){
+        var label = document.getElementById('opt-' + qi + '-' + oi);
+        label.classList.remove('right','missed');
+        if(oi === item.answer) label.classList.add('right');
+        else if(oi === chosen) label.classList.add('missed');
+      });
+      document.getElementById('explain-' + qi).classList.add('show');
+      details.push({ group:'小測驗（每題 5 分，共 30 分）',
+        title:'第 ' + (qi+1) + ' 題：' + item.q, right:right,
+        student: picked ? item.options[chosen] : '（未作答，計 0 分）',
+        correct: item.options[item.answer],
+        explainHtml:'<p><strong>一步一步想：</strong></p><ol>' +
+          item.steps.map(function(s){ return '<li>' + escapeHtml(s) + '</li>'; }).join('') + '</ol>',
+        explainText:['一步一步想：'].concat(item.steps.map(function(s, si){ return '  ' + (si+1) + '. ' + s; })) });
+    });
+    state.quizSubmitted = true;
+    state.quizScore = quizRight;
+    document.getElementById('scoreBig').textContent = quizRight + ' / ' + quiz.length + ' 題答對';
+    document.getElementById('scoreText').textContent = '小測驗已併入下方成績單批改，逐題講解在成績單裡。';
+    document.getElementById('scoreBox').classList.add('show');
+    document.getElementById('quizMsg').textContent = '';
+
+    var cardScore = cardRight * 4;
+    var matchScore = state.matched * 6;
+    var quizScorePts = quizRight * 5;
+    var total = cardScore + matchScore + quizScorePts;
+    var rightCount = cardRight + state.matched + quizRight;
+    var grade, comment;
+    if(total >= 90){ grade = 'A 優秀'; comment = '太棒了！你完全分辨得出 AI 輔助和 AI 取代，五大領域都掌握得很好。'; }
+    else if(total >= 80){ grade = 'B 良好'; comment = '做得很好！看看答錯題目的講解，就能更上一層樓。'; }
+    else if(total >= 70){ grade = 'C 尚可'; comment = '不錯的開始！把答錯的題目講解看一遍，再想想影片中的案例。'; }
+    else if(total >= 60){ grade = 'D 待加強'; comment = '已經抓住一部分重點了，慢慢看每題講解，你會越來越清楚。'; }
+    else { grade = 'E 需要再練習'; comment = '沒關係，錯誤是最好的老師。看完講解、重看一次影片案例，再重新作答試試看！'; }
+
+    var now = new Date();
+    var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+    var stamp = now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate()) +
+      ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+
+    state.graded = true;
+    state.gradeResult = {
+      info:info, stamp:stamp, total:total, grade:grade, comment:comment,
+      cardRight:cardRight, cardScore:cardScore, matchRight:state.matched, matchScore:matchScore,
+      quizRight:quizRight, quizScorePts:quizScorePts, rightCount:rightCount, details:details
+    };
+
+    /* 成績單 HTML */
+    var html = '<div class="report-head"><h3>成績單</h3>' +
+      '<p class="who">' + escapeHtml(info.cls) + '　座號 ' + escapeHtml(info.seat) + '　' + escapeHtml(info.name) +
+      '　・　送出時間 ' + stamp + '</p>' +
+      '<p class="report-total">' + total + ' <small>/ 100 分</small></p>' +
+      '<p class="report-grade">等第：' + grade + '　・　客觀題答對 ' + rightCount + ' / 21 題</p>' +
+      '<p class="report-note">' + escapeHtml(comment) + '</p>' +
+      '<p class="report-note">本分數為客觀題（卡片＋連連看＋小測驗）換算 100 分；觀看前與討論共 5 題開放題不自動給分，列為「教師批改」，待老師評分與評語。</p></div>';
+    html += '<div class="report-body"><h4>各區得分</h4><table class="score-table">' +
+      '<tr><th>項目</th><th>答對題數</th><th class="num">得分 / 滿分</th></tr>' +
+      '<tr><td>五大領域卡片（每題 4 分）</td><td>' + cardRight + ' / 10 題</td><td class="num">' + cardScore + ' / 40</td></tr>' +
+      '<tr><td>連連看（每題 6 分）</td><td>' + state.matched + ' / 5 題</td><td class="num">' + matchScore + ' / 30</td></tr>' +
+      '<tr><td>小測驗（每題 5 分）</td><td>' + quizRight + ' / 6 題</td><td class="num">' + quizScorePts + ' / 30</td></tr>' +
+      '<tr><td><strong>客觀題總分</strong></td><td><strong>' + rightCount + ' / 21 題</strong></td><td class="num"><strong>' + total + ' / 100</strong></td></tr>' +
+      '<tr><td>開放題（觀看前 2 題＋討論 3 題）</td><td colspan="2"><span class="teacher-tag">教師批改</span> 待老師評分，不計入 100 分</td></tr>' +
+      '</table>';
+
+    var lastGroup = '';
+    details.forEach(function(d){
+      if(d.group !== lastGroup){ html += '<h4>逐題批改：' + escapeHtml(d.group) + '</h4>'; lastGroup = d.group; }
+      html += '<div class="detail-item ' + (d.right ? 'is-right' : 'is-wrong') + '">' +
+        '<p class="verdict">' + (d.right ? '✓ 答對' : '✗ 答錯') + '　' + escapeHtml(d.title) + '</p>' +
+        '<p>你的答案：' + escapeHtml(d.student) + '</p>' +
+        '<p>正確答案：<strong>' + escapeHtml(d.correct) + '</strong></p>' +
+        d.explainHtml + '</div>';
+    });
+
+    html += '<h4>開放題：教師批改（不自動給分）</h4>';
+    openItems.forEach(function(o){
+      var ans = document.getElementById(o.id).value.trim();
+      html += '<div class="detail-item"><p><span class="teacher-tag">教師批改</span> <strong>' +
+        escapeHtml(o.section) + ' ' + escapeHtml(o.q) + '</strong></p>' +
+        '<p>你的作答：' + (ans ? escapeHtml(ans) : '（未填寫）') + '</p>' +
+        '<p>本題由老師批改，請等待老師評分與評語。</p></div>';
+    });
+
+    html += '<div class="submit-row">' +
+      '<button type="button" class="primary-btn download-btn">下載作答檔案（含成績單）</button>' +
+      '<button type="button" class="ghost-btn" id="reAnswer">重新作答（清除重來）</button></div>' +
+      '<p class="hint">下載的檔案包含全部作答與這份成績單，檔名含班級、座號、姓名，請交給老師。</p></div>';
+
+    var report = document.getElementById('report');
+    report.innerHTML = html;
+    report.classList.add('show');
+    report.querySelector('.download-btn').addEventListener('click', downloadAnswers);
+    report.querySelector('#reAnswer').addEventListener('click', resetAllAnswers);
+
+    lockAnswers(true);
+    document.getElementById('confirmPanel').classList.remove('show');
+    setDownloadMsg('批改完成！你的客觀題總分是 ' + total + ' / 100 分（' + grade + '），請看下方成績單，再下載作答檔案交給老師。', 'ok');
+    updateProgress();
+    setTimeout(function(){ report.scrollIntoView({behavior:'smooth', block:'start'}); }, 60);
+  }
+
+  function lockAnswers(lock){
+    document.body.classList.toggle('locked', lock);
+    document.querySelectorAll('textarea, #cardGrid select, #quizForm input[type="radio"]').forEach(function(el){
+      el.disabled = lock;
+    });
+    stuFields.forEach(function(f){ document.getElementById(f.id).disabled = lock; });
+    document.querySelectorAll('.match-btn').forEach(function(b){ b.disabled = lock; });
+    document.getElementById('matchReset').disabled = lock;
+    document.getElementById('quizSubmit').disabled = lock;
+    document.querySelectorAll('.submit-btn').forEach(function(b){
+      b.disabled = lock;
+      b.textContent = lock ? '已送出批改' : '送出批改';
+    });
+  }
+
+  function requestSubmit(){
+    if(state.graded) return;
+    if(!checkIdentity('送出批改')) return;
+    var missing = collectMissing();
+    if(missing.length){
+      var list = document.getElementById('missingList');
+      list.innerHTML = missing.map(function(m){ return '<li>' + escapeHtml(m) + '</li>'; }).join('');
+      var panel = document.getElementById('confirmPanel');
+      panel.classList.add('show');
+      panel.scrollIntoView({behavior:'smooth', block:'center'});
+      document.getElementById('confirmBack').focus({preventScroll:true});
+      return;
+    }
+    gradeAndShow();
+  }
+  document.querySelectorAll('.submit-btn').forEach(function(btn){
+    btn.addEventListener('click', requestSubmit);
+  });
+  document.getElementById('confirmBack').addEventListener('click', function(){
+    document.getElementById('confirmPanel').classList.remove('show');
+    setDownloadMsg('好，回去把沒寫完的題目補齊，再按「送出批改」。', '');
+  });
+  document.getElementById('confirmSend').addEventListener('click', function(){
+    document.getElementById('confirmPanel').classList.remove('show');
+    gradeAndShow();
+  });
+
+  /* ---------- 下載作答檔案 ---------- */
+  var stuFields = [
+    { id:'stuClass', label:'班級' },
+    { id:'stuSeat', label:'座號' },
+    { id:'stuName', label:'姓名' }
+  ];
+  stuFields.forEach(function(f){
+    document.getElementById(f.id).addEventListener('input', function(e){
+      if(e.target.value.trim()) e.target.classList.remove('missing');
+    });
+  });
+
+  function setDownloadMsg(text, kind){
+    document.querySelectorAll('.download-msg').forEach(function(m){
+      m.textContent = text;
+      m.className = 'download-msg' + (kind ? ' ' + kind : '');
+    });
+  }
+  function textAnswer(id){
+    var v = document.getElementById(id).value.trim();
+    return v ? v : '（未填寫）';
+  }
+  function buildAnswerText(info){
+    var lines = [];
+    var now = new Date();
+    var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+    var stamp = now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate()) +
+      ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+    var pct = Math.round(countDone() / TOTAL * 100);
+
+    lines.push('AI 融入產業互動學習單 — 學生作答');
+    lines.push('========================================');
+    lines.push('班級：' + info.cls);
+    lines.push('座號：' + info.seat);
+    lines.push('姓名：' + info.name);
+    lines.push('下載時間：' + stamp);
+    lines.push('完成進度：' + pct + '%');
+    lines.push('配合影片：《【TAIWAN AI RAP】2025亮點成果完整版｜五大領域AI應用全紀錄》');
+    lines.push('');
+    if(state.graded && state.gradeResult){
+      var g = state.gradeResult;
+      lines.push('【成績單】');
+      lines.push('送出批改時間：' + g.stamp);
+      lines.push('客觀題總分：' + g.total + ' / 100 分（等第：' + g.grade + '，答對 ' + g.rightCount + ' / 21 題）');
+      lines.push('評語：' + g.comment);
+      lines.push('五大領域卡片：' + g.cardScore + ' / 40 分（答對 ' + g.cardRight + ' / 10 題，每題 4 分）');
+      lines.push('連連看：' + g.matchScore + ' / 30 分（答對 ' + g.matchRight + ' / 5 題，每題 6 分）');
+      lines.push('小測驗：' + g.quizScorePts + ' / 30 分（答對 ' + g.quizRight + ' / 6 題，每題 5 分）');
+      lines.push('開放題（觀看前 2 題＋討論 3 題）：教師批改，待老師評分，不計入 100 分。');
+      lines.push('（逐題批改與講解見檔案最後的「成績單逐題批改」）');
+      lines.push('');
+    } else {
+      lines.push('【成績單】尚未送出批改。');
+      lines.push('');
+    }
+
+    lines.push('【1. 觀看前想一想】');
+    lines.push('Q1. 你每天生活中用過或看過哪些 AI？舉一個例子，它幫你做了什麼？');
+    lines.push('答：' + textAnswer('pre1'));
+    lines.push('');
+    lines.push('Q2. 你猜 AI 進入醫院、農場、工廠、學校之後，哪一個工作最可能改變？為什麼？');
+    lines.push('答：' + textAnswer('pre2'));
+    lines.push('');
+
+    lines.push('【2. 五大領域卡片】');
+    domains.forEach(function(d, di){
+      lines.push('■ ' + d.name + '｜' + d.caseName);
+      ['ai','human'].forEach(function(kind){
+        var part = d[kind];
+        var sel = document.getElementById('card-' + di + '-' + kind);
+        if(sel.value === ''){
+          lines.push('  ' + part.q + '（未選擇）');
+        } else {
+          var chosen = part.options[+sel.value];
+          var mark = (+sel.value === part.answer) ? '✓ 答對' : '✗ 答錯（正確答案：' + part.options[part.answer] + '）';
+          lines.push('  ' + part.q + chosen + '　' + mark);
+        }
+      });
+    });
+    lines.push('');
+
+    lines.push('【3. 連連看：產業 ↔ 案例】');
+    lines.push('已配對：' + state.matched + ' / 5');
+    domains.forEach(function(d, i){
+      var btn = leftBox.querySelector('[data-idx="' + i + '"]');
+      var done = btn && btn.classList.contains('matched');
+      lines.push('  ' + d.name + ' ↔ ' + d.caseName + '：' + (done ? '✓ 配對正確' : '尚未配對'));
+    });
+    lines.push('');
+
+    lines.push('【4. 小測驗：AI 是輔助還是取代？】');
+    var answered = 0, correctNow = 0;
+    quiz.forEach(function(item, qi){
+      var picked = form.querySelector('input[name="q' + qi + '"]:checked');
+      lines.push('第 ' + (qi+1) + ' 題：' + item.q);
+      if(!picked){
+        lines.push('  學生答案：（未作答）');
+      } else {
+        answered++;
+        var chosen = +picked.value;
+        if(chosen === item.answer) correctNow++;
+        lines.push('  學生答案：' + item.options[chosen] + '　' + (chosen === item.answer ? '✓ 答對' : '✗ 答錯'));
+      }
+      lines.push('  正確答案：' + item.options[item.answer]);
+    });
+    if(state.quizSubmitted){
+      lines.push('小測驗分數：' + state.quizScore + ' / ' + quiz.length + ' 題答對（已送出）');
+    } else {
+      lines.push('小測驗分數：尚未按「送出看分數」（已作答 ' + answered + ' / ' + quiz.length + ' 題，其中答對 ' + correctNow + ' 題）');
+    }
+    lines.push('');
+
+    lines.push('【5. 觀看後討論】');
+    lines.push('Q1. 五個案例中，你最有興趣的是哪一個？為什麼？它解決了什麼問題？');
+    lines.push('答：' + textAnswer('dis1'));
+    lines.push('');
+    lines.push('Q2. 如果你是那個產業的工作者，你希望 AI 幫你做什麼？哪些事你想自己決定？');
+    lines.push('答：' + textAnswer('dis2'));
+    lines.push('');
+    lines.push('Q3. AI 幫忙時要注意什麼？你會怎麼檢查 AI 給的答案對不對？');
+    lines.push('答：' + textAnswer('dis3'));
+    lines.push('');
+    if(state.graded && state.gradeResult){
+      var gr = state.gradeResult;
+      lines.push('【成績單逐題批改】客觀題總分 ' + gr.total + ' / 100 分（' + gr.grade + '）');
+      var lastG = '';
+      gr.details.forEach(function(d){
+        if(d.group !== lastG){ lines.push(''); lines.push('■ ' + d.group); lastG = d.group; }
+        lines.push((d.right ? '✓ 答對' : '✗ 答錯') + '　' + d.title);
+        lines.push('  你的答案：' + d.student);
+        lines.push('  正確答案：' + d.correct);
+        d.explainText.forEach(function(t){ lines.push('  ' + t); });
+      });
+      lines.push('');
+      lines.push('■ 開放題：教師批改（不自動給分，待老師評分）');
+      openItems.forEach(function(o){
+        lines.push('【教師批改】' + o.section + ' ' + o.q);
+        lines.push('  學生作答：' + textAnswer(o.id));
+        lines.push('  （本題由老師批改，待老師評分與評語。）');
+      });
+      lines.push('');
+    }
+    lines.push('========================================');
+    lines.push('（檔案結束）');
+    return lines.join('\r\n');
+  }
+
+  function downloadAnswers(){
+    if(!checkIdentity('下載作答檔案')) return;
+    if(!state.graded){
+      setDownloadMsg('請先按「送出批改」完成批改、看過成績單，再下載作答檔案（檔案會包含成績單）喔！', 'warn');
+      document.getElementById('download').scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+    var info = identityInfo();
+    var content = buildAnswerText(info);
+    var safe = function(s){ return s.replace(/[\\\/:*?"<>|]/g, '').replace(/\s+/g, ''); };
+    var filename = 'AI融入產業學習單_' + safe(info.cls) + '_' + safe(info.seat) + '號_' + safe(info.name) + '.txt';
+    var blob = new Blob(['\ufeff' + content], { type:'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    setDownloadMsg('已下載「' + filename + '」（含成績單：' + state.gradeResult.total + ' / 100 分），請把這個檔案交給老師。', 'ok');
+  }
+  document.querySelectorAll('.download-btn').forEach(function(btn){
+    btn.addEventListener('click', downloadAnswers);
+  });
+
+  /* ---------- 重新開始 ---------- */
+  function resetAllAnswers(){
+    state.graded = false; state.gradeResult = null;
+    var report = document.getElementById('report');
+    report.classList.remove('show'); report.innerHTML = '';
+    document.getElementById('confirmPanel').classList.remove('show');
+    lockAnswers(false);
+    document.querySelectorAll('textarea').forEach(function(t){ t.value = ''; });
+    document.querySelectorAll('#cardGrid select').forEach(function(s){ s.value = ''; s.className = ''; });
+    document.querySelectorAll('.feedback').forEach(function(f){ f.textContent = ''; f.className = 'feedback'; });
+    state.cardCorrect = {}; state.quizAnswered = {}; state.quizSubmitted = false; state.quizScore = null;
+    stuFields.forEach(function(f){
+      var el = document.getElementById(f.id);
+      el.value = ''; el.classList.remove('missing');
+    });
+    setDownloadMsg('', '');
+    form.querySelectorAll('input[type="radio"]').forEach(function(r){ r.checked = false; });
+    form.querySelectorAll('.opt').forEach(function(o){ o.classList.remove('right','missed'); });
+    form.querySelectorAll('.explain').forEach(function(x){ x.classList.remove('show'); });
+    document.getElementById('scoreBox').classList.remove('show');
+    document.getElementById('quizMsg').textContent = '';
+    buildMatch();
+    updateProgress();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  document.getElementById('resetAll').addEventListener('click', resetAllAnswers);
+
+  updateProgress();
+})();
+</script>
+
+<!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->
+<script src="config.js"></script>
+<script>
+(function(){
+  var WORKSHEET_NAME = "AI 融入產業互動學習單";
+  var lastSignature = "";
+  function val(ids){
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el && el.value) return String(el.value).trim();
+    }
+    return "";
+  }
+  function scoreText(){
+    var ids = ["total-score","scoreBig"];
+    for (var i=0;i<ids.length;i++){
+      var el = document.getElementById(ids[i]);
+      if (el){
+        var t = (el.innerText || el.textContent || "").trim();
+        var m = t.match(/(\d+(?:\.\d+)?)/);
+        // 成績區必須是看得見的（送出批改後才顯示）
+        var box = el, visible = true;
+        while (box && box !== document.body){
+          var s = window.getComputedStyle(box);
+          if (s.display === "none" || s.visibility === "hidden"){ visible = false; break; }
+          box = box.parentElement;
+        }
+        if (m && visible) return m[1];
+      }
+    }
+    return "";
+  }
+  function collectAnswers(){
+    var parts = [];
+    // 已勾選的選項
+    var checked = document.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked");
+    checked.forEach(function(el){
+      var lab = el.closest("label");
+      var txt = lab ? lab.innerText.trim().replace(/\s+/g," ") : el.value;
+      parts.push((el.name || el.id || "選項") + "：" + txt);
+    });
+    // 下拉選單（連連看等）
+    document.querySelectorAll("select").forEach(function(el){
+      if (el.value) parts.push((el.id || el.name || "選單") + "：" + el.options[el.selectedIndex].text.trim());
+    });
+    // 文字作答（排除班級/座號/姓名欄）
+    var skip = {cls:1,seat:1,name:1,classInput:1,seatInput:1,nameInput:1,stuClass:1,stuSeat:1,stuName:1};
+    document.querySelectorAll("textarea, input[type=text], input[type=number]").forEach(function(el){
+      if (skip[el.id]) return;
+      if (el.value && String(el.value).trim())
+        parts.push((el.id || el.name || "填答") + "：" + String(el.value).trim());
+    });
+    // 成績單文字（逐題對錯與講解）
+    var rep = document.getElementById("report") || document.getElementById("scoreBox");
+    if (rep && rep.innerText) parts.push("【成績單】\n" + rep.innerText.trim().slice(0, 6000));
+    return parts.join("\n");
+  }
+  function trySend(){
+    var url = (window.WORKSHEET_CONFIG && window.WORKSHEET_CONFIG.appsScriptUrl) || "";
+    if (!url) return; // 老師尚未填入 Apps Script 網址：不報錯，學生照常看分數
+    var score = scoreText();
+    if (score === "") return;
+    var payload = {
+      worksheet: WORKSHEET_NAME,
+      className: val(["cls","classInput","stuClass"]),
+      seat: val(["seat","seatInput","stuSeat"]),
+      studentName: val(["name","nameInput","stuName"]),
+      score: score,
+      answers: collectAnswers(),
+      submittedAt: new Date().toISOString()
+    };
+    if (!payload.studentName) return;
+    var sig = payload.className + "|" + payload.seat + "|" + payload.studentName + "|" + payload.score + "|" + payload.answers.length;
+    if (sig === lastSignature) return; // 同一次送出只記錄一筆；重新作答再送出會再記錄
+    lastSignature = sig;
+    try {
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).catch(function(){});
+    } catch(e) {}
+  }
+  // 送出批改後成績會出現在畫面上：用 MutationObserver + 點擊後延遲檢查雙保險
+  var timer = null;
+  function schedule(){ clearTimeout(timer); timer = setTimeout(trySend, 600); }
+  document.addEventListener("click", schedule, true);
+  if (window.MutationObserver){
+    new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+})();
+</script>
+
+</body>
+</html>
