@@ -149,7 +149,7 @@ footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
   <!-- 身分 -->
   <section class="card" id="idCard">
     <h2>先填你的資料</h2>
-    <p class="sub">班級、座號、姓名都要填，成績單和下載檔案會用這三項。</p>
+    <p class="sub">班級、座號、姓名都要填，成績單會用這三項。</p>
     <div class="id-grid">
       <div class="field"><label for="cls">班級 <span class="req">＊必填</span></label><input id="cls" type="text" placeholder="例：801" autocomplete="off"></div>
       <div class="field"><label for="seat">座號 <span class="req">＊必填</span></label><input id="seat" type="text" inputmode="numeric" placeholder="例：05" autocomplete="off"></div>
@@ -226,10 +226,9 @@ footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
 
   <div class="actions">
     <button class="btn primary" id="submitBtn" type="button">送出批改，看成績單</button>
-    <button class="btn secondary" id="downloadBtn" type="button" disabled>下載作答與成績檔案</button>
     <button class="btn secondary" id="retryBtn" type="button">重新作答（重新隨機出題）</button>
   </div>
-  <p class="sub" style="margin-top:10px">下載檔案會包含你的班級、座號、姓名、這一次實際抽到的每一題與選項內容、你的作答和成績單；檔名也會帶上這三項，方便老師收檔案。按「重新作答」會保留班級、座號、姓名，清空作答並重新隨機抽題、洗牌選項。</p>
+  <p class="sub" style="margin-top:10px">按「重新作答」會保留班級、座號、姓名，清空作答並重新隨機抽題、洗牌選項。</p>
 
   <!-- 成績單 -->
   <section class="card" id="report" aria-live="polite"></section>
@@ -393,7 +392,6 @@ function initRound(){
   ["cls","seat","name","disc1","disc2"].forEach(function(id){$(id).readOnly=false;});
   var rep=$("report"); rep.className="card"; rep.innerHTML="";
   $("submitBtn").disabled=false; $("submitBtn").textContent="送出批改，看成績單";
-  $("downloadBtn").disabled=true;
   hideNotice(); updateBall(); updateProgress();
 }
 
@@ -471,7 +469,7 @@ function doGrade(){
   MATCH.forEach(function(item,i){
     var mine=matchSel[i], ok=mine===item.a;
     if(ok)bScore+=4;
-    bRows.push({q:item.q,mine:mine,ans:item.a,ok:ok,why:item.why,optsVals:item.opts.map(function(o){return o.value;})});
+    bRows.push({q:item.q,mine:mine,ans:item.a,ok:ok,why:item.why});
   });
   /* C */
   var cScore=0,cRows=[];
@@ -484,7 +482,7 @@ function doGrade(){
   var g=gradeOf(total);
   reportData={cls:$("cls").value.trim(),seat:$("seat").value.trim(),name:$("name").value.trim(),
     aScore:aScore,bScore:bScore,cScore:cScore,total:total,grade:g[0],msg:g[1],
-    aPicked:aPicked,aCorrect:aCorrect,aShown:BALL.map(function(x){return x.t;}),bRows:bRows,cRows:cRows,
+    aPicked:aPicked,aCorrect:aCorrect,bRows:bRows,cRows:cRows,
     disc1:$("disc1").value.trim(),disc2:$("disc2").value.trim()};
 
   var supLabel="監督式（有標籤答案）",unsupLabel="非監督式（無標籤）";
@@ -522,13 +520,10 @@ function doGrade(){
       +"<p><strong>討論 1（珍珠奶茶通關密碼）：</strong>"+esc(reportData.disc1||"（未作答）")+"</p>"
       +"<p><strong>討論 2（標籤貼錯的後果）：</strong>"+esc(reportData.disc2||"（未作答）")+"</p></div>";
 
-  html+='<div class="actions"><button class="btn primary" type="button" id="dlInReport">下載作答與成績檔案</button>'
-      +'<button class="btn secondary" type="button" id="retryInReport">重新作答（重新隨機出題）</button></div>';
+  html+='<div class="actions"><button class="btn primary" type="button" id="retryInReport">重新作答（重新隨機出題）</button></div>';
 
   var rep=$("report"); rep.innerHTML=html; rep.className="card show";
-  $("dlInReport").addEventListener("click",downloadFile);
   $("retryInReport").addEventListener("click",retryRound);
-  $("downloadBtn").disabled=false;
   $("submitBtn").disabled=true; $("submitBtn").textContent="已送出批改";
   /* 鎖定作答區 */
   var lock=document.querySelectorAll(".chip,.opt");
@@ -537,59 +532,6 @@ function doGrade(){
   updateProgress();
   rep.scrollIntoView({behavior:"smooth"});
 }
-
-/* ---------- 下載 ---------- */
-function safe(s){return s.replace(/[\\/:*?"<>|\s]+/g,"_");}
-function downloadFile(){
-  if(!reportData){showNotice("warnbox","請先送出批改，成績單出來後就能下載含成績的檔案。");return;}
-  var r=reportData,supLabel="監督式（有標籤答案）",unsupLabel="非監督式（無標籤）";
-  var lines=[];
-  lines.push("2-3 芝麻開門—通關密碼 互動學習單");
-  lines.push("班級："+r.cls+"　座號："+r.seat+"　姓名："+r.name);
-  lines.push("");
-  lines.push("===== 成績單（滿分 100 分）=====");
-  lines.push("總分："+r.total+" 分　等第："+r.grade);
-  lines.push("活動一 籃球通關密碼："+r.aScore+" / 20 分");
-  lines.push("活動二 標籤判斷配對："+r.bScore+" / 32 分");
-  lines.push("小測驗 6 題："+r.cScore+" / 48 分");
-  lines.push("討論題：教師批改（不計入 100 分）");
-  lines.push("");
-  lines.push("===== 活動一：籃球通關密碼 =====");
-  lines.push("本次關鍵字選項（隨機排列）："+r.aShown.join("、"));
-  lines.push("我選的關鍵字："+(r.aPicked.length?r.aPicked.join("、"):"（未選）"));
-  lines.push("正確關鍵字："+r.aCorrect.join("、"));
-  lines.push("");
-  lines.push("===== 活動二：標籤判斷配對 =====");
-  r.bRows.forEach(function(row,i){
-    lines.push((i+1)+". "+row.q);
-    lines.push("   本次選項順序："+row.optsVals.map(function(v){return v==="sup"?supLabel:unsupLabel;}).join("／"));
-    lines.push("   我的答案："+(row.mine?(row.mine==="sup"?supLabel:unsupLabel):"（未作答）")
-      +"｜正確答案："+(row.ans==="sup"?supLabel:unsupLabel)+"｜"+(row.ok?"✔ 答對":"✘ 答錯"));
-    lines.push("   講解："+row.why);
-  });
-  lines.push("");
-  lines.push("===== 小測驗 6 題 =====");
-  r.cRows.forEach(function(row,i){
-    lines.push((i+1)+". "+row.q);
-    lines.push("   本次選項："+row.opts.map(function(t,k){return "ABCD"[k]+"．"+t;}).join("　"));
-    lines.push("   我的答案："+(row.mine===undefined?"（未作答）":"ABCD"[row.mine]+"．"+row.opts[row.mine])
-      +"｜正確答案："+"ABCD"[row.ans]+"．"+row.opts[row.ans]+"｜"+(row.ok?"✔ 答對":"✘ 答錯"));
-    lines.push("   講解："+row.why);
-  });
-  lines.push("");
-  lines.push("===== 討論題（教師批改）=====");
-  lines.push("討論 1（幫珍珠奶茶想通關密碼）：");
-  lines.push(r.disc1||"（未作答）");
-  lines.push("討論 2（標籤貼錯的後果）：");
-  lines.push(r.disc2||"（未作答）");
-  var blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/plain;charset=utf-8"});
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download="2-3芝麻開門通關密碼_"+safe(r.cls)+"班_"+safe(r.seat)+"號_"+safe(r.name)+".txt";
-  document.body.appendChild(a); a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
-}
-$("downloadBtn").addEventListener("click",downloadFile);
 
 /* ---------- 重新作答：保留身分，重新隨機抽題洗牌 ---------- */
 function retryRound(){

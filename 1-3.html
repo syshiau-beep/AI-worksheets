@@ -68,14 +68,12 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(124,58,237,.35);b
 .matchrow .left{font-weight:800;font-size:20px}
 .matchrow select{margin:0}
 textarea{min-height:130px;resize:vertical}
-.actions{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin:22px 0}
+.actions{display:grid;grid-template-columns:1fr;gap:14px;margin:22px 0}
 @media(max-width:640px){.actions{grid-template-columns:1fr}}
 button{font:inherit;font-weight:900;font-size:21px;border:0;border-radius:16px;padding:16px 18px;min-height:60px;cursor:pointer}
 .btn-submit{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;box-shadow:var(--shadow)}
-.btn-download{background:var(--card);color:var(--purple);border:3px solid var(--purple)}
 .btn-reshuffle{width:100%;background:var(--soft2);color:var(--purple);border:3px dashed var(--purple);margin:22px 0 0}
 .btn-reshuffle:hover{background:var(--soft)}
-@media(prefers-color-scheme:dark){.btn-download{color:#d6b8ff}}
 button:disabled{opacity:.55;cursor:not-allowed}
 .notice{display:none;border-radius:14px;padding:14px 16px;margin:14px 0;font-weight:700}
 .notice.show{display:block}
@@ -118,7 +116,7 @@ footer{text-align:center;color:var(--muted);font-size:16px;margin-top:26px}
 
 <section class="card" id="identityCard">
   <h2>先填你的資料</h2>
-  <p class="lead">三格都要填，成績單和下載檔案會用這些資料。</p>
+  <p class="lead">三格都要填，成績單會用這些資料。</p>
   <div class="identity">
     <label class="field">班級 <span class="req">*</span><input type="text" id="cls" placeholder="例：804" autocomplete="off"></label>
     <label class="field">座號 <span class="req">*</span><input type="text" id="seat" placeholder="例：12" inputmode="numeric" autocomplete="off"></label>
@@ -174,9 +172,7 @@ footer{text-align:center;color:var(--muted);font-size:16px;margin-top:26px}
 <button class="btn-reshuffle" id="reshuffleBtn" type="button">換一組題目（重新隨機作答）</button>
 <div class="actions">
   <button class="btn-submit" id="submitBtn" type="button">送出批改</button>
-  <button class="btn-download" id="downloadBtn" type="button">下載作答檔案</button>
 </div>
-<p style="text-align:center"><small>下載檔案包含你的作答內容與成績，檔名會有班級、座號、姓名。請先送出批改，再下載。</small></p>
 
 <section class="card" id="result" aria-live="polite"></section>
 
@@ -395,51 +391,11 @@ function grade(){
     +"<h3>逐題批改與講解</h3>"+reviews
     +"<h3>五、討論題（教師批改）</h3>"
     +DISC.map(function(it,i){return '<div class="review teacher"><p class="tag">教師批改</p><p><b>'+(i+1)+". "+esc(it.q)+"</b></p><p>"+esc([d1,d2][i]||"（未作答）")+"</p></div>"}).join("")
-    +'<p style="text-align:center"><b>記得按「下載作答檔案」，把檔案交給老師。</b></p>'
     +'<button class="btn-reshuffle" id="againBtn" type="button" style="margin:8px 0 0">重新作答（換一組隨機題目）</button>';
   $("result").className="card show";
   $("againBtn").addEventListener("click",reshuffleQuiz);
   $("result").scrollIntoView({behavior:"smooth"});
   updateProgress();
-}
-
-function sanitize(s){return s.replace(/[\\\/:*?"<>|\s]+/g,"_")}
-function download(){
-  if(!graded){showNotice("請先按「送出批改」，批改完成後再下載，檔案裡才會有成績。","warn");return}
-  hideNotice();
-  var lines=[];
-  lines.push("1-3 人工智慧與機器學習互動學習單");
-  lines.push("配合影片：10分鐘看懂AI：AI、ML、DL別混為一談");
-  lines.push("班級："+graded.cls+"　座號："+graded.seat+"　姓名："+graded.name);
-  lines.push("（本次為隨機題組，以下記錄實際抽到的題目與選項順序）");
-  lines.push("");
-  lines.push("【成績單】總分："+graded.total+" / 100　等第："+graded.gradeText);
-  graded.sections.forEach(function(s){lines.push(s.title+"："+s.score+" / "+s.full)});
-  lines.push("五、討論題：教師批改（不計入 100 分）");
-  lines.push("");
-  graded.snapshot.forEach(function(sec){
-    lines.push("【"+sec.title+"】");
-    sec.items.forEach(function(it,i){
-      var ok=it.val===it.ans;
-      lines.push((i+1)+". "+it.q);
-      var ot=optionsText(sec,it);
-      if(ot)lines.push("   本次選項順序："+ot);
-      lines.push("   我的答案："+answerText(sec,it,it.val)+"　"+(ok?"✓ 答對（"+sec.each+" 分）":"✕ 答錯（0 分），正確答案："+answerText(sec,it,it.ans)));
-      lines.push("   講解："+it.why);
-    });
-    lines.push("");
-  });
-  lines.push("【五、討論題（教師批改）】");
-  graded.discQs.forEach(function(q,i){
-    lines.push((i+1)+". "+q);
-    lines.push("   我的回答："+(graded.disc[i]||"（未作答）"));
-  });
-  var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/plain;charset=utf-8"});
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download=sanitize(graded.cls)+"_"+sanitize(graded.seat)+"_"+sanitize(graded.name)+"_1-3人工智慧與機器學習學習單.txt";
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 
 function reshuffleQuiz(){
@@ -450,7 +406,6 @@ setupQuiz();
 document.addEventListener("input",function(){grade.confirmed=false;updateProgress()});
 document.addEventListener("change",updateProgress);
 $("submitBtn").addEventListener("click",grade);
-$("downloadBtn").addEventListener("click",download);
 $("reshuffleBtn").addEventListener("click",reshuffleQuiz);
 </script>
 

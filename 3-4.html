@@ -224,7 +224,7 @@
   <!-- student info -->
   <section class="card" id="infoCard">
     <h2>學生資料</h2>
-    <p class="lead">三欄都要填寫，成績單和下載檔案會用到。提醒：每次開啟本頁，題目、選項順序和座標圖都會重新隨機產生，每位同學拿到的版本可能不一樣。</p>
+    <p class="lead">三欄都要填寫，成績單會用到。提醒：每次開啟本頁，題目、選項順序和座標圖都會重新隨機產生，每位同學拿到的版本可能不一樣。</p>
     <div class="info-grid">
       <div class="field">
         <label for="cls">班級 <span class="req">＊必填</span></label>
@@ -339,8 +339,6 @@
     <p class="lead">逐題檢討：答錯的題目看一下講解，想想自己卡在哪一步。討論題由老師批改，不計入這 100 分。</p>
     <div id="reviewList"></div>
     <div class="dl-zone">
-      <button type="button" class="big-btn" id="downloadBtn">⬇ 下載作答與成績檔</button>
-      <p class="lead" style="margin-top:12px">下載後把檔案交給老師，檔名會包含你的班級、座號、姓名。</p>
       <button type="button" class="ghost-btn" id="redoBtn">↻ 重新作答（換一組隨機題目）</button>
       <p class="lead" style="margin-top:12px">重新作答會換上新的座標圖、題目和選項順序，班級、座號、姓名會保留。</p>
     </div>
@@ -868,19 +866,6 @@
   $("redoBtn").addEventListener("click",function(){
     initWorksheet();
     window.scrollTo({top:0,behavior:"smooth"});
-  });
-
-  $("downloadBtn").addEventListener("click",function(){
-    if(!lastReportText) return;
-    var cls=$("cls").value.trim(), seat=$("seat").value.trim(), sname=$("sname").value.trim();
-    var fname=("3-4KNN分類器學習單_"+cls+"_"+seat+"號_"+sname+".txt")
-      .replace(/[\\\/:*?"<>|\s]+/g,"_");
-    var blob=new Blob(["\ufeff"+lastReportText],{type:"text/plain;charset=utf-8"});
-    var url=URL.createObjectURL(blob);
-    var a=document.createElement("a");
-    a.href=url; a.download=fname;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); },2000);
   });
 
   initWorksheet();

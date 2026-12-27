@@ -104,8 +104,6 @@ input.invalid,select.invalid{border-color:var(--bad)}
 .actions{display:grid;gap:12px;margin-top:24px}
 button{font:inherit;font-weight:900;border-radius:16px;cursor:pointer;min-height:58px;padding:14px 20px;font-size:19px}
 .btn-submit{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border:none;box-shadow:var(--shadow)}
-.btn-download{background:var(--card);color:var(--purple);border:2.5px solid var(--purple)}
-.btn-download:disabled{opacity:.45;cursor:not-allowed}
 .btn-ghost{background:transparent;color:var(--muted);border:2px solid var(--line);font-size:17px;min-height:50px}
 button:active{transform:scale(.99)}
 .hint{text-align:center;color:var(--muted);font-size:15.5px;margin:0}
@@ -233,8 +231,6 @@ footer{text-align:center;color:var(--muted);font-size:15px;margin:26px 0 6px}
 
   <div class="actions">
     <button type="button" class="btn-submit" id="submit-btn">送出批改</button>
-    <button type="button" class="btn-download" id="download-btn" disabled>下載作答檔案（含成績單）</button>
-    <p class="hint" id="download-hint">送出批改後，就能下載你的作答與成績檔案，交給老師。</p>
     <button type="button" class="btn-ghost" id="retry-btn" style="display:none">重新作答（換一組新題目）</button>
   </div>
 
@@ -251,7 +247,7 @@ footer{text-align:center;color:var(--muted);font-size:15px;margin:26px 0 6px}
       <div><div class="b-name">判斷題</div><div class="b-score" id="score-tf">0</div><div class="b-full">滿分 15 分</div></div>
       <div><div class="b-name">小測驗</div><div class="b-score" id="score-quiz">0</div><div class="b-full">滿分 60 分</div></div>
     </div>
-    <p class="lead" style="margin-top:18px">往上捲動，每一題下面都有對錯與講解；「觀看前想一想」和「討論題」由老師批改，不計入上面的分數。記得下載作答檔案交給老師！</p>
+    <p class="lead" style="margin-top:18px">往上捲動，每一題下面都有對錯與講解；「觀看前想一想」和「討論題」由老師批改，不計入上面的分數。</p>
   </section>
 
   <footer>1-1 人工智慧與生活 · 配合教育部教育雲《人工智慧與生活（上）（下）》</footer>
@@ -574,8 +570,6 @@ function grade(){
 
   lastResult = { total:total, gradeLabel:gradeLabel, sMatch:sMatch, sTf:sTf, sQuiz:sQuiz, lines:lines };
   graded = true;
-  document.getElementById("download-btn").disabled = false;
-  document.getElementById("download-hint").textContent = "成績出來了！下載作答檔案，交給老師吧。";
   document.getElementById("retry-btn").style.display = "block";
   document.getElementById("report").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -604,63 +598,12 @@ document.getElementById("back-answer").addEventListener("click", function(){
 document.getElementById("retry-btn").addEventListener("click", function(){
   graded = false; lastResult = null;
   document.getElementById("report").classList.remove("show");
-  document.getElementById("download-btn").disabled = true;
-  document.getElementById("download-hint").textContent = "送出批改後，就能下載你的作答與成績檔案，交給老師。";
   this.style.display = "none";
   buildAll();
   updateProgress();
   document.querySelector(".progress-box").scrollIntoView({behavior:"smooth",block:"start"});
 });
 
-/* ---- download ---- */
-document.getElementById("download-btn").addEventListener("click", function(){
-  if(!graded || !lastResult) return;
-  var cls = document.getElementById("cls").value.trim();
-  var seat = document.getElementById("seat").value.trim();
-  var name = document.getElementById("name").value.trim();
-  var now = new Date();
-  var stamp = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0") +
-    " " + String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
-
-  var out = [];
-  out.push("1-1 人工智慧與生活 互動學習單");
-  out.push("================================");
-  out.push("班級：" + cls);
-  out.push("座號：" + seat);
-  out.push("姓名：" + name);
-  out.push("完成時間：" + stamp);
-  out.push("");
-  out.push("【成績單】");
-  out.push("總分：" + lastResult.total + " / 100 分（" + lastResult.gradeLabel + "）");
-  out.push("連連看：" + lastResult.sMatch + " / 25 分");
-  out.push("判斷題：" + lastResult.sTf + " / 15 分");
-  out.push("小測驗：" + lastResult.sQuiz + " / 60 分");
-  out.push("開放題（觀看前想一想、討論題）：由教師批改");
-  out.push("");
-  out.push("【一、觀看前想一想】(教師批改)");
-  OPEN_FIELDS.slice(0,2).forEach(function(f){
-    out.push(f.label + "：");
-    out.push(document.getElementById(f.id).value.trim() || "（未作答）");
-    out.push("");
-  });
-  out.push.apply(out, lastResult.lines);
-  out.push("");
-  out.push("【五、想一想 · 討論題】(教師批改)");
-  OPEN_FIELDS.slice(2).forEach(function(f){
-    out.push(f.label + "：");
-    out.push(document.getElementById(f.id).value.trim() || "（未作答）");
-    out.push("");
-  });
-
-  var blob = new Blob(["\uFEFF" + out.join("\n")], {type:"text/plain;charset=utf-8"});
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = cls + "_" + seat + "號_" + name + "_1-1人工智慧與生活學習單.txt";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-});
 </script>
 
 <!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->

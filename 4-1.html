@@ -160,20 +160,15 @@
     font-size:1.25rem;font-weight:900;background:linear-gradient(90deg,var(--blue),var(--purple));
     box-shadow:var(--shadow);
   }
-  .btn-download{
-    flex:1 1 220px;border-radius:999px;padding:14px 24px;font-size:1.15rem;font-weight:900;
-    background:var(--panel);color:var(--purple);border:3px solid var(--purple);
-  }
-  .btn-download:disabled{opacity:.45;cursor:not-allowed}
   .btn-reshuffle{
     flex:1 1 200px;border-radius:999px;padding:14px 24px;font-size:1.15rem;font-weight:900;
     background:var(--panel2);color:var(--purple);border:3px dashed var(--purple);
   }
   @media (max-width:640px){
     .wrap{padding-bottom:210px}
-    .actions-inner{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .btn-submit{grid-column:1/-1;padding:12px 16px}
-    .btn-download,.btn-reshuffle{padding:10px 8px;font-size:1.02rem}
+    .actions-inner{display:grid;grid-template-columns:1fr;gap:10px}
+    .btn-submit{padding:12px 16px}
+    .btn-reshuffle{padding:10px 8px;font-size:1.02rem}
   }
   .hero .random-note{
     margin:16px 0 0;background:rgba(255,255,255,.16);border:1.5px dashed rgba(255,255,255,.55);
@@ -236,7 +231,7 @@
 
   <section class="panel" aria-labelledby="h-id">
     <h2 id="h-id">我的資料</h2>
-    <p class="hint">三格都要填，成績單和下載檔案會用這些資料命名。</p>
+    <p class="hint">三格都要填，送出後成績單會顯示這些資料。</p>
     <div class="id-grid">
       <div class="field">
         <label for="cls">班級 <span class="req">＊必填</span></label>
@@ -350,16 +345,15 @@
       <div class="ss"><div class="ss-name">小測驗</div><div class="ss-val" id="ss-quiz">0 / 60</div></div>
     </div>
     <div id="review"></div>
-    <p class="stale" id="stale">你修改了答案，成績單已不是最新結果，請重新送出批改後再下載。</p>
+    <p class="stale" id="stale">你修改了答案，成績單已不是最新結果，請重新送出批改。</p>
   </section>
 
-  <footer>4-1 K 平均值分群法 · 完成後按「送出批改」，再下載成績檔案交給老師</footer>
+  <footer>4-1 K 平均值分群法 · 完成後按「送出批改」，查看你的成績</footer>
 </div>
 
 <div class="actions">
   <div class="actions-inner">
     <button type="button" class="btn-submit" id="btn-submit">送出批改</button>
-    <button type="button" class="btn-download" id="btn-download" disabled>下載成績檔案</button>
     <button type="button" class="btn-reshuffle" id="btn-reshuffle">🎲 換一組題目重作</button>
   </div>
 </div>
@@ -570,7 +564,6 @@
     $("result").classList.remove("show");
     $("stale").classList.remove("show");
     $("warnbox").classList.remove("show");
-    $("btn-download").disabled = true;
     updateProgress();
     if(scrollTop){
       document.querySelector("header.hero").scrollIntoView({behavior:"smooth", block:"start"});
@@ -595,7 +588,6 @@
     if(graded){
       graded = false;
       $("stale").classList.add("show");
-      $("btn-download").disabled = true;
     }
   }
   document.addEventListener("input", function(e){
@@ -717,7 +709,6 @@
     $("result").classList.add("show");
     $("warnbox").classList.remove("show");
     graded = true;
-    $("btn-download").disabled = false;
 
     lastResult = {
       id:id, total:total, band:band, params:params,
@@ -762,46 +753,6 @@
     $("warnbox").classList.remove("show");
     var target = firstUnanswered();
     if(target) target.scrollIntoView({behavior:"smooth", block:"center"});
-  });
-
-  /* ---------- download ---------- */
-  $("btn-download").addEventListener("click", function(){
-    if(!graded || !lastResult) return;
-    var r = lastResult;
-    var now = new Date();
-    var stamp = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0")
-      + " " + String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
-    var content = [
-      "4-1 K平均值分群法互動學習單 — 成績單",
-      "第四章 從混沌中搜尋同類",
-      "================================",
-      "班級：" + r.id.cls,
-      "座號：" + r.id.seat,
-      "姓名：" + r.id.name,
-      "送出時間：" + stamp,
-      "本次題目：隨機抽題（情境客人「" + r.params.guest + "」離中心甲約 " + r.params.distA
-        + " 公尺、離中心乙約 " + r.params.distB + " 公尺），選項順序已洗牌，以下記錄實際題目與選項內容",
-      "--------------------------------",
-      "總分：" + r.total + " / 100",
-      "等第：" + r.band,
-      "步驟排序：" + r.orderScore + " / 20",
-      "飲料店情境：" + r.scenario + " / 20",
-      "小測驗：" + r.quiz + " / 60",
-      "討論題：教師批改（不計入 100 分）",
-      "================================",
-      ""
-    ].concat(r.lines).join("\n") + "\n";
-
-    var safe = function(s){ return s.replace(/[\\/:*?"<>|\s]+/g, ""); };
-    var filename = "4-1K平均值分群法學習單_" + safe(r.id.cls) + "_" + safe(r.id.seat) + "號_" + safe(r.id.name) + ".txt";
-    var blob = new Blob(["\uFEFF" + content], {type:"text/plain;charset=utf-8"});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url; a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
   });
 
   newRound(false);

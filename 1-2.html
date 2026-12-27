@@ -116,7 +116,7 @@ footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
   <section class="card" id="identityCard">
     <span class="badge">先填基本資料</span>
     <h2>班級、座號、姓名 <span class="req">（必填）</span></h2>
-    <p class="sub">送出批改與下載檔案時，會用這三項資料辨識你的作答。</p>
+    <p class="sub">送出批改時，會用這三項資料辨識你的作答。</p>
     <div class="identity">
       <label class="field"><span>班級 <span class="req">*</span></span><input id="cls" type="text" placeholder="例：802" autocomplete="off"></label>
       <label class="field"><span>座號 <span class="req">*</span></span><input id="seat" type="text" inputmode="numeric" placeholder="例：15" autocomplete="off"></label>
@@ -192,7 +192,6 @@ footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
 <div class="bottombar">
   <div class="bottombar-inner">
     <span class="score-mini" id="miniProgress">進度 0%</span>
-    <button type="button" class="btn secondary" id="downloadBtn" style="flex:0 0 auto">下載作答</button>
     <button type="button" class="btn" id="submitBtn">送出批改</button>
   </div>
 </div>
@@ -440,11 +439,10 @@ function submit(){
     +'<h3>第五區 · 討論題（教師批改）</h3>'
     +'<div class="review teacher"><h4>討論 1：'+esc(discussActive[0].q)+'（教師批改，不計入 100 分）</h4><p class="ans">'+esc(graded.discuss1||"未作答")+'</p></div>'
     +'<div class="review teacher"><h4>討論 2：'+esc(discussActive[1].q)+'（教師批改，不計入 100 分）</h4><p class="ans">'+esc(graded.discuss2||"未作答")+'</p></div>'
-    +'<div class="actions"><button type="button" class="btn" id="downloadBtn2">下載作答與成績檔案</button>'
+    +'<div class="actions">'
     +'<button type="button" class="btn secondary" id="reviseBtn">回到上方修改作答</button>'
     +'<button type="button" class="btn secondary" id="redoBtn">重新作答（重新隨機出題）</button></div>';
   var rep=el("report"); rep.innerHTML=html; rep.classList.add("show");
-  el("downloadBtn2").addEventListener("click",download);
   el("reviseBtn").addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})});
   el("redoBtn").addEventListener("click",redoRandom);
   rep.scrollIntoView({behavior:"smooth"});
@@ -470,75 +468,6 @@ el("rerandomBtn").addEventListener("click",function(){
   }
   redoRandom();
 });
-
-function answerLines(list,ansMap,rows,label){
-  var out=[];
-  list.forEach(function(item,i){
-    var a=ansMap[i];
-    out.push(label+" "+(i+1)+"："+(item.en||item.q));
-    out.push("  本次選項順序：");
-    item.opts.forEach(function(o,j){out.push("    "+keys[j]+". "+o)});
-    out.push("  我的答案："+(a===undefined?"未作答":keys[a]+". "+item.opts[a]));
-    if(rows){out.push("  正確答案："+keys[item.ans]+". "+item.opts[item.ans]+"（"+(rows[i].ok?"答對":"答錯")+"，"+rows[i].points+"/"+rows[i].max+" 分）");
-      out.push("  講解："+item.exp);}
-  });
-  return out;
-}
-function download(){
-  var id=identity();
-  if(!id.cls||!id.seat||!id.name){
-    showNotice("下載前請先填寫班級、座號、姓名，檔名會包含這三項資料。","error");
-    el("identityCard").scrollIntoView({behavior:"smooth"});
-    return;
-  }
-  var lines=[];
-  lines.push("1-2 人工智慧發展史互動學習單");
-  lines.push("班級："+id.cls+"　座號："+id.seat+"　姓名："+id.name);
-  lines.push("影片：The ENTIRE History of AI in 10 Minutes");
-  lines.push("https://www.youtube.com/watch?v=6mrTQxwlO2g");
-  lines.push("本檔案記錄本次隨機抽到的題目與選項順序。");
-  lines.push("");
-  if(graded){
-    lines.push("【成績單】客觀題總分："+graded.total+" / 100　等第："+gradeLevel(graded.total));
-    lines.push("第一區 英文詞彙卡："+graded.vocab.score+"/16");
-    lines.push("第二區 時間軸排序："+graded.timelineScore+"/24");
-    lines.push("第三區 重點選擇題："+graded.focus.score+"/24");
-    lines.push("第四區 小測驗："+graded.quiz.score+"/36");
-    lines.push("第五區 討論題：教師批改，不計入 100 分");
-    lines.push("");
-  }else{
-    lines.push("【尚未送出批改】以下為目前作答內容。");
-    lines.push("");
-  }
-  lines.push("【第一區 英文詞彙卡】");
-  lines=lines.concat(answerLines(vocab,answers.vocab,graded?graded.vocab.rows:null,"詞彙"));
-  lines.push("","【第二區 時間軸排序（我排的順序）】");
-  if(timelineOrder.length===0)lines.push("未作答");
-  timelineOrder.forEach(function(tid,i){
-    var t=null; timeline.forEach(function(x){if(x.id===tid)t=x});
-    var extra="";
-    if(graded){var r=graded.timelineRows[i]; extra="（"+(r&&r.ok?"位置正確，3 分":"正確應為："+timeline[i].year+" "+timeline[i].label)+"）";}
-    lines.push((i+1)+". "+t.label+extra);
-  });
-  if(graded&&timelineOrder.length<8)lines.push("（未排完，其餘位置 0 分）");
-  lines.push("","【第三區 重點選擇題】");
-  lines=lines.concat(answerLines(focus,answers.focus,graded?graded.focus.rows:null,"重點"));
-  lines.push("","【第四區 小測驗】");
-  lines=lines.concat(answerLines(quiz,answers.quiz,graded?graded.quiz.rows:null,"測驗"));
-  lines.push("","【第五區 討論題（教師批改）】");
-  lines.push("討論 1："+discussActive[0].q);
-  lines.push(el("discuss1").value.trim()||"未作答");
-  lines.push("","討論 2："+discussActive[1].q);
-  lines.push(el("discuss2").value.trim()||"未作答");
-  var blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/plain;charset=utf-8"});
-  var a=document.createElement("a");
-  var safe=function(s){return s.replace(/[\\/:*?"<>|\s]+/g,"")};
-  a.href=URL.createObjectURL(blob);
-  a.download=safe(id.cls)+"班_"+safe(id.seat)+"號_"+safe(id.name)+"_1-2人工智慧發展史學習單.txt";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
-}
-el("downloadBtn").addEventListener("click",download);
 
 randomizeQuestions(); renderAll(); updateProgress();
 </script>

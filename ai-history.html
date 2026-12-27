@@ -137,8 +137,6 @@
   .info-field input{width:100%;min-height:52px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--surface2);color:var(--ink)}
   .info-field input:focus{outline:3px solid var(--violet);outline-offset:1px}
   .info-field input.missing{border-color:var(--bad);background:var(--bad-bg)}
-  .download-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
-  .download-note{color:var(--muted);font-size:.95rem}
   .ok{color:var(--good);font-weight:900}
   .ng{color:var(--bad);font-weight:900}
   .empty{color:var(--bad);font-weight:700}
@@ -202,7 +200,7 @@
   <section class="card student-card" id="studentInfo">
     <span class="step-tag">開始前先填</span>
     <h2>學生資料</h2>
-    <p class="hint">先填好班級、座號、姓名（<span class="req">*</span> 為必填）。全部做完後，到最下方按「送出批改」看成績單，再下載作答檔案交給老師。</p>
+    <p class="hint">先填好班級、座號、姓名（<span class="req">*</span> 為必填）。全部做完後，到最下方按「送出批改」看成績單。</p>
     <div class="info-grid">
       <div class="info-field">
         <label for="stuClass">班級 <span class="req" aria-hidden="true">*</span></label>
@@ -217,11 +215,6 @@
         <input id="stuName" type="text" required aria-required="true" autocomplete="name" placeholder="請填你的姓名">
       </div>
     </div>
-    <div class="download-row">
-      <button type="button" class="btn download-btn">下載作答檔案</button>
-      <span class="download-note">送出批改後下載，檔案會包含成績單、班級座號姓名和每一區的作答內容。</span>
-    </div>
-    <div class="feedback download-feedback" role="status"></div>
   </section>
 
   <header class="hero">
@@ -342,11 +335,9 @@
       <span>小測驗 40 分</span>
     </div>
     <p class="hint" style="margin-top:12px">「觀看前想一想」和「觀看後討論」是開放題，不自動給分，成績單會列為<strong>教師批改</strong>，由老師另外評分。</p>
-    <div class="download-row" style="margin-top:0">
+    <div class="btn-row" style="margin-top:0">
       <button type="button" class="btn" id="submitBtn">送出批改</button>
       <button type="button" class="btn secondary" id="finalRetryBtn" style="display:none">重新作答（清除重來）</button>
-      <button type="button" class="btn secondary download-btn">下載作答檔案</button>
-      <span class="download-note">送出批改後再下載，檔案會包含成績單和全部作答內容，交給老師就可以了。</span>
     </div>
     <div class="confirm-box" id="submitConfirm" role="alert">
       <strong>還有題目未完成，確定要送出嗎？</strong>
@@ -358,7 +349,6 @@
       </div>
     </div>
     <div class="feedback" id="submitFeedback" role="status"></div>
-    <div class="feedback download-feedback" role="status"></div>
     <div class="report" id="report" aria-live="polite"></div>
   </section>
 
@@ -936,7 +926,7 @@
     report.classList.add('show');
     submitFeedback.className = 'feedback show good';
     submitFeedback.textContent = '已送出批改！客觀題總分 ' + fmtScore(lastGrade.total) + ' / 100（' +
-      lastGrade.level + '），開放題待教師批改。請下載作答檔案交給老師。';
+      lastGrade.level + '），開放題待教師批改。作答資料已送出，老師會統一下載查看。';
     report.scrollIntoView({behavior:'smooth'});
   }
   submitBtn.addEventListener('click', function(){
@@ -1002,15 +992,12 @@
     var report = document.getElementById('report');
     report.classList.remove('show'); report.innerHTML = '';
     submitConfirm.classList.remove('show');
-    document.querySelectorAll('.download-feedback').forEach(function(el){
-      el.className = 'feedback download-feedback'; el.textContent = '';
-    });
     submitFeedback.className = 'feedback show info';
     submitFeedback.textContent = '已清除全部作答（班級、座號、姓名保留），可以重新作答了。';
     document.getElementById('studentInfo').scrollIntoView({behavior:'smooth'});
   });
 
-  /* 下載作答檔案 */
+  /* 學生資料欄位與共用工具 */
   var infoFields = [
     {el:document.getElementById('stuClass'), label:'班級'},
     {el:document.getElementById('stuSeat'), label:'座號'},
@@ -1033,149 +1020,10 @@
     s = (s || '').trim();
     return s ? esc(s).replace(/\n/g, '<br>') : '<span class="empty">（未填寫）</span>';
   }
-  function orderExport(listId, items){
-    var rows = [], unpicked = [];
-    document.querySelectorAll('#' + listId + ' .order-item').forEach(function(b){
-      var title = b.querySelector('strong').textContent;
-      var num = b.querySelector('.num').textContent.trim();
-      var idx = -1;
-      items.forEach(function(it, i){ if (it.title === title) idx = i; });
-      if (num === '?' || num === '') unpicked.push(title);
-      else rows.push({pos:parseInt(num, 10), title:title, idx:idx});
-    });
-    rows.sort(function(a, b){ return a.pos - b.pos; });
-    if (!rows.length) return '<p class="empty">（未作答）</p>';
-    var correct = 0, list = '<ol class="order">';
-    rows.forEach(function(r){
-      var ok = (r.idx === r.pos - 1);
-      if (ok) correct++;
-      list += '<li>' + esc(r.title) + ' ' +
-        (ok ? '<span class="ok">✓ 位置正確</span>'
-            : '<span class="ng">✗ 正確位置應為第 ' + (r.idx + 1) + ' 個</span>') + '</li>';
-    });
-    list += '</ol>';
-    var html = '<p>排對位置：<strong>' + correct + ' / ' + items.length + '</strong>' +
-      (rows.length < items.length ? '（只排了 ' + rows.length + ' 個）' : '') + '</p>' + list;
-    if (unpicked.length) html += '<p>未排入：' + unpicked.map(esc).join('、') + '</p>';
-    return html;
-  }
-  function setDownloadMsg(cls, msg){
-    document.querySelectorAll('.download-feedback').forEach(function(el){
-      el.className = 'feedback download-feedback show ' + cls;
-      el.textContent = msg;
-    });
-  }
-  function downloadAnswers(){
-    var missing = infoFields.filter(function(f){ return !f.el.value.trim(); });
-    if (missing.length){
-      missing.forEach(function(f){
-        f.el.classList.add('missing');
-        f.el.setAttribute('aria-invalid', 'true');
-      });
-      setDownloadMsg('bad', '還沒填「' + missing.map(function(f){ return f.label; }).join('、') +
-        '」，請先在最上方填好班級、座號、姓名，再下載作答檔案。');
-      document.getElementById('studentInfo').scrollIntoView({behavior:'smooth'});
-      missing[0].el.focus({preventScroll:true});
-      return;
-    }
-    if (!finalSubmitted || !lastGrade){
-      setDownloadMsg('bad', '請先到最下方按「送出批改」，看完成績單後再下載作答檔案，檔案才會包含成績單。');
-      document.getElementById('submit').scrollIntoView({behavior:'smooth'});
-      return;
-    }
-    var cls = infoFields[0].el.value.trim();
-    var seat = infoFields[1].el.value.trim();
-    var name = infoFields[2].el.value.trim();
+  refreshProgress();
+})();
+</script>
 
-    var doneCount = 0;
-    for (var k in done) if (done[k]) doneCount++;
-    var pct = Math.round(doneCount / total * 100);
-
-    var openedWords = [];
-    document.querySelectorAll('#vocabGrid .vocab.open .en').forEach(function(el){
-      openedWords.push(el.textContent);
-    });
-    var vocabHtml = '<p>已點開詞彙卡：<strong>' + openedWords.length + ' / ' + vocab.length + '</strong></p>' +
-      (openedWords.length
-        ? '<p>' + openedWords.map(esc).join('、') + '</p>'
-        : '<p class="empty">（尚未點開任何詞彙卡）</p>');
-
-    var beforeBtn = document.querySelector('#beforeChoices .choice[aria-pressed="true"]');
-    var beforeHtml = '<p>我的選擇：' +
-      (beforeBtn ? '<strong>' + esc(beforeBtn.textContent.trim()) + '</strong>'
-                 : '<span class="empty">（未選擇）</span>') + '</p>' +
-      '<p>我的理由：</p><div class="answer">' + textOrEmpty(beforeText.value) + '</div>';
-
-    var score = 0, quizHtml = '';
-    quiz.forEach(function(item, qi){
-      var a = answers[qi];
-      var ok = (a === item.ans);
-      if (ok) score++;
-      quizHtml += '<div class="q"><p class="qt">' + esc(item.q) + '</p>' +
-        '<p>學生答案：' +
-        (a === -1 ? '<span class="empty">（未作答）</span>'
-                  : esc(letters[a] + '. ' + item.opts[a]) + ' ' +
-                    (ok ? '<span class="ok">✓ 答對</span>' : '<span class="ng">✗ 答錯</span>')) +
-        '</p><p>正確答案：' + esc(letters[item.ans] + '. ' + item.opts[item.ans]) + '</p></div>';
-    });
-    quizHtml = '<p>分數：<strong>' +
-      (submitted ? score + ' / ' + quiz.length : '尚未送出答案') + '</strong></p>' + quizHtml;
-
-    var discussHtml =
-      '<p class="qt">問題一：看完影片，你對「機器能思考嗎？」的想法有改變嗎？ChatGPT 是真的在思考，還是只是在預測下一個詞？</p>' +
-      '<div class="answer">' + textOrEmpty(d1.value) + '</div>' +
-      '<p class="qt">問題二：AI 為什麼會產生「幻覺」？使用 ChatGPT 時，應該怎麼保護自己不被錯誤資訊騙到？</p>' +
-      '<div class="answer">' + textOrEmpty(d2.value) + '</div>';
-
-    var doc =
-      '<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n' +
-      '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<title>AI 歷史互動學習單作答 — ' + esc(cls) + ' ' + esc(seat) + ' ' + esc(name) + '</title>\n' +
-      '<style>' +
-      'body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#1e1b4b;background:#eef1ff;margin:0;padding:24px 16px;line-height:1.7}' +
-      '.sheet{max-width:820px;margin:0 auto;background:#fff;border-radius:18px;padding:32px 30px;box-shadow:0 10px 30px rgba(76,29,149,.12)}' +
-      'h1{margin:0 0 4px;font-size:1.7rem;color:#4c1d95}' +
-      '.meta{color:#55507a;margin:0 0 6px}' +
-      '.who{font-size:1.15rem;font-weight:700;background:#f4f2ff;border:2px solid #d9d4f5;border-radius:12px;padding:12px 16px;margin:14px 0 8px}' +
-      'h2{font-size:1.25rem;color:#6d28d9;border-bottom:2px solid #d9d4f5;padding-bottom:6px;margin:28px 0 10px}' +
-      'p{margin:8px 0}.qt{font-weight:700;margin-top:16px}' +
-      '.answer{background:#f4f2ff;border:1.5px solid #d9d4f5;border-radius:12px;padding:12px 16px;white-space:normal}' +
-      '.empty{color:#b91c1c;font-weight:700}.ok{color:#047857;font-weight:700}.ng{color:#b91c1c;font-weight:700}' +
-      'ol.order{margin:8px 0;padding-left:1.6em}ol.order li{margin:4px 0}' +
-      '.q{border-top:1.5px dashed #d9d4f5;padding:6px 0 10px}' +
-      '.report{border:2.5px solid #7c3aed;border-radius:18px;overflow:hidden;margin:18px 0}' +
-      '.report-head{background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff;padding:24px;text-align:center}' +
-      '.report-head .who-line{font-weight:700}.report-head .total{font-size:3rem;font-weight:900;line-height:1.2}' +
-      '.report-head .level{font-size:1.25rem;font-weight:900}' +
-      '.report-body{padding:20px 22px;background:#fff}.report-body h3{margin:24px 0 10px;font-size:1.2rem;color:#6d28d9}' +
-      '.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}' +
-      '.score-card{background:#f4f2ff;border:2px solid #d9d4f5;border-radius:14px;padding:14px;text-align:center}' +
-      '.score-card .num{font-size:1.7rem;font-weight:900;color:#6d28d9;line-height:1.3}' +
-      '.score-card .lab{color:#55507a;font-weight:700;font-size:.95rem}' +
-      'table.report-table{width:100%;border-collapse:collapse;margin:10px 0}' +
-      'table.report-table th,table.report-table td{border-bottom:2px solid #d9d4f5;padding:10px 8px;text-align:left;vertical-align:top}' +
-      'table.report-table th{color:#6d28d9}table.report-table td.num-cell,table.report-table th.num-cell{text-align:right;white-space:nowrap;font-weight:900}' +
-      '.detail-list{margin:8px 0;padding-left:1.5em}.detail-list li{margin:8px 0}' +
-      '.detail-list small{display:block;color:#55507a}' +
-      '.open-item{background:#fef3c7;border:2px dashed #7c3aed;border-radius:14px;padding:14px 16px;margin:12px 0}' +
-      '.open-item .answer{background:#fff;border:1.5px solid #d9d4f5;border-radius:12px;padding:10px 14px;margin:8px 0}' +
-      '.teacher-tag{display:inline-block;background:#7c3aed;color:#fff;font-weight:900;border-radius:999px;padding:1px 12px;font-size:.9rem;margin-left:8px}' +
-      '@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;border-radius:0}}' +
-      '</style>\n</head>\n<body>\n<div class="sheet">\n' +
-      '<h1>AI 歷史互動學習單 — 作答檔案</h1>\n' +
-      '<p class="meta">配合影片：The ENTIRE History of AI in 10 Minutes (and How It Works)</p>\n' +
-      '<div class="who">班級：' + esc(cls) + '　座號：' + esc(seat) + '　姓名：' + esc(name) + '</div>\n' +
-      '<p class="meta">完成進度：' + pct + '%（' + doneCount + ' / ' + total + ' 區）　下載時間：' +
-        esc(new Date().toLocaleString('zh-TW')) + '</p>\n' +
-      '<div class="report">' + renderReport(lastGrade) + '</div>\n' +
-      '<h2>作答明細</h2>\n' +
-      '<h2>一、重要英文詞彙</h2>\n' + vocabHtml + '\n' +
-      '<h2>二、觀看前想一想：機器能思考嗎？</h2>\n' + beforeHtml + '\n' +
-      '<h2>三、AI 發展時間軸排序（由最早到最近）</h2>\n' + orderExport('timelineList', timelineItems) + '\n' +
-      '<h2>四、ChatGPT 運作四步驟排序（由先到後）</h2>\n' + orderExport('stepsList', stepItems) + '\n' +
-      '<h2>五、小測驗（6 題）</h2>\n' + quizHtml + '\n' +
-      '<h2>六、觀看後討論</h2>\n' + discussHtml + '\n' +
-      '</div>\n
 <!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->
 <script src="config.js"></script>
 <script>
@@ -1270,27 +1118,5 @@
 })();
 </script>
 
-</body>\n</html>';
-
-    function safe(s){ return s.replace(/[\\/:*?"<>|\s]+/g, ''); }
-    var filename = safe(cls) + '_' + safe(seat) + '_' + safe(name) + '_AI歷史互動學習單作答.html';
-    var blob = new Blob(['\ufeff' + doc], {type:'text/html;charset=utf-8'});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-    setDownloadMsg('good', '作答檔案已下載：' + filename + '，請把這個檔案交給老師。');
-  }
-  document.querySelectorAll('.download-btn').forEach(function(b){
-    b.addEventListener('click', downloadAnswers);
-  });
-
-  refreshProgress();
-})();
-</script>
 </body>
 </html>

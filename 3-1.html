@@ -244,7 +244,7 @@ h3{font-size:24px;font-weight:900;margin:26px 0 12px}
 
 <section class="card" id="identityCard">
   <h2>我的資料</h2>
-  <p class="sub">三格都要填，送出批改和下載檔案時會用到。</p>
+  <p class="sub">三格都要填，送出批改時會用到。</p>
   <div class="id-grid">
     <div class="field" id="f-class">
       <label for="inClass">班級 <span class="req">＊必填</span></label>
@@ -401,7 +401,7 @@ h3{font-size:24px;font-weight:900;margin:26px 0 12px}
   <h3>開放題</h3>
   <div class="review-item">
     <span class="mark" style="color:var(--amber)">教師批改</span>
-    <p>「換你設計一棵決策樹」由老師批改，不計入上面的 100 分。記得下載檔案交給老師喔！</p>
+    <p>「換你設計一棵決策樹」由老師批改，不計入上面的 100 分。你的作答內容已送出，老師會統一查看。</p>
   </div>
   <button class="reset-btn" id="redoBtn" type="button" style="margin-top:8px">重新作答（換一組新題目）</button>
 </section>
@@ -410,7 +410,6 @@ h3{font-size:24px;font-weight:900;margin:26px 0 12px}
 
 <div class="actionbar">
   <div class="inner">
-    <button class="btn" id="downloadBtn" type="button">下載作答檔案</button>
     <button class="btn primary" id="submitBtn" type="button">送出批改</button>
   </div>
 </div>
@@ -748,72 +747,6 @@ $("redoBtn").onclick = function(){
   renderScenario();
   updateProgress();
   $("treeCard").scrollIntoView({ behavior:"smooth" });
-};
-
-/* ---------- download ---------- */
-function pathText(st){
-  if (!st.path.length) return "（尚未作答）";
-  return st.path.map(function(p){ return p.q + "→" + (p.a === "yes" ? "是" : "否"); }).join("；");
-}
-$("downloadBtn").onclick = function(){
-  if (!checkIdentity()){
-    $("identityCard").scrollIntoView({ behavior:"smooth", block:"start" });
-    return;
-  }
-  var id = identity();
-  var L = [];
-  L.push("3-1 決策樹互動學習單");
-  L.push("班級：" + id.cls + "　座號：" + id.seat + "　姓名：" + id.name);
-  L.push("影片：https://www.instagram.com/reel/Dg4uJuBtxND/");
-  L.push("");
-  if (lastResult){
-    L.push("【成績單】總分 " + lastResult.total + " / 100 分（" + lastResult.grade + "）");
-    L.push("一、走決策樹：" + lastResult.treeScore + " / 40 分");
-    L.push("二、選擇題小測驗：" + lastResult.quizScore + " / 60 分");
-    L.push("三、設計決策樹：教師批改（不計入 100 分）");
-    L.push("");
-  }
-  L.push("【一、走一棵決策樹】");
-  SCENARIOS.forEach(function(s, i){
-    L.push("情境 " + (i + 1) + "：" + s.title);
-    L.push("  天氣：" + s.descText);
-    L.push("  路徑：" + pathText(state[i]));
-    L.push("  結論：" + (state[i].done ? LEAVES[state[i].leaf] : "（尚未走完）"));
-    if (lastResult){
-      var ok = state[i].leaf === s.correct;
-      L.push("  批改：" + (ok ? "答對（10 分）" : "答錯（0 分），正確結論：" + LEAVES[s.correct]));
-      L.push("  講解：" + s.explain);
-    }
-  });
-  L.push("");
-  L.push("【二、選擇題小測驗】");
-  QUIZ.forEach(function(item, i){
-    var a = quizAnswer(i);
-    L.push("第 " + (i+1) + " 題：" + item.q);
-    L.push("  我的答案：" + (a === null ? "（未作答）" : "ABCD"[a] + ". " + item.opts[a]));
-    if (lastResult){
-      L.push("  批改：" + (a === item.ans ? "答對（10 分）" : "答錯（0 分），正確答案：" + "ABCD"[item.ans] + ". " + item.opts[item.ans]));
-      L.push("  講解：" + item.why);
-    }
-  });
-  L.push("");
-  L.push("【三、換你設計一棵決策樹】（教師批改）");
-  L.push("主題：" + ($("dTopic").value.trim() || "（未填）"));
-  L.push("根節點問題：" + ($("dRoot").value.trim() || "（未填）"));
-  L.push("  是 → " + ($("dYes").value.trim() || "（未填）"));
-  L.push("  否 → 再問：" + ($("dNoQ").value.trim() || "（未填）"));
-  L.push("      是 → " + ($("dNoYes").value.trim() || "（未填）"));
-  L.push("      否 → " + ($("dNoNo").value.trim() || "（未填）"));
-  L.push("為什麼選這個根節點問題：" + ($("dWhy").value.trim() || "（未填）"));
-
-  var blob = new Blob(["\ufeff" + L.join("\n")], { type: "text/plain;charset=utf-8" });
-  var safe = function(s){ return s.replace(/[\\/:*?"<>|\s]+/g, "_"); };
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "3-1決策樹學習單_" + safe(id.cls) + "_" + safe(id.seat) + "號_" + safe(id.name) + ".txt";
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 };
 
 renderQuiz();

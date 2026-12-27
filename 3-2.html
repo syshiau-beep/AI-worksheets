@@ -154,7 +154,7 @@ footer{color:var(--muted);text-align:center;font-size:16px;margin-top:8px}
   <!-- 基本資料 -->
   <section class="card" id="infoCard">
     <h2>✏️ 先填基本資料</h2>
-    <p class="sub">三格都要填，送出批改和下載檔案都會用到。</p>
+    <p class="sub">三格都要填，送出批改時會用到。</p>
     <div class="info-grid">
       <label class="field"><span>班級 <span class="req">＊必填</span></span>
         <input type="text" id="cls" placeholder="例：802" autocomplete="off"></label>
@@ -295,9 +295,7 @@ footer{color:var(--muted);text-align:center;font-size:16px;margin-top:8px}
     <p class="sub">送出後會出現 100 分成績單，逐題告訴你對錯和講解；討論題由老師批改。</p>
     <div class="btn-row" style="justify-content:center">
       <button type="button" class="primary" id="submitBtn">送出批改</button>
-      <button type="button" id="downloadBtn" disabled>⬇ 下載作答與成績檔案</button>
     </div>
-    <p class="sub" id="dlHint">送出批改後，就可以下載檔案交給老師。</p>
   </section>
 
   <!-- 成績單 -->
@@ -314,8 +312,7 @@ footer{color:var(--muted);text-align:center;font-size:16px;margin-top:8px}
     </table>
     <p class="teacher-note">📝 E. 討論題由<b>老師批改</b>，不計入上面的 100 分。往上捲動可以看每一題的對錯與講解。</p>
     <div class="btn-row">
-      <button type="button" class="primary" id="downloadBtn2">⬇ 下載作答與成績檔案</button>
-      <button type="button" id="retryBtn">重新作答（換一組題目）</button>
+      <button type="button" class="primary" id="retryBtn">重新作答（換一組題目）</button>
     </div>
   </section>
 
@@ -411,7 +408,7 @@ var QUESTION_BANK = {
 var ORDER = ["A","B","C","D"];
 
 /* ---------- 隨機抽題、洗牌選項與產生數字題 ---------- */
-var SECTIONS = {}; /* 本次開啟實際抽到的題目，批改與下載都依這一份 */
+var SECTIONS = {}; /* 本次開啟實際抽到的題目，批改依這一份 */
 function shuffle(list){
   var copy=list.slice();
   for(var i=copy.length-1;i>0;i--){
@@ -778,8 +775,6 @@ function grade(){
     document.getElementById("cls").value.trim()+" 班　座號 "+document.getElementById("seat").value.trim()+
     "　"+document.getElementById("name").value.trim();
   document.getElementById("result").classList.add("show");
-  document.getElementById("downloadBtn").disabled=false;
-  document.getElementById("dlHint").textContent="可以下載檔案，檔名會包含你的班級、座號和姓名。";
   document.getElementById("submitBtn").textContent="重新批改";
   graded=true; warned=false;
   lastResult={total:total,detail:detail,gradeText:gradeText};
@@ -789,8 +784,6 @@ document.getElementById("retryBtn").addEventListener("click",function(){
   buildSessionQuestions(sessionSignature(SECTIONS));
   renderQuestions();
   document.getElementById("result").classList.remove("show");
-  document.getElementById("downloadBtn").disabled=true;
-  document.getElementById("dlHint").textContent="送出批改後，就可以下載檔案交給老師。";
   document.getElementById("warnNotice").classList.remove("show");
   document.getElementById("submitBtn").textContent="送出批改";
   graded=false; warned=false; lastResult=null;
@@ -798,46 +791,6 @@ document.getElementById("retryBtn").addEventListener("click",function(){
   document.getElementById("secA").scrollIntoView({behavior:"smooth"});
 });
 
-/* ---------- 下載 ---------- */
-function safe(s){ return s.replace(/[\\/:*?"<>|\s]+/g,"_"); }
-function download(){
-  if(!graded||!lastResult) return;
-  var cls=document.getElementById("cls").value.trim();
-  var seat=document.getElementById("seat").value.trim();
-  var name=document.getElementById("name").value.trim();
-  var lines=[];
-  lines.push("3-2 線性回歸互動學習單");
-  lines.push("班級："+cls+"　座號："+seat+"　姓名："+name);
-  lines.push("成績："+lastResult.total+" / 100 分（"+lastResult.gradeText+"）");
-  lines.push("（E. 討論題由教師批改，不計入 100 分）");
-  lines.push("");
-  var curSec="";
-  lastResult.detail.forEach(function(d){
-    if(d.sec!==curSec){ curSec=d.sec; lines.push("【"+SECTIONS[curSec].title+"】"); }
-    lines.push(d.label+". "+d.q);
-    if(d.options){
-      lines.push("　本次選項：");
-      d.options.forEach(function(opt){ lines.push("　　"+opt); });
-    }
-    lines.push("　你的答案："+d.yours+"　"+(d.ok?"✅ 答對（+"+d.pts+" 分）":"❌ 答錯（0 分）"));
-    lines.push("　正確答案："+d.correct);
-    lines.push("　講解："+d.why);
-  });
-  lines.push("");
-  lines.push("【E. 討論題（教師批改）】");
-  lines.push("討論 1：只用「讀書時間」預測分數，你覺得準確嗎？還有哪些因素會影響考試分數？");
-  lines.push("　"+(document.getElementById("disc1").value.trim()||"（未作答）"));
-  lines.push("討論 2：想一個生活例子：你想用線性回歸預測什麼？x 和 y 分別是什麼？你會怎麼收集資料？");
-  lines.push("　"+(document.getElementById("disc2").value.trim()||"（未作答）"));
-  var blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/plain;charset=utf-8"});
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download="3-2線性回歸學習單_"+safe(cls)+"_"+safe(seat)+"_"+safe(name)+".txt";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-}
-document.getElementById("downloadBtn").addEventListener("click",download);
-document.getElementById("downloadBtn2").addEventListener("click",download);
 </script>
 
 <!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->
