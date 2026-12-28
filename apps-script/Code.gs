@@ -16,7 +16,7 @@
 // ============================================================
 
 var SHEET_NAME = '作答記錄';
-var HEADERS = ['送出時間', '學習單', '班級', '座號', '姓名', '分數', '作答內容'];
+var HEADERS = ['學習單名稱', '班級', '座號', '姓名', '成績', '作答內容', '送出時間'];
 
 function doPost(e) {
   try {
@@ -33,13 +33,13 @@ function doPost(e) {
     }
     var when = data.submittedAt ? new Date(data.submittedAt) : new Date();
     sheet.appendRow([
-      when,
       data.worksheet || '',
       data.className || '',
       data.seat || '',
       data.studentName || '',
       data.score === '' || data.score == null ? '' : Number(data.score),
-      data.answers || ''
+      data.answers || '',
+      when
     ]);
     return ContentService
       .createTextOutput(JSON.stringify({ ok: true }))
