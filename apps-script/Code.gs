@@ -15,16 +15,17 @@
 // 下載 Excel：試算表選單「檔案 → 下載 → Microsoft Excel (.xlsx)」。
 // ============================================================
 
-var SHEET_NAME = '作答記錄';
-var HEADERS = ['學習單名稱', '班級', '座號', '姓名', '成績', '作答內容', '送出時間'];
+// 每份學習單一個工作表，工作表名稱就是學習單名稱
+var HEADERS = ['班級', '座號', '姓名', '成績', '作答內容', '送出時間'];
 
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheetByName(SHEET_NAME);
+    var sheetName = String(data.worksheet || '未命名學習單').substring(0, 100);
+    var sheet = ss.getSheetByName(sheetName);
     if (!sheet) {
-      sheet = ss.insertSheet(SHEET_NAME);
+      sheet = ss.insertSheet(sheetName);
     }
     if (sheet.getLastRow() === 0) {
       sheet.appendRow(HEADERS);
@@ -33,7 +34,6 @@ function doPost(e) {
     }
     var when = data.submittedAt ? new Date(data.submittedAt) : new Date();
     sheet.appendRow([
-      data.worksheet || '',
       data.className || '',
       data.seat || '',
       data.studentName || '',
