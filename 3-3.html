@@ -149,6 +149,10 @@
   .sscore{background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center}
   .sscore .v{font-size:30px;font-weight:900;color:var(--purple)}
   .sscore .t{font-weight:800;font-size:16px;color:var(--muted)}
+  #already-submitted{display:none;text-align:center;border-color:var(--purple)}
+  #already-submitted.show{display:block}
+  #already-submitted .already-score{font-size:24px;margin-top:14px}
+  #already-submitted .already-score strong{color:var(--purple);font-size:30px}
   footer{color:var(--muted);font-size:16px;text-align:center;margin-top:28px}
 </style>
 </head>
@@ -157,7 +161,7 @@
 
   <p class="kicker">教材 3-3 · 監督式學習</p>
   <h1>感知器：線性還是非線性？</h1>
-  <p class="lead">感知器是神經網路的祖先。它做的事很單純：把輸入乘上權重加起來，跟門檻比一比，輸出 0 或 1。先看影片，再一步一步動手算、看圖判斷，最後完成小測驗。每次開啟這份學習單，題目、選項順序與計算數字都會隨機變化，每個人拿到的都不一樣喔！</p>
+  <p class="lead">感知器是神經網路的祖先。它做的事很單純：把輸入乘上權重加起來，跟門檻比一比，輸出 0 或 1。先看影片，再一步一步動手算、看圖判斷，最後完成小測驗。題目、選項順序與計算數字都會隨機變化，每個人拿到的都不一樣。這份學習單只能作答一次，送出後就不能再作答，請全部完成、確認後再送出喔！</p>
   <ul class="goals">
     <li>🎯 會算「輸入 × 權重加總」</li>
     <li>🎯 知道門檻如何決定輸出 0／1</li>
@@ -168,8 +172,15 @@
     <a class="btn" href="https://www.instagram.com/reel/DaufviXo8JL/" target="_blank" rel="noopener">▶ 先看影片：神經網路的起源——感知器</a>
   </div>
 
+  <!-- 已送出提示 -->
+  <section class="card" id="already-submitted" aria-labelledby="already-h">
+    <h2 id="already-h">🔒 你已經送出過這份學習單，不能再次作答</h2>
+    <p>這份學習單每個人只能作答一次，你已經在這台裝置上送出過了，所以不能再作答。解答會等老師發還成績後再公布。</p>
+    <p class="already-score" id="already-score-wrap">你上次送出的分數：<strong><span id="already-score"></span> / 100 分</strong></p>
+  </section>
+
   <!-- 身分 -->
-  <section class="card" aria-labelledby="id-h">
+  <section class="card" id="identity-card" aria-labelledby="id-h">
     <h2 id="id-h">✏️ 先填你的資料</h2>
     <p class="hint">三項都要填，送出批改時會用到。</p>
     <div class="id-grid">
@@ -186,7 +197,7 @@
   </section>
 
   <!-- 進度 -->
-  <div class="progress-shell" aria-label="作答進度">
+  <div class="progress-shell" id="progress-shell" aria-label="作答進度">
     <div class="progress-top">
       <span>作答進度</span>
       <span id="progress-text">0 / 20 題（0%）</span>
@@ -335,9 +346,7 @@
     </div>
     <div class="section-scores" id="section-scores"></div>
     <p class="hint">解答會等老師發還成績後再公布。E. 討論題由老師另外批改。</p>
-    <div class="btn-row">
-      <button type="button" class="btn secondary" id="retry-btn">🔄 重新作答（換一組新題目）</button>
-    </div>
+    <p class="hint"><strong>這份學習單已送出，不能再次作答。</strong></p>
   </section>
 
   <footer>教材 3-3 感知器 · 影片：神經網路的起源——感知器（Instagram）</footer>
@@ -520,6 +529,24 @@
   var warnOnce = false;
   var result = null;
 
+  /* ---------- 只能作答一次：以學習單名稱記錄於 localStorage ---------- */
+  var STORAGE_KEY = "worksheet-submitted:3-3 感知器互動學習單";
+  function readSubmitted(){
+    try{
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if(!raw) return null;
+      var data = JSON.parse(raw);
+      return (data && data.submitted) ? data : null;
+    }catch(e){ return null; }
+  }
+  function saveSubmitted(score){
+    try{
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        submitted:true, score:score, submittedAt:new Date().toISOString()
+      }));
+    }catch(e){ /* localStorage 不可用時，仍鎖定本次作答 */ }
+  }
+
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
   function $(id){ return document.getElementById(id); }
 
@@ -691,7 +718,7 @@
     else if(total>=80){ gradeLetter="B · 良好"; msg="很不錯！等老師公布解答時，再把觀念補齊就更完整了。"; }
     else if(total>=70){ gradeLetter="C · 尚可"; msg="基礎觀念有了，再複習一次三步驟和 XOR 的例子，會更穩。"; }
     else if(total>=60){ gradeLetter="D · 待加強"; msg="先回到上面的範例和模擬器多玩幾次，再看一次影片，會清楚很多。"; }
-    else { gradeLetter="E · 再加油"; msg="別灰心！重新看一次影片和三步驟範例，用模擬器動手試試，再重新作答一次。"; }
+    else { gradeLetter="E · 再加油"; msg="別灰心！重新看一次影片和三步驟範例，用模擬器動手試試，會慢慢清楚的。"; }
 
     $("report-who").textContent = result.cls + "　座號 " + result.seat + "　" + result.name;
     $("report-score").textContent = total;
@@ -702,9 +729,11 @@
     }).join("");
     $("report").classList.add("show");
     graded = true;
+    saveSubmitted(total);
 
-    // 鎖定作答區
+    // 鎖定全部作答欄位（含班級、座號、姓名）
     document.querySelectorAll("#worksheet input, #worksheet textarea").forEach(function(el){ el.disabled = true; });
+    ["f-class","f-seat","f-name"].forEach(function(id){ $(id).disabled = true; });
     $("submit-btn").disabled = true;
     $("submit-btn").textContent = "✅ 已送出批改";
     $("alert").className = "alert";
@@ -743,18 +772,22 @@
     $(id).addEventListener("input", function(){ $(id).classList.remove("invalid"); });
   });
 
-  /* ---------- 重新作答 ---------- */
-  $("retry-btn").addEventListener("click", function(){
-    graded = false; warnOnce = false; result = null;
-    ["disc-1","disc-2"].forEach(function(id){ var el = $(id); el.disabled = false; el.value = ""; });
-    buildQuestions();
-    $("report").classList.remove("show");
-    $("alert").className = "alert";
-    $("submit-btn").disabled = false;
-    $("submit-btn").textContent = "📨 送出批改";
-    updateProgress();
-    window.scrollTo({ top:0, behavior:"smooth" });
-  });
+  /* ---------- 已送出過：擋下作答，只顯示提示與上次分數 ---------- */
+  var prior = readSubmitted();
+  if(prior){
+    graded = true;
+    $("already-submitted").classList.add("show");
+    if(typeof prior.score === "number"){
+      $("already-score").textContent = prior.score;
+    } else {
+      $("already-score-wrap").style.display = "none";
+    }
+    ["f-class","f-seat","f-name"].forEach(function(id){ $(id).disabled = true; });
+    document.querySelectorAll("#worksheet input, #worksheet textarea, #worksheet button").forEach(function(el){ el.disabled = true; });
+    $("identity-card").style.display = "none";
+    $("progress-shell").style.display = "none";
+    $("worksheet").style.display = "none";
+  }
 })();
 </script>
 

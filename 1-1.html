@@ -138,6 +138,10 @@ footer{text-align:center;color:var(--muted);font-size:15px;margin:26px 0 6px}
     </div>
   </header>
 
+  <div class="alert warn" id="already-box" role="alert">
+    <span id="already-text"></span>
+  </div>
+
   <!-- 基本資料 -->
   <section class="card" aria-label="基本資料">
     <h2><span class="num">✎</span>我的基本資料</h2>
@@ -225,7 +229,7 @@ footer{text-align:center;color:var(--muted);font-size:15px;margin:26px 0 6px}
 
   <div class="actions">
     <button type="button" class="btn-submit" id="submit-btn">送出批改</button>
-    <button type="button" class="btn-ghost" id="retry-btn" style="display:none">重新作答（換一組新題目）</button>
+    <p class="hint">注意：這份學習單只能作答一次，送出批改後就不能再修改或重新作答，請確認寫完再送出。</p>
   </div>
 
   <!-- 成績單 -->
@@ -355,7 +359,7 @@ var graded = false, lastResult = null;
 function el(html){ var d=document.createElement("div"); d.innerHTML=html; return d.firstElementChild; }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
-/* ---- 隨機抽題與洗牌（每次開啟／重新作答都重新隨機） ---- */
+/* ---- 隨機抽題與洗牌（每次開啟都重新隨機） ---- */
 function shuffle(arr){
   var a = arr.slice();
   for(var i = a.length - 1; i > 0; i--){
@@ -486,6 +490,36 @@ function checkIdentity(){
 function setLocked(locked){
   document.querySelectorAll("input, select, textarea").forEach(function(elm){ elm.disabled = locked; });
 }
+
+/* ---- 只能作答一次：以學習單名稱記錄已送出與上次分數 ---- */
+var STORAGE_KEY = "worksheet-submitted:1-1 人工智慧與生活互動學習單";
+function loadSubmitted(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+function saveSubmitted(rec){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(rec)); }catch(e){}
+}
+function applyAlreadySubmitted(rec){
+  var text = "你已經送出過這份學習單，不能再次作答。";
+  if(rec && typeof rec.total === "number"){
+    text += "你上次的分數是 " + rec.total + " / 100 分。";
+  }
+  document.getElementById("already-text").textContent = text;
+  document.getElementById("already-box").classList.add("show");
+  setLocked(true);
+  document.getElementById("submit-btn").style.display = "none";
+  if(rec && typeof rec.total === "number"){
+    document.getElementById("total-score").textContent = rec.total;
+    document.getElementById("grade-label").textContent = rec.gradeLabel || "";
+    document.getElementById("score-match").textContent = rec.sMatch || 0;
+    document.getElementById("score-tf").textContent = rec.sTf || 0;
+    document.getElementById("score-quiz").textContent = rec.sQuiz || 0;
+    document.getElementById("report").classList.add("show");
+  }
+}
 function grade(){
   var lines = [], sMatch = 0, sTf = 0, sQuiz = 0;
 
@@ -536,10 +570,10 @@ function grade(){
   var total = sMatch + sTf + sQuiz;
   var gradeLabel, note;
   if(total >= 90){ gradeLabel = "等第：優"; note = "太棒了！你已經很了解 AI 怎麼走進生活。"; }
-  else if(total >= 80){ gradeLabel = "等第：良"; note = "很好！再看一次答錯題目的講解，就更完整了。"; }
-  else if(total >= 70){ gradeLabel = "等第：可"; note = "不錯喔，複習一下講解，把觀念補齊。"; }
-  else if(total >= 60){ gradeLabel = "等第：尚可"; note = "有抓到一些重點，建議再看一次影片後重新作答。"; }
-  else { gradeLabel = "等第：加油"; note = "沒關係，先把影片再看一次，留意五種辨識的例子，再試一次！"; }
+  else if(total >= 80){ gradeLabel = "等第：良"; note = "很好！再複習一次影片重點，就更完整了。"; }
+  else if(total >= 70){ gradeLabel = "等第：可"; note = "不錯喔，再看一次影片，把觀念補齊。"; }
+  else if(total >= 60){ gradeLabel = "等第：尚可"; note = "有抓到一些重點，建議再看一次影片，把觀念複習清楚。"; }
+  else { gradeLabel = "等第：加油"; note = "沒關係，先把影片再看一次，留意五種辨識的例子，下次會更好！"; }
 
   document.getElementById("total-score").textContent = total;
   document.getElementById("grade-label").textContent = gradeLabel;
@@ -551,9 +585,10 @@ function grade(){
 
   lastResult = { total:total, gradeLabel:gradeLabel, sMatch:sMatch, sTf:sTf, sQuiz:sQuiz, lines:lines };
   graded = true;
+  saveSubmitted({ submitted:true, total:total, gradeLabel:gradeLabel,
+    sMatch:sMatch, sTf:sTf, sQuiz:sQuiz, at:new Date().toISOString() });
   setLocked(true);
   document.getElementById("submit-btn").style.display = "none";
-  document.getElementById("retry-btn").style.display = "block";
   document.getElementById("report").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
@@ -578,16 +613,11 @@ document.getElementById("force-submit").addEventListener("click", function(){
 document.getElementById("back-answer").addEventListener("click", function(){
   document.getElementById("warn-box").classList.remove("show");
 });
-document.getElementById("retry-btn").addEventListener("click", function(){
-  graded = false; lastResult = null;
-  document.getElementById("report").classList.remove("show");
-  this.style.display = "none";
-  buildAll();
-  setLocked(false);
-  document.getElementById("submit-btn").style.display = "";
-  updateProgress();
-  document.querySelector(".progress-box").scrollIntoView({behavior:"smooth",block:"start"});
-});
+/* ---- 開啟時檢查：同一裝置同一瀏覽器已送出過就擋下作答 ---- */
+var previousSubmission = loadSubmitted();
+if(previousSubmission && previousSubmission.submitted){
+  applyAlreadySubmitted(previousSubmission);
+}
 
 </script>
 

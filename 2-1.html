@@ -160,6 +160,17 @@
   .btn-outline{background:var(--card);color:var(--purple);border:3px solid var(--purple)}
   .btn:active{transform:translateY(1px)}
 
+  button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.72;cursor:not-allowed}
+  .btn-submit:disabled{box-shadow:none}
+  .submit-note{flex-basis:100%;margin:0;color:var(--warn-ink);background:var(--warn-bg);border-radius:14px;padding:11px 16px;font-weight:700}
+  body.already-submitted .progress-bar,body.already-submitted section.card,body.already-submitted .actions{display:none}
+  .locked-notice{display:none;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:34px 26px;margin-top:22px;box-shadow:var(--shadow);text-align:center}
+  body.already-submitted .locked-notice{display:block}
+  .locked-notice h2{margin:0 0 10px;font-size:26px;line-height:1.4;color:var(--bad)}
+  .locked-notice p{margin:6px 0;color:var(--muted)}
+  .locked-score{font-size:34px;font-weight:900;color:var(--purple);margin:14px 0 4px}
+  .locked-score:empty{display:none}
+
   /* score card */
   #score-card{display:none;margin-top:26px;border-radius:24px;overflow:hidden;border:2px solid var(--line);box-shadow:var(--shadow);background:var(--card)}
   #score-card.show{display:block}
@@ -177,8 +188,6 @@
   .score-row .s-pts{font-weight:900;min-width:86px;text-align:right}
   @media (max-width:560px){.score-row{flex-wrap:wrap}.score-row .s-bar{flex-basis:100%;order:3}}
   .score-note{padding:6px 24px 22px;color:var(--muted);font-size:16px}
-  .score-actions{padding:0 24px 24px;display:flex;flex-wrap:wrap;gap:12px}
-  .btn-ghost{background:var(--violet-soft);color:var(--purple);border:none;border-radius:999px;padding:13px 24px;font-weight:900;cursor:pointer;min-height:52px;font-size:17px}
 
   /* confirm modal */
   .modal-backdrop{
@@ -211,12 +220,19 @@
   <header class="hero">
     <span class="unit">《和 AI 做朋友》第二章・2-1</span>
     <h1>惱人的數據</h1>
-    <p>AI 再聰明，也怕吃到「髒數據」！先看影片認識資料清洗，再動手把電子發票數據整理乾淨。每次開啟都會隨機抽題並打亂選項順序，請看題目內容作答，不要只記字母。</p>
+    <p>AI 再聰明，也怕吃到「髒數據」！先看影片認識資料清洗，再動手把電子發票數據整理乾淨。每次開啟都會隨機抽題並打亂選項順序，請看題目內容作答，不要只記字母。這份學習單只能作答一次，送出後不能再修改或重新作答，請確認答案後再送出。</p>
     <a class="video-btn" href="https://www.facebook.com/reel/1089093433983595/" target="_blank" rel="noopener">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#4338ca"/><path d="M10 8.2v7.6L16.5 12z" fill="#fff"/></svg>
       先看影片：《資料清洗 Data Cleaning》
     </a>
   </header>
+
+  <div class="locked-notice" id="locked-notice" role="alert">
+    <h2>你已經送出過這份學習單，不能再次作答</h2>
+    <p id="locked-detail"></p>
+    <div class="locked-score" id="locked-score"></div>
+    <p>每份學習單只能作答一次。解答將由老師發還成績後再公布。</p>
+  </div>
 
   <!-- 身分 -->
   <section class="card" id="identity-card">
@@ -310,6 +326,7 @@
   </section>
 
   <div class="actions">
+    <p class="submit-note">提醒：這份學習單只能作答一次，送出批改後就不能再修改答案，也不能重新作答。</p>
     <button class="btn btn-submit" id="btn-submit" type="button">送出批改</button>
   </div>
 
@@ -322,10 +339,7 @@
       <p class="score-msg" id="score-msg"></p>
     </div>
     <div class="score-sections" id="score-sections"></div>
-    <p class="score-note">討論題由教師批改，不計入上面的分數。解答將由老師發還成績後再公布。</p>
-    <div class="score-actions">
-      <button class="btn-ghost" id="btn-retry" type="button">換一組新題目，再試一次</button>
-    </div>
+    <p class="score-note">已送出，不能再次作答。討論題由教師批改，不計入上面的分數。解答將由老師發還成績後再公布。</p>
   </div>
 
   <footer>2-1 惱人的數據・互動學習單（八年級）</footer>
@@ -346,6 +360,40 @@
 <script>
 (function(){
   "use strict";
+
+  /* 只能作答一次：以學習單名稱在 localStorage 記錄已送出與上次分數 */
+  var WORKSHEET_NAME = "2-1 惱人的數據";
+  var STORAGE_KEY = "worksheet-submitted:" + WORKSHEET_NAME;
+  function loadSubmission(){
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch(e){ return null; }
+  }
+  function saveSubmission(record){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(record)); } catch(e){}
+  }
+  var previousSubmission = loadSubmission();
+  if(previousSubmission && previousSubmission.submitted){
+    document.body.classList.add("already-submitted");
+    var detailParts = [];
+    if(previousSubmission.cls) detailParts.push(previousSubmission.cls);
+    if(previousSubmission.seat) detailParts.push("座號 " + previousSubmission.seat);
+    if(previousSubmission.name) detailParts.push(previousSubmission.name);
+    var detail = detailParts.join("・");
+    if(previousSubmission.submittedAt){
+      var submittedDate = new Date(previousSubmission.submittedAt);
+      if(!isNaN(submittedDate.getTime())){
+        detail += (detail ? "，" : "") + "已於 " + submittedDate.toLocaleString("zh-TW") + " 送出";
+      }
+    }
+    document.getElementById("locked-detail").textContent = detail;
+    if(typeof previousSubmission.score === "number"){
+      document.getElementById("locked-score").textContent = "上次分數：" + previousSubmission.score + " / 100 分";
+    }
+    return;
+  }
+  var submitted = false;
   var LETTERS = ["A","B","C","D"];
 
   var PART_A_BANK = [
@@ -632,22 +680,35 @@
   }
 
   function gradeAll(){
+    if(submitted) return;
+    submitted = true;
     var a = gradeChoice(PART_A, "a");
     var b = gradeB();
     var c = gradeChoice(PART_C, "c");
     var total = a.score + b.score + c.score;
     lastResult = { a:a, b:b, c:c, total:total };
     document.body.classList.add("graded");
+    ["f-class","f-seat","f-name","discuss-1","discuss-2"].forEach(function(id){
+      document.getElementById(id).disabled = true;
+    });
+    var submitBtn = document.getElementById("btn-submit");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "已送出，不能再次作答";
 
     var idv = identityValues();
     document.getElementById("score-who").textContent = idv.cls + "・座號 " + idv.seat + "・" + idv.name;
+    saveSubmission({
+      submitted:true, worksheet:WORKSHEET_NAME, score:total,
+      cls:idv.cls, seat:idv.seat, name:idv.name,
+      submittedAt:new Date().toISOString()
+    });
     document.getElementById("score-total").textContent = total;
     var grade, msg;
     if(total >= 90){ grade = "優"; msg = "太厲害了！你已經是數據清洗小達人，髒數據逃不過你的眼睛。"; }
     else if(total >= 80){ grade = "良"; msg = "做得很好！等老師公布解答後，再一起檢討就能完全掌握。"; }
     else if(total >= 70){ grade = "可"; msg = "不錯喔！等老師公布解答後，把觀念再補強一點。"; }
     else if(total >= 60){ grade = "尚可"; msg = "已經有基本概念了，建議再看一次影片，複習髒數據的種類。"; }
-    else { grade = "待加強"; msg = "別灰心！回去再看一次影片，認識五種髒數據，再試一次。"; }
+    else { grade = "待加強"; msg = "別灰心！等老師公布解答後，再一起複習五種髒數據。"; }
     document.getElementById("score-grade").textContent = "等第：" + grade;
     document.getElementById("score-msg").textContent = msg;
 
@@ -678,6 +739,7 @@
   }
 
   document.getElementById("btn-submit").addEventListener("click", function(){
+    if(submitted) return;
     var idv = identityValues();
     var fields = [["f-class",idv.cls],["f-seat",idv.seat],["f-name",idv.name]];
     var missing = false;
@@ -692,13 +754,11 @@
       return;
     }
     var un = unansweredObjective();
-    if(un > 0){
-      document.getElementById("confirm-text").textContent =
-        "你還有 " + un + " 題沒有作答（包含討論題）。未作答的客觀題會以 0 分計算，確定要送出批改嗎？";
-      document.getElementById("confirm-modal").classList.add("show");
-      return;
-    }
-    gradeAll();
+    document.getElementById("confirm-title").textContent = un > 0 ? "還有題目沒作答" : "確定要送出嗎？";
+    document.getElementById("confirm-text").textContent = un > 0
+      ? "你還有 " + un + " 題沒有作答（包含討論題）。未作答的客觀題會以 0 分計算。送出後就不能再修改或重新作答，確定要送出批改嗎？"
+      : "送出批改後就不能再修改答案，也不能重新作答。確定要送出嗎？";
+    document.getElementById("confirm-modal").classList.add("show");
   });
   document.getElementById("confirm-back").addEventListener("click", function(){
     document.getElementById("confirm-modal").classList.remove("show");
@@ -708,14 +768,6 @@
     gradeAll();
   });
 
-  document.getElementById("btn-retry").addEventListener("click", function(){
-    setupWorksheet();
-    document.getElementById("score-card").classList.remove("show");
-    document.body.classList.remove("graded");
-    lastResult = null;
-    updateProgress();
-    window.scrollTo({ top:0, behavior:"smooth" });
-  });
 
 })();
 </script>

@@ -87,6 +87,16 @@ h2 .pts{font-size:18px;color:#fff;background:linear-gradient(90deg,var(--blue),v
 .field.invalid input{border-color:var(--bad);background:var(--bad-bg)}
 .err-msg{display:none;color:var(--bad);font-weight:700;margin-top:12px}
 .err-msg.show{display:block}
+/* locked: already submitted on this device */
+.locked-banner{display:none;border:3px solid var(--amber);background:var(--amber-bg);border-radius:24px;
+  padding:26px 28px;margin:0 0 22px;box-shadow:var(--shadow)}
+.locked-banner.show{display:block}
+.locked-banner .lock-title{font-size:clamp(24px,5vw,32px);font-weight:900;margin:0 0 8px;line-height:1.4}
+.locked-banner p{margin:4px 0;font-size:20px}
+.locked-banner .lock-score{font-size:26px;font-weight:900;color:var(--violet)}
+.field input:disabled,.field textarea:disabled{opacity:.75;cursor:not-allowed}
+.opt:has(input:disabled){cursor:not-allowed;opacity:.85}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
 /* vocab */
 .vocab{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
 @media(max-width:640px){.vocab{grid-template-columns:1fr}}
@@ -232,6 +242,12 @@ h2 .pts{font-size:18px;color:#fff;background:linear-gradient(90deg,var(--blue),v
   <a class="video-btn" href="https://www.instagram.com/reel/Dg4uJuBtxND/" target="_blank" rel="noopener">▶ 先看影片：一分鐘看懂決策樹</a>
 </header>
 
+<div class="locked-banner" id="lockedBanner" role="alert">
+  <p class="lock-title">你已經送出過這份學習單，不能再次作答</p>
+  <p class="lock-score" id="lockedScore"></p>
+  <p id="lockedInfo"></p>
+</div>
+
 <section class="card" id="identityCard">
   <h2>我的資料</h2>
   <p class="sub">三格都要填，送出批改時會用到。</p>
@@ -250,6 +266,7 @@ h2 .pts{font-size:18px;color:#fff;background:linear-gradient(90deg,var(--blue),v
     </div>
   </div>
   <p class="err-msg" id="idError">請先把班級、座號、姓名填完整喔！</p>
+  <p class="sub" style="margin:14px 0 0">提醒：這份學習單<strong>只能作答一次</strong>，送出後不能再修改，請確認答案後再送出。</p>
 </section>
 
 <section class="card">
@@ -389,7 +406,7 @@ h2 .pts{font-size:18px;color:#fff;background:linear-gradient(90deg,var(--blue),v
     <span class="mark">開放題・教師批改</span>
     <p>「換你設計一棵決策樹」由老師批改，不計入上面的 100 分。</p>
   </div>
-  <button class="reset-btn" id="redoBtn" type="button" style="margin-top:8px">重新作答（換一組新題目）</button>
+  <p class="answer-note" style="margin-top:8px">這份學習單只能作答一次，已送出，不能再修改或重新作答。</p>
 </section>
 
 </div>
@@ -520,6 +537,26 @@ var current = 0;
 var graded = false;
 var lastResult = null;
 
+/* ---------- one attempt only: remember the submission on this device ---------- */
+var WORKSHEET_NAME = "3-1 決策樹互動學習單";
+var STORAGE_KEY = "worksheet-submitted:" + WORKSHEET_NAME;
+var alreadySubmitted = false;
+function loadSubmitted(){
+  try {
+    var raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function saveSubmitted(record){
+  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(record)); } catch (e) {}
+}
+function lockAllFields(){
+  document.querySelectorAll("input, textarea").forEach(function(el){ el.disabled = true; });
+  var btn = $("submitBtn");
+  btn.disabled = true;
+  btn.textContent = "已送出，不能再次作答";
+}
+
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 
@@ -573,18 +610,22 @@ function renderScenario(){
     }).join('<span aria-hidden="true">→</span>');
   }
   var body = $("scenBody");
-  if (st.done){
+  if (graded){
+    /* already submitted: view only — no answering, no resetting */
+    highlightTree(st.done ? st.leaf : st.node);
+    body.innerHTML = st.done
+      ? '<div class="leaf-result">你的結論：' + esc(LEAVES[st.leaf]) + '<small>已送出批改，不能再修改。</small></div>'
+      : '<p class="cur-q">已送出，不能再作答。</p>';
+  } else if (st.done){
     highlightTree(st.leaf);
     body.innerHTML =
       '<div class="leaf-result">你的結論：' + esc(LEAVES[st.leaf]) +
-      '<small>' + (graded ? "已送出批改。" : "你已經走到葉子了。可以切換到下一個情境，或重新走一次。") + '</small></div>' +
-      (graded ? "" : '<button class="reset-btn" type="button" id="resetScen">重新走這個情境</button>');
-    if (!graded){
-      $("resetScen").onclick = function(){
-        state[current] = { node:"rain", path:[], done:false, leaf:null };
-        renderScenario(); updateProgress();
-      };
-    }
+      '<small>你已經走到葉子了。可以切換到下一個情境，或重新走一次。</small></div>' +
+      '<button class="reset-btn" type="button" id="resetScen">重新走這個情境</button>';
+    $("resetScen").onclick = function(){
+      state[current] = { node:"rain", path:[], done:false, leaf:null };
+      renderScenario(); updateProgress();
+    };
   } else {
     highlightTree(st.node);
     body.innerHTML =
@@ -613,6 +654,11 @@ function quizAnswer(i){
   return el ? parseInt(el.value, 10) : null;
 }
 function updateProgress(){
+  if (alreadySubmitted){
+    $("progressFill").style.width = "100%";
+    $("progressPct").textContent = "100%";
+    return;
+  }
   var total = 3 + SCENARIOS.length + QUIZ.length + DESIGN_IDS.length;
   var done = 0;
   ["inClass","inSeat","inName"].forEach(function(id){ if ($(id).value.trim()) done++; });
@@ -647,6 +693,7 @@ function checkIdentity(){
   return ok;
 }
 $("submitBtn").onclick = function(){
+  if (graded) return;
   if (!checkIdentity()){
     $("identityCard").scrollIntoView({ behavior:"smooth", block:"start" });
     return;
@@ -677,6 +724,13 @@ $("submitBtn").onclick = function(){
   var id = identity();
   lastResult = { treeScore: treeScore, quizScore: quizScore, total: total, grade: gradeText(total) };
   graded = true;
+  saveSubmitted({
+    worksheet: WORKSHEET_NAME,
+    cls: id.cls, seat: id.seat, name: id.name,
+    score: total, treeScore: treeScore, quizScore: quizScore,
+    grade: gradeText(total),
+    submittedAt: new Date().toISOString()
+  });
 
   $("scoreWho").textContent = id.cls + "　座號 " + id.seat + "　" + id.name;
   $("scoreNum").textContent = total;
@@ -687,30 +741,38 @@ $("submitBtn").onclick = function(){
   $("quizBar").style.width = (quizScore / 60 * 100) + "%";
   $("report").classList.add("show");
 
-  document.querySelectorAll('#quizList input[type="radio"]').forEach(function(r){ r.disabled = true; });
+  lockAllFields();
   renderScenario();
   $("report").scrollIntoView({ behavior:"smooth", block:"start" });
 };
 
-$("redoBtn").onclick = function(){
-  /* re-randomize: new scenarios, new quiz draw, shuffled options.
-     Identity and the open-ended design are kept so students don't lose them. */
-  graded = false; lastResult = null;
-  $("report").classList.remove("show");
-  SCENARIOS = makeScenarios();
-  state = makeState();
-  current = 0;
-  QUIZ = makeQuiz();
-  renderQuiz();
-  $("treeError").classList.remove("show");
-  $("quizError").classList.remove("show");
-  renderScenario();
-  updateProgress();
-  $("treeCard").scrollIntoView({ behavior:"smooth" });
-};
+/* ---------- restore locked state if this device already submitted ---------- */
+(function initSubmitted(){
+  var prev = loadSubmitted();
+  if (!prev) return;
+  alreadySubmitted = true;
+  graded = true;
+  if (prev.cls) $("inClass").value = prev.cls;
+  if (prev.seat) $("inSeat").value = prev.seat;
+  if (prev.name) $("inName").value = prev.name;
+  $("lockedScore").textContent = "上次成績：" + prev.score + " / 100 分" +
+    (prev.grade ? "（" + prev.grade + "）" : "");
+  var info = [];
+  if (prev.cls || prev.seat || prev.name)
+    info.push((prev.cls || "") + "　座號 " + (prev.seat || "") + "　" + (prev.name || ""));
+  if (typeof prev.treeScore === "number" && typeof prev.quizScore === "number")
+    info.push("一、走決策樹 " + prev.treeScore + " / 40 分　二、選擇題 " + prev.quizScore + " / 60 分");
+  if (prev.submittedAt){
+    var d = new Date(prev.submittedAt);
+    if (!isNaN(d)) info.push("送出時間：" + d.toLocaleString("zh-TW"));
+  }
+  $("lockedInfo").innerHTML = info.map(esc).join("<br>");
+  $("lockedBanner").classList.add("show");
+})();
 
 renderQuiz();
 renderScenario();
+if (alreadySubmitted) lockAllFields();
 updateProgress();
 </script>
 

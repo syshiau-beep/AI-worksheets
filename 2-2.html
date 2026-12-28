@@ -133,6 +133,14 @@
   .teacher h4{margin:0 0 8px}
   .teacher p{margin:4px 0;white-space:pre-wrap;word-break:break-word}
   .teacher .tag{font-weight:900;color:var(--warn)}
+  /* one-attempt lock */
+  #alreadyCard{display:none;background:var(--warnbg);border-color:var(--warn)}
+  #alreadyCard.show{display:block}
+  #alreadyCard h2{color:var(--warn)}
+  #alreadyCard p{margin:0 0 8px;font-size:1.08rem}
+  #alreadyCard .last-score{font-weight:900;font-size:1.3rem}
+  input:disabled,select:disabled,textarea:disabled{opacity:.75;cursor:not-allowed}
+  .opt:has(input:disabled){cursor:not-allowed}
   footer{color:var(--muted);text-align:center;font-size:.98rem;padding:6px 10px 0}
   @media (max-width:680px){
     body{font-size:18px}
@@ -168,6 +176,12 @@
     <a class="video-btn" href="https://tw.ahan.net/course/lesson.php?v=ukzFI9rgwfU" target="_blank" rel="noopener">▶ 先看影片：什麼是機器學習？</a>
     <p class="video-note">看影片時特別注意：電腦用「節拍、強度」等特徵來分辨歌曲。看完再回來完成下面的題目。</p>
   </header>
+
+  <section class="card" id="alreadyCard" aria-labelledby="alreadyTitle" role="alert">
+    <h2 id="alreadyTitle">你已經送出過這份學習單，不能再次作答</h2>
+    <p>每份學習單只能作答一次。下方是上次送出的成績單，作答欄位已鎖定。</p>
+    <p class="last-score" id="alreadyScore"></p>
+  </section>
 
   <section class="card" aria-labelledby="idTitle">
     <h2 id="idTitle">先填你的資料</h2>
@@ -235,7 +249,7 @@
 
   <section class="card" aria-labelledby="submitTitle">
     <h2 id="submitTitle">完成後送出批改</h2>
-    <p class="sub">送出後會依本次抽到的題目立刻批改客觀題，只呈現總分與各區得分。沒作答的題目會以 0 分計算，請先檢查進度條。</p>
+    <p class="sub">每份學習單<strong>只能作答一次</strong>：送出後會依本次抽到的題目立刻批改客觀題，只呈現總分與各區得分，作答欄位隨即鎖定，不能再修改或重新作答。沒作答的題目會以 0 分計算，送出前請先檢查進度條。</p>
     <div class="actions">
       <button type="button" class="btn-primary" id="submitBtn">送出批改</button>
     </div>
@@ -245,9 +259,6 @@
   <section class="card" id="report" aria-labelledby="reportTitle" aria-live="polite">
     <h2 id="reportTitle">成績單</h2>
     <div id="reportBody"></div>
-    <div class="actions">
-      <button type="button" class="btn-primary" id="retryBtn">重新作答（換一組隨機題目）</button>
-    </div>
   </section>
 
   <footer>2-2 揪出同夥人｜挑選特徵分類｜適合八年級</footer>
@@ -540,7 +551,7 @@
     };
   }
 
-  function showReport(r){
+  function showReport(r, scroll){
     var html = "";
     html += '<div class="total-box"><div class="who">' + esc(r.className) + '　座號 ' + esc(r.seatNo) + '　' + esc(r.studentName) + '</div>' +
       '<div class="score">' + r.total + ' 分</div>' +
@@ -553,10 +564,53 @@
     document.getElementById("reportBody").innerHTML = html;
     var report = document.getElementById("report");
     report.classList.add("show");
-    report.scrollIntoView({ behavior:"smooth", block:"start" });
+    if (scroll !== false) report.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+
+  // ---- one-attempt lock (recorded per worksheet name in localStorage) ----
+  var WORKSHEET_NAME = "2-2 揪出同夥人";
+  var STORAGE_KEY = "已送出學習單:" + WORKSHEET_NAME;
+
+  function readSubmission(){
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      return (data && typeof data.total === "number") ? data : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveSubmission(r){
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        worksheet: WORKSHEET_NAME,
+        className: r.className,
+        seatNo: r.seatNo,
+        studentName: r.studentName,
+        scoreA: r.scoreA,
+        scoreB: r.scoreB,
+        scoreC: r.scoreC,
+        total: r.total,
+        submittedAt: new Date().toLocaleString("zh-TW")
+      }));
+    } catch (e) { /* storage unavailable: fields still lock for this visit */ }
+  }
+
+  function lockAll(){
+    document.querySelectorAll("input, select, textarea").forEach(function(el){
+      el.disabled = true;
+    });
+    var btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "已送出，不能再次作答";
+    document.getElementById("submitHint").textContent =
+      "這份學習單已經送出，作答欄位已鎖定，不能再修改或重新作答。";
   }
 
   document.getElementById("submitBtn").addEventListener("click", function(){
+    if (readSubmission()){ lockAll(); return; }
     var missing = idFields.some(function(id){
       return !document.getElementById(id).value.trim();
     });
@@ -572,20 +626,31 @@
     }
     err.classList.remove("show");
     lastResult = collect();
+    saveSubmission(lastResult);
     showReport(lastResult);
-    document.getElementById("submitHint").textContent = "批改完成！請看下方成績單。";
+    lockAll();
+    document.getElementById("submitHint").textContent =
+      "批改完成！請看下方成績單。這份學習單已送出，不能再修改或重新作答。";
   });
 
-  document.getElementById("retryBtn").addEventListener("click", function(){
-    lastResult = null;
-    renderAttempt();
-    document.getElementById("report").classList.remove("show");
-    document.getElementById("reportBody").innerHTML = "";
-    document.getElementById("submitHint").textContent = "已換成一組新的隨機題目，作答完成後再送出批改。";
-    document.getElementById("idError").classList.remove("show");
-    updateProgress();
-    document.getElementById("secA").scrollIntoView({ behavior:"smooth", block:"start" });
-  });
+  // ---- one attempt only: if this worksheet was already submitted on
+  // this device/browser, lock everything and show the previous score ----
+  var previous = readSubmission();
+  if (previous){
+    if (previous.className) document.getElementById("className").value = previous.className;
+    if (previous.seatNo) document.getElementById("seatNo").value = previous.seatNo;
+    if (previous.studentName) document.getElementById("studentName").value = previous.studentName;
+    document.getElementById("alreadyScore").textContent =
+      "上次分數：" + previous.total + " 分" +
+      (previous.submittedAt ? "（送出時間：" + previous.submittedAt + "）" : "");
+    document.getElementById("alreadyCard").classList.add("show");
+    lastResult = previous;
+    showReport(previous, false);
+    lockAll();
+    document.getElementById("progressText").textContent = "已送出（上次 " + previous.total + " 分）";
+    document.getElementById("progressFill").style.width = "100%";
+    document.getElementById("alreadyCard").scrollIntoView({ behavior:"smooth", block:"start" });
+  }
 
 })();
 </script>

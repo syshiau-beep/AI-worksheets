@@ -72,8 +72,12 @@ textarea{min-height:130px;resize:vertical}
 @media(max-width:640px){.actions{grid-template-columns:1fr}}
 button{font:inherit;font-weight:900;font-size:21px;border:0;border-radius:16px;padding:16px 18px;min-height:60px;cursor:pointer}
 .btn-submit{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;box-shadow:var(--shadow)}
-.btn-reshuffle{width:100%;background:var(--soft2);color:var(--purple);border:3px dashed var(--purple);margin:22px 0 0}
-.btn-reshuffle:hover{background:var(--soft)}
+input:disabled,select:disabled,textarea:disabled{opacity:.75;cursor:not-allowed}
+body.locked .opt{cursor:not-allowed}
+.lockedbanner{text-align:center;border:3px solid var(--warn);background:var(--warnbg)}
+.lockedbanner h2{color:var(--warn)}
+.lockedbanner p{font-weight:800;font-size:22px;margin:8px 0 0}
+body.previously-submitted .answer-area{display:none}
 button:disabled{opacity:.55;cursor:not-allowed}
 .notice{display:none;border-radius:14px;padding:14px 16px;margin:14px 0;font-weight:700}
 .notice.show{display:block}
@@ -101,15 +105,20 @@ footer{text-align:center;color:var(--muted);font-size:16px;margin-top:26px}
   <h1>1-3 人工智慧與機器學習</h1>
   <p>互動學習單｜配合影片《10分鐘看懂AI：AI、ML、DL別混為一談》</p>
   <p>先看影片，再完成下面五個部分。送出後會立刻批改，只呈現分數；解答等老師發還成績後再公布。</p>
-  <p>每次開啟或重新整理，題目與選項順序都會隨機不同，專心看題目作答喔！</p>
+  <p><b>這份學習單只能作答一次</b>，送出後不能再作答、也不能修改答案，請確認全部完成再送出。題目與選項順序為隨機排列。</p>
 </header>
 
-<div class="progressbox" aria-live="polite">
+<div class="progressbox answer-area" aria-live="polite">
   <div class="row"><span>作答進度</span><span id="progressText">0 / 27</span></div>
   <div class="bar"><i id="progressBar"></i></div>
 </div>
 
-<section class="card" id="identityCard">
+<section class="card lockedbanner" id="lockedBanner" hidden>
+  <h2>你已經送出過這份學習單，不能再次作答</h2>
+  <p id="lockedScore"></p>
+</section>
+
+<section class="card answer-area" id="identityCard">
   <h2>先填你的資料</h2>
   <p class="lead">三格都要填，成績單會用這些資料。</p>
   <div class="identity">
@@ -119,14 +128,14 @@ footer{text-align:center;color:var(--muted);font-size:16px;margin-top:26px}
   </div>
 </section>
 
-<section class="card">
+<section class="card answer-area">
   <h2>看影片</h2>
   <p class="lead">《10分鐘看懂AI：AI、ML、DL別混為一談》——留意俄羅斯套娃、生成式 AI 和 LLM 三個重點。</p>
   <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/ffA_4XLZIPA" title="10分鐘看懂AI：AI、ML、DL別混為一談" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
   <p><small>影片無法播放時，<a href="https://www.youtube.com/watch?v=ffA_4XLZIPA" target="_blank" rel="noopener">點這裡到 YouTube 觀看</a>。</small></p>
 </section>
 
-<section class="card">
+<section class="card answer-area">
   <h2>一、俄羅斯套娃配對 <span class="pts">20 分</span></h2>
   <p class="lead">影片把 AI、機器學習、深度學習比喻成一層包一層的套娃。請把每一層和正確的名稱配起來。</p>
   <div class="dollwrap">
@@ -138,34 +147,33 @@ footer{text-align:center;color:var(--muted);font-size:16px;margin-top:26px}
   <div id="part1"></div>
 </section>
 
-<section class="card">
+<section class="card answer-area">
   <h2>二、概念判斷題 <span class="pts">20 分</span></h2>
   <p class="lead">判斷每句話是對（○）還是錯（✕）。</p>
   <div id="part2"></div>
 </section>
 
-<section class="card">
+<section class="card answer-area">
   <h2>三、生活應用連連看 <span class="pts">24 分</span></h2>
   <p class="lead">左邊是生活中的 AI 應用，請選出它主要在做什麼。</p>
   <div id="part3"></div>
 </section>
 
-<section class="card">
+<section class="card answer-area">
   <h2>四、小測驗 <span class="pts">36 分</span></h2>
   <p class="lead">共 6 題，每題選一個最正確的答案。</p>
   <div id="part4"></div>
 </section>
 
-<section class="card">
+<section class="card answer-area">
   <h2>五、討論題 <span class="pts">教師批改</span></h2>
   <p class="lead">用自己的話寫，不用很長，但要寫出你的理由。這一部分由老師批改，不計入 100 分。</p>
   <div id="part5"></div>
 </section>
 
-<div class="notice warn" id="notice"></div>
+<div class="notice warn answer-area" id="notice"></div>
 
-<button class="btn-reshuffle" id="reshuffleBtn" type="button">換一組題目（重新隨機作答）</button>
-<div class="actions">
+<div class="actions answer-area">
   <button class="btn-submit" id="submitBtn" type="button">送出批改</button>
 </div>
 
@@ -233,6 +241,46 @@ var BANKD=[
 ];
 var PART1,PART2,PART3,PART4,DISC,SECTIONS;
 var graded=null;
+var WORKSHEET_NAME="1-3 人工智慧與機器學習互動學習單";
+var STORAGE_KEY="worksheet-submitted:"+WORKSHEET_NAME;
+var submittedRecord=loadSubmitted();
+
+function loadSubmitted(){
+  try{
+    var raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw)return null;
+    var rec=JSON.parse(raw);
+    return rec&&rec.submitted?rec:null;
+  }catch(e){return null}
+}
+function saveSubmitted(rec){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(rec))}catch(e){}
+}
+function lockAllFields(){
+  document.body.classList.add("locked");
+  document.querySelectorAll("input,select,textarea,button").forEach(function(el){el.disabled=true});
+}
+function praiseFor(total){
+  return total>=90?"太棒了，套娃關係和生成式 AI 都掌握得很好！":total>=70?"不錯！等老師發還成績、公布解答後，再一起複習。":total>=60?"有基本概念了，建議再看一次影片的套娃段落。":"別灰心，再看一次影片，特別留意 AI、ML、DL 的包含關係。";
+}
+function renderResult(heading,total,gradeText,sections){
+  var rows=sections.map(function(x){return "<tr><td>"+esc(x.title)+"</td><td>"+x.score+" / "+x.full+"</td></tr>"}).join("");
+  $("result").innerHTML=
+    '<div class="scorehero"><div>'+esc(heading)+'</div>'
+    +'<div class="big">'+total+'<span style="font-size:30px"> / 100 分</span></div>'
+    +'<div class="grade">等第：'+esc(gradeText)+"</div><p>"+praiseFor(total)+"</p></div>"
+    +"<table><tr><th>部分</th><th>得分</th></tr>"+rows
+    +'<tr><td>五、討論題</td><td>教師批改（不計入 100 分）</td></tr></table>'
+    +'<p class="resultnote">已送出，不能再次作答。解答與詳解等老師發還成績後再公布。</p>';
+  $("result").className="card show";
+}
+function showPreviousSubmission(){
+  document.body.classList.add("previously-submitted");
+  $("lockedBanner").hidden=false;
+  $("lockedScore").textContent="上次分數："+submittedRecord.score+" / 100 分（等第："+submittedRecord.gradeText+"）";
+  renderResult("你的上次成績",submittedRecord.score,submittedRecord.gradeText,submittedRecord.sections||[]);
+  lockAllFields();
+}
 
 function shuffle(arr){
   var a=arr.slice();
@@ -328,12 +376,13 @@ function updateProgress(){
   $("progressBar").style.width=Math.round(n/t*100)+"%";
 }
 function showNotice(msg,kind){
-  var el=$("notice");el.textContent=msg;el.className="notice show "+(kind||"warn");
+  var el=$("notice");el.textContent=msg;el.className="notice answer-area show "+(kind||"warn");
   el.scrollIntoView({behavior:"smooth",block:"center"});
 }
-function hideNotice(){$("notice").className="notice"}
+function hideNotice(){$("notice").className="notice answer-area"}
 
 function grade(){
+  if(submittedRecord){showPreviousSubmission();return}
   var cls=$("cls").value.trim(),seat=$("seat").value.trim(),name=$("name").value.trim();
   var missing=[];
   [["cls",cls,"班級"],["seat",seat,"座號"],["name",name,"姓名"]].forEach(function(x){
@@ -347,13 +396,15 @@ function grade(){
   }
   var unanswered=0;
   SECTIONS.forEach(function(sec){sec.data.forEach(function(it,i){if(getAnswer(sec,i)===null)unanswered++})});
-  if(unanswered>0 && !grade.confirmed){
+  if(!grade.confirmed){
     grade.confirmed=true;
-    showNotice("還有 "+unanswered+" 題客觀題沒作答，未作答的題目會算 0 分。確定要送出，請再按一次「送出批改」。","warn");
+    $("submitBtn").textContent="確定送出批改（送出後不能再作答）";
+    showNotice((unanswered>0?"還有 "+unanswered+" 題客觀題沒作答，未作答的題目會算 0 分。":"")
+      +"這份學習單只能作答一次，送出後不能再作答、也不能修改答案。確定要送出，請再按一次「確定送出批改」。","warn");
     return;
   }
   grade.confirmed=false;hideNotice();
-  var total=0,rows="";
+  var total=0;
   var sectionResults=[];
   SECTIONS.forEach(function(sec){
     var score=0,full=sec.each*sec.data.length;
@@ -362,38 +413,31 @@ function grade(){
     });
     total+=score;
     sectionResults.push({title:sec.title,score:score,full:full});
-    rows+="<tr><td>"+esc(sec.title)+"</td><td>"+score+" / "+full+"</td></tr>";
   });
   var gradeText=total>=90?"優（A）":total>=80?"良（B）":total>=70?"中（C）":total>=60?"可（D）":"再加油（E）";
-  var praise=total>=90?"太棒了，套娃關係和生成式 AI 都掌握得很好！":total>=70?"不錯！等老師發還成績、公布解答後，再一起複習。":total>=60?"有基本概念了，建議再看一次影片的套娃段落。":"別灰心，再看一次影片，特別留意 AI、ML、DL 的包含關係。";
   var d1=$("disc1").value.trim(),d2=$("disc2").value.trim();
   graded={cls:cls,seat:seat,name:name,total:total,gradeText:gradeText,sections:sectionResults,disc:[d1,d2],
     discQs:DISC.map(function(it){return it.q}),
     snapshot:SECTIONS.map(function(sec){return {title:sec.title,type:sec.type,each:sec.each,
       items:sec.data.map(function(it,i){return {q:it.q,opts:it.opts?it.opts.slice():null,_order:it._order?it._order.slice():null,ans:it.ans,why:it.why,val:getAnswer(sec,i)}})}})};
-  $("result").innerHTML=
-    '<div class="scorehero"><div>'+esc(cls)+" 班 "+esc(seat)+" 號 "+esc(name)+" 的成績單</div>"
-    +'<div class="big">'+total+'<span style="font-size:30px"> / 100 分</span></div>'
-    +'<div class="grade">等第：'+gradeText+"</div><p>"+praise+"</p></div>"
-    +"<table><tr><th>部分</th><th>得分</th></tr>"+rows
-    +'<tr><td>五、討論題</td><td>教師批改（不計入 100 分）</td></tr></table>'
-    +'<p class="resultnote">解答與詳解等老師發還成績後再公布。</p>'
-    +'<button class="btn-reshuffle" id="againBtn" type="button" style="margin:8px 0 0">重新作答（換一組隨機題目）</button>';
-  $("result").className="card show";
-  $("againBtn").addEventListener("click",reshuffleQuiz);
+  submittedRecord={submitted:true,score:total,gradeText:gradeText,sections:sectionResults,submittedAt:new Date().toISOString()};
+  saveSubmitted(submittedRecord);
+  renderResult(cls+" 班 "+seat+" 號 "+name+" 的成績單",total,gradeText,sectionResults);
+  $("submitBtn").textContent="已送出，不能再次作答";
+  lockAllFields();
   $("result").scrollIntoView({behavior:"smooth"});
   updateProgress();
 }
 
-function reshuffleQuiz(){
-  setupQuiz();
-  document.querySelector(".progressbox").scrollIntoView({behavior:"smooth"});
-}
 setupQuiz();
-document.addEventListener("input",function(){grade.confirmed=false;updateProgress()});
+if(submittedRecord)showPreviousSubmission();
+document.addEventListener("input",function(){
+  grade.confirmed=false;
+  if(!submittedRecord)$("submitBtn").textContent="送出批改";
+  updateProgress();
+});
 document.addEventListener("change",updateProgress);
 $("submitBtn").addEventListener("click",grade);
-$("reshuffleBtn").addEventListener("click",reshuffleQuiz);
 </script>
 
 <!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->

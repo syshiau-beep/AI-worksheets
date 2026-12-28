@@ -117,6 +117,12 @@ textarea:focus{outline:3px solid var(--purple);outline-offset:1px}
 .sec-score .t{font-weight:800;color:var(--muted)}
 .sec-score .s{font-size:34px;font-weight:900;color:var(--violet)}
 @media(prefers-color-scheme:dark){.sec-score .s{color:#e2d4ff}}
+[hidden]{display:none!important}
+.already{text-align:center}
+.already h2{font-size:30px}
+.already .last-score{font-size:64px;font-weight:900;line-height:1.15;color:var(--purple)}
+@media(prefers-color-scheme:dark){.already .last-score{color:#d6c2ff}}
+.already .last-label{font-weight:800;color:var(--muted)}
 footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -139,6 +145,15 @@ footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
     <div class="door"><span>🗝️ 關鍵字</span><span>🏷️ 標籤</span><span>✅ 有答案</span><span>🧩 自己分群</span></div>
   </header>
 
+  <!-- 已送出提示（同一裝置同一瀏覽器再次開啟時顯示） -->
+  <section class="card already" id="alreadyCard" hidden aria-live="polite">
+    <h2>你已經送出過這份學習單，不能再次作答</h2>
+    <p class="sub">每份學習單只能作答一次，送出之後就不能再作答了。</p>
+    <div class="last-label">上次送出的分數</div>
+    <div class="last-score" id="lastScore"></div>
+    <p class="sub">討論題由老師批改；解答等老師發還成績後再公布。</p>
+  </section>
+
   <!-- 身分 -->
   <section class="card" id="idCard">
     <h2>先填你的資料</h2>
@@ -151,7 +166,7 @@ footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
   </section>
 
   <!-- 影片 -->
-  <section class="card">
+  <section class="card" id="learnCard">
     <h2>看影片：標籤給多少，學法就不一樣</h2>
     <p class="sub">影片程度比較深，<strong>只看前段概念就好</strong>：聽懂「有標籤的答案」和「沒有標籤」有什麼不同，就可以先暫停，開始作答。</p>
     <div class="video">
@@ -217,11 +232,10 @@ footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
 
   <div class="notice" id="notice" role="alert"></div>
 
-  <div class="actions">
+  <div class="actions" id="actionsWrap">
     <button class="btn primary" id="submitBtn" type="button">送出批改，看成績單</button>
-    <button class="btn secondary" id="retryBtn" type="button">重新作答（重新隨機出題）</button>
   </div>
-  <p class="sub" style="margin-top:10px">按「重新作答」會保留班級、座號、姓名，清空作答並重新隨機抽題、洗牌選項。</p>
+  <p class="sub" id="submitNote" style="margin-top:10px">每份學習單只能作答一次，送出之後就不能再作答了。請檢查全部題目都答完，再按送出。</p>
 
   <!-- 成績單 -->
   <section class="card" id="report" aria-live="polite"></section>
@@ -296,6 +310,35 @@ var QUIZ_BANK=[
 var BALL=[], MATCH=[], QUIZ=[];
 var ballSel={}, matchSel={}, quizSel={}, submitted=false, reportData=null, warnOnce=false;
 
+/* ---------- 只能作答一次：以學習單名稱記錄已送出與上次分數 ---------- */
+var WORKSHEET_NAME="2-3 芝麻開門—通關密碼";
+var STORAGE_KEY="worksheet-submitted:"+WORKSHEET_NAME;
+function readSubmitted(){
+  try{
+    var raw=window.localStorage.getItem(STORAGE_KEY);
+    if(!raw)return null;
+    var data=JSON.parse(raw);
+    if(data&&data.submitted===true&&typeof data.score==="number")return data;
+  }catch(e){}
+  return null;
+}
+function saveSubmitted(score){
+  try{
+    window.localStorage.setItem(STORAGE_KEY,JSON.stringify({submitted:true,score:score}));
+  }catch(e){}
+}
+/* 鎖定全部作答欄位，並隱藏作答區，只留下分數成績單／已送出提示 */
+function lockAndHideWorksheet(){
+  var lock=document.querySelectorAll(".chip,.opt");
+  for(var k=0;k<lock.length;k++)lock[k].disabled=true;
+  ["cls","seat","name","disc1","disc2"].forEach(function(id){$(id).readOnly=true;});
+  ["idCard","learnCard","secA","secB","secC","secD","actionsWrap","submitNote"].forEach(function(id){
+    $(id).hidden=true;
+  });
+  hideNotice();
+  $("fill").style.width="100%"; $("pct").textContent="100%";
+}
+
 /* ---------- 活動一 ---------- */
 function buildBall(){
   var chipsBox=$("ballChips");
@@ -350,7 +393,7 @@ function buildQuestions(boxId,items,optsFn,store,prefix){
     div.appendChild(opts); box.appendChild(div);
   });
 }
-/* ---------- 隨機出題：每次開啟／重新作答都重新抽題、洗牌 ---------- */
+/* ---------- 隨機出題：每次開啟都重新抽題、洗牌（已送出者會被擋下，不能再作答） ---------- */
 function initRound(){
   ballSel={}; matchSel={}; quizSel={};
   submitted=false; reportData=null; warnOnce=false;
@@ -380,7 +423,7 @@ function initRound(){
   buildQuestions("quizList",QUIZ,function(item){
     return item.opts.map(function(t,i){return{label:"ABCD"[i]+"．"+t,value:i};});
   },quizSel,"小測驗");
-  /* 重置畫面：保留班級、座號、姓名，清空討論與成績單 */
+  /* 初始畫面：清空討論與成績單 */
   $("disc1").value=""; $("disc2").value="";
   ["cls","seat","name","disc1","disc2"].forEach(function(id){$(id).readOnly=false;});
   var rep=$("report"); rep.className="card"; rep.innerHTML="";
@@ -475,28 +518,27 @@ function doGrade(){
       +'<div class="sec-score"><div class="t">活動二 標籤判斷配對</div><div class="s">'+bScore+' / 32</div></div>'
       +'<div class="sec-score"><div class="t">小測驗 6 題</div><div class="s">'+cScore+' / 48</div></div></div>';
 
-  html+='<div class="actions"><button class="btn primary" type="button" id="retryInReport">重新作答（重新隨機出題）</button></div>';
+  html+='<p class="sub" style="margin-top:16px;text-align:center">你已經送出過這份學習單，不能再次作答。討論題由老師批改；解答等老師發還成績後再公布。</p>';
 
   var rep=$("report"); rep.innerHTML=html; rep.className="card show";
-  $("retryInReport").addEventListener("click",retryRound);
   $("submitBtn").disabled=true; $("submitBtn").textContent="已送出批改";
-  /* 鎖定作答區 */
-  var lock=document.querySelectorAll(".chip,.opt");
-  for(var k=0;k<lock.length;k++)lock[k].disabled=true;
-  ["cls","seat","name","disc1","disc2"].forEach(function(id){$(id).readOnly=true;});
-  updateProgress();
+  /* 記錄已送出與分數，同一裝置同一瀏覽器再次開啟時擋下作答 */
+  saveSubmitted(total);
+  /* 鎖定全部作答欄位，只顯示分數成績單 */
+  lockAndHideWorksheet();
   rep.scrollIntoView({behavior:"smooth"});
 }
 
-/* ---------- 重新作答：保留身分，重新隨機抽題洗牌 ---------- */
-function retryRound(){
-  initRound();
-  $("secA").scrollIntoView({behavior:"smooth"});
-}
-$("retryBtn").addEventListener("click",retryRound);
-
-/* 首次開啟即隨機出題 */
+/* 開啟即隨機出題；若這台裝置這個瀏覽器已送出過，擋下作答並顯示上次分數 */
 initRound();
+var previous=readSubmitted();
+if(previous){
+  submitted=true;
+  $("lastScore").textContent=previous.score+" 分";
+  $("alreadyCard").hidden=false;
+  $("submitBtn").disabled=true;
+  lockAndHideWorksheet();
+}
 })();
 </script>
 

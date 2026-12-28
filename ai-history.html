@@ -148,6 +148,10 @@
   table.report-table th{color:var(--violet)}
   table.report-table td.num-cell,table.report-table th.num-cell{text-align:right;white-space:nowrap;font-weight:900}
   .teacher-tag{display:inline-block;background:var(--violet);color:#fff;font-weight:900;border-radius:999px;padding:1px 12px;font-size:.9rem;margin-left:8px;vertical-align:middle}
+  .already-banner{margin-top:22px;background:var(--warn-bg);border:2.5px solid var(--violet);
+    border-radius:18px;padding:20px 22px;box-shadow:var(--shadow)}
+  .already-banner strong{display:block;font-size:1.25rem;margin-bottom:6px}
+  .already-banner p{margin:0}
   footer{color:var(--muted);text-align:center;margin-top:36px;font-size:.95rem}
   @media (max-width:560px){
     body{font-size:17px}
@@ -170,6 +174,8 @@
 </div>
 
 <div class="wrap">
+
+  <div class="already-banner" id="alreadyBanner" role="alert" style="display:none"></div>
 
   <!-- 學生資料 -->
   <section class="card student-card" id="studentInfo">
@@ -270,7 +276,7 @@
   <section class="card" id="quiz">
     <span class="step-tag">檢查理解</span>
     <h2>小測驗（6 題）<span class="done-badge" data-done="quiz">完成 ✓</span></h2>
-    <p class="hint">題目由題庫隨機抽出 6 題，每次開啟、重新整理或重新作答，題目和選項順序都不一樣。每題選一個答案，全部選完後到最下方送出批改看分數；逐題解答與詳解等老師發還成績後再公布。</p>
+    <p class="hint">題目由題庫隨機抽出 6 題，開啟時題目和選項順序都是隨機的。每題選一個答案，全部選完後到最下方送出批改看分數；逐題解答與詳解等老師發還成績後再公布。</p>
     <div id="quizBox"></div>
   </section>
 
@@ -290,7 +296,7 @@
   <section class="card" id="submit">
     <span class="step-tag">完成送出</span>
     <h2>送出批改，看成績單</h2>
-    <p class="hint">全部做完後按「送出批改」，系統會自動批改客觀題並呈現成績單（總分 100 分），成績單只顯示總分、等第與各區得分；逐題解答與詳解等老師發還成績後再公布。送出後作答會鎖定，不能再修改；想重做可以按「重新作答」清除重來（班級、座號、姓名會保留，題目會換一組隨機題目）。</p>
+    <p class="hint">全部做完後按「送出批改」，系統會自動批改客觀題並呈現成績單（總分 100 分），成績單只顯示總分、等第與各區得分；逐題解答與詳解等老師發還成績後再公布。<strong>每份學習單只能作答一次</strong>：送出後作答會鎖定，不能再修改，也不能重新作答；同一台裝置、同一個瀏覽器再次開啟這份學習單時，會顯示已送出並擋下作答。請確認全部完成後再送出。</p>
     <div class="score-alloc" aria-label="客觀題配分">
       <span>英文詞彙 10 分</span>
       <span>AI 時間軸排序 30 分</span>
@@ -300,12 +306,11 @@
     <p class="hint" style="margin-top:12px">「觀看前想一想」和「觀看後討論」是開放題，不自動給分，成績單會列為<strong>教師批改</strong>，由老師另外評分。</p>
     <div class="btn-row" style="margin-top:0">
       <button type="button" class="btn" id="submitBtn">送出批改</button>
-      <button type="button" class="btn secondary" id="finalRetryBtn" style="display:none">重新作答（清除重來）</button>
     </div>
     <div class="confirm-box" id="submitConfirm" role="alert">
       <strong>還有題目未完成，確定要送出嗎？</strong>
       <ul id="missingList"></ul>
-      <p>未作答的客觀題將以 0 分計算，開放題會標示未填寫交給老師。你可以返回補答，或仍要送出。</p>
+      <p>未作答的客觀題將以 0 分計算，開放題會標示未填寫交給老師。送出後不能修改，也不能重新作答。你可以返回補答，或仍要送出。</p>
       <div class="btn-row">
         <button type="button" class="btn secondary" id="cancelSubmit">返回補答</button>
         <button type="button" class="btn" id="confirmSubmit">仍要送出（未答計 0 分）</button>
@@ -329,6 +334,31 @@
   var done = {vocab:false, before:false, timeline:false, chatgpt:false, quiz:false, discuss:false};
   var locked = false;        /* 送出批改後鎖定作答 */
   var finalSubmitted = false;
+  /* 只能作答一次：以學習單名稱為鍵，記錄已送出與上次分數（同一裝置同一瀏覽器） */
+  var WORKSHEET_NAME = 'AI 歷史互動學習單';
+  var STORAGE_KEY = 'worksheet-submitted:' + WORKSHEET_NAME;
+  function loadSubmittedRecord(){
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var rec = JSON.parse(raw);
+      return (rec && rec.submitted) ? rec : null;
+    } catch (e) { return null; }
+  }
+  function saveSubmittedRecord(g){
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        submitted: true,
+        worksheet: WORKSHEET_NAME,
+        stuClass: document.getElementById('stuClass').value.trim(),
+        stuSeat: document.getElementById('stuSeat').value.trim(),
+        stuName: document.getElementById('stuName').value.trim(),
+        total: g.total, level: g.level, levelMsg: g.levelMsg,
+        sections: g.sections,
+        submittedAt: g.submittedAt.toISOString()
+      }));
+    } catch (e) { /* 儲存不可用時，本次送出仍照常鎖定 */ }
+  }
   var lastGrade = null;
   var total = Object.keys(done).length;
   function refreshProgress(){
@@ -343,7 +373,7 @@
     document.getElementById('finish').classList.toggle('show', n === total);
   }
   function markDone(key){ if(!done[key]){ done[key]=true; refreshProgress(); } }
-  /* 洗牌（Fisher–Yates）：每次開啟、重新整理、重新作答都換順序 */
+  /* 洗牌（Fisher–Yates）：開啟時隨機排列題目與選項 */
   function shuffle(arr){
     for (var i = arr.length - 1; i > 0; i--){
       var j = Math.floor(Math.random() * (i + 1));
@@ -669,7 +699,6 @@
     return missing;
   }
   var submitBtn = document.getElementById('submitBtn');
-  var finalRetryBtn = document.getElementById('finalRetryBtn');
   var submitFeedback = document.getElementById('submitFeedback');
   var submitConfirm = document.getElementById('submitConfirm');
   function setLocked(on){
@@ -681,12 +710,12 @@
      document.getElementById('stuName'), beforeText, d1, d2].forEach(function(el){ el.disabled = on; });
     submitBtn.disabled = on;
     submitBtn.textContent = on ? '已送出批改（作答已鎖定）' : '送出批改';
-    finalRetryBtn.style.display = on ? '' : 'none';
   }
   function doSubmit(){
     submitConfirm.classList.remove('show');
     lastGrade = computeGrade();
     finalSubmitted = true;
+    saveSubmittedRecord(lastGrade);
     /* 送出後只顯示分數：不標示逐題對錯、不顯示正確答案與詳解，
        解答等老師發還成績後再公布。 */
     /* 進度以「完成作答」計算 */
@@ -703,7 +732,7 @@
     report.classList.add('show');
     submitFeedback.className = 'feedback show good';
     submitFeedback.textContent = '已送出批改！客觀題總分 ' + fmtScore(lastGrade.total) + ' / 100（' +
-      lastGrade.level + '），開放題待教師批改。逐題解答與詳解等老師發還成績後再公布。';
+      lastGrade.level + '），開放題待教師批改。逐題解答與詳解等老師發還成績後再公布。這份學習單已送出，不能再次作答。';
     report.scrollIntoView({behavior:'smooth'});
   }
   submitBtn.addEventListener('click', function(){
@@ -747,33 +776,6 @@
   document.getElementById('confirmSubmit').addEventListener('click', function(){
     if (!locked) doSubmit();
   });
-  finalRetryBtn.addEventListener('click', function(){
-    setLocked(false);
-    finalSubmitted = false;
-    lastGrade = null;
-    document.querySelectorAll('#vocabGrid .vocab').forEach(function(b){
-      b.classList.remove('open'); b.setAttribute('aria-expanded','false');
-    });
-    opened = 0;
-    shuffleVocab();
-    beforeChoice = null;
-    document.querySelectorAll('#beforeChoices .choice').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
-    shuffleBeforeChoices();
-    beforeText.value = '';
-    timelineCtrl.reshuffle();
-    stepsCtrl.reshuffle();
-    buildQuiz(); /* 重新作答換一組隨機題目與選項順序 */
-    d1.value = ''; d2.value = '';
-    for (var k in done) done[k] = false;
-    refreshProgress();
-    var report = document.getElementById('report');
-    report.classList.remove('show'); report.innerHTML = '';
-    submitConfirm.classList.remove('show');
-    submitFeedback.className = 'feedback show info';
-    submitFeedback.textContent = '已清除全部作答（班級、座號、姓名保留），可以重新作答了。';
-    document.getElementById('studentInfo').scrollIntoView({behavior:'smooth'});
-  });
-
   /* 學生資料欄位與共用工具 */
   var infoFields = [
     {el:document.getElementById('stuClass'), label:'班級'},
@@ -792,6 +794,37 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
+  }
+  /* 再次開啟時若已送出過：顯示已送出訊息與上次分數，鎖定全部欄位擋下作答 */
+  var priorRecord = loadSubmittedRecord();
+  if (priorRecord){
+    finalSubmitted = true;
+    document.getElementById('stuClass').value = priorRecord.stuClass || '';
+    document.getElementById('stuSeat').value = priorRecord.stuSeat || '';
+    document.getElementById('stuName').value = priorRecord.stuName || '';
+    setLocked(true);
+    submitBtn.textContent = '已送出，不能再次作答';
+    var banner = document.getElementById('alreadyBanner');
+    banner.innerHTML = '<strong>你已經送出過這份學習單，不能再次作答</strong>' +
+      '<p>上次分數：<strong style="display:inline;font-size:1.15rem">' +
+      esc(fmtScore(priorRecord.total)) + ' / 100</strong>' +
+      (priorRecord.level ? '（' + esc(priorRecord.level) + '）' : '') +
+      (priorRecord.submittedAt ? '　送出時間：' + esc(new Date(priorRecord.submittedAt).toLocaleString('zh-TW')) : '') +
+      '</p><p>成績單在最下方「送出批改」區，逐題解答與詳解等老師發還成績後再公布。</p>';
+    banner.style.display = '';
+    if (priorRecord.sections){
+      lastGrade = {
+        sections: priorRecord.sections, total: priorRecord.total,
+        level: priorRecord.level, levelMsg: priorRecord.levelMsg,
+        submittedAt: new Date(priorRecord.submittedAt)
+      };
+      var priorReport = document.getElementById('report');
+      priorReport.innerHTML = renderReport(lastGrade);
+      priorReport.classList.add('show');
+    }
+    submitFeedback.className = 'feedback show info';
+    submitFeedback.textContent = '你已經送出過這份學習單，不能再次作答。上次分數 ' +
+      fmtScore(priorRecord.total) + ' / 100' + (priorRecord.level ? '（' + priorRecord.level + '）' : '') + '。';
   }
   refreshProgress();
 })();

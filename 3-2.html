@@ -127,6 +127,13 @@ th,td{border:2px solid var(--line);padding:10px 12px;text-align:left}
 th{background:var(--soft)}
 td.pts{text-align:right;font-weight:800;white-space:nowrap}
 footer{color:var(--muted);text-align:center;font-size:16px;margin-top:8px}
+#alreadyCard{display:none;background:var(--warnbg);border:2px solid var(--warn);border-radius:20px;padding:22px;margin-bottom:18px;text-align:center}
+#alreadyCard.show{display:block}
+#alreadyCard h2{margin:0 0 8px;font-size:27px;line-height:1.4}
+#alreadyCard p{margin:6px 0}
+#alreadyCard .last-score{font-size:24px;font-weight:900;color:var(--violet)}
+body.locked .opt{cursor:not-allowed;opacity:.75}
+body.locked input:disabled,body.locked textarea:disabled{opacity:.75;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -137,6 +144,14 @@ footer{color:var(--muted);text-align:center;font-size:16px;margin-top:8px}
     <h1>線性回歸互動學習單</h1>
     <p>用「讀書時間」預測「考試分數」——畫散布圖、找最佳直線，再用方程式大膽預言！</p>
   </header>
+
+  <section id="alreadyCard" aria-live="polite">
+    <h2>🔒 你已經送出過這份學習單，不能再次作答</h2>
+    <p id="alreadyWho"></p>
+    <p class="last-score" id="alreadyScore"></p>
+    <p id="alreadyTime"></p>
+    <p>正確答案與詳解等老師發還成績後再公布。</p>
+  </section>
 
   <div class="progress-shell" aria-label="作答進度">
     <div class="progress-top"><span>作答進度</span><span id="progressText">0 / 23</span></div>
@@ -284,7 +299,7 @@ footer{color:var(--muted);text-align:center;font-size:16px;margin-top:8px}
 
   <section class="card" style="text-align:center">
     <h2 style="color:var(--violet)">✅ 完成後送出批改</h2>
-    <p class="sub">送出後只會出現總分與各區得分，正確答案與詳解等老師發還成績後再公布；討論題由老師批改。</p>
+    <p class="sub">這份學習單只能作答一次，送出後就不能再作答了，請檢查完再送出。送出後只會出現總分與各區得分，正確答案與詳解等老師發還成績後再公布；討論題由老師批改。</p>
     <div class="btn-row" style="justify-content:center">
       <button type="button" class="primary" id="submitBtn">送出批改</button>
     </div>
@@ -665,6 +680,62 @@ document.addEventListener("input",updateProgress);
 document.addEventListener("change",updateProgress);
 updateProgress();
 
+/* ---------- 只能作答一次：localStorage 記錄 ---------- */
+var WORKSHEET_NAME="3-2 線性回歸互動學習單";
+var STORAGE_KEY="worksheet-submitted:"+WORKSHEET_NAME;
+function loadSubmission(){
+  try{
+    var raw=window.localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    var rec=JSON.parse(raw);
+    return (rec && rec.submitted) ? rec : null;
+  }catch(e){ return null; }
+}
+function saveSubmission(rec){
+  try{ window.localStorage.setItem(STORAGE_KEY,JSON.stringify(rec)); }catch(e){}
+}
+function lockAllAnswerFields(){
+  document.body.classList.add("locked");
+  document.querySelectorAll('#infoCard input,[data-questions] input,#secE textarea').forEach(function(el){
+    el.disabled=true;
+  });
+  var submitBtn=document.getElementById("submitBtn");
+  submitBtn.textContent="已送出，不能再次作答";
+  submitBtn.disabled=true;
+}
+function showScorecard(rec){
+  var rows="";
+  (rec.sections||[]).forEach(function(sec){
+    rows+="<tr><td>"+sec.title+"</td><td class='pts'>"+sec.got+" / "+sec.full+" 分</td></tr>";
+  });
+  rows+="<tr><td>E. 討論題</td><td class='pts'>教師批改</td></tr>";
+  document.getElementById("scoreTable").innerHTML=rows;
+  document.getElementById("totalScore").textContent=rec.total;
+  document.getElementById("gradeText").textContent=rec.gradeText||"";
+  document.getElementById("resultWho").textContent=
+    (rec.cls||"")+" 班　座號 "+(rec.seat||"")+"　"+(rec.name||"");
+  document.getElementById("result").classList.add("show");
+}
+function showAlreadySubmitted(rec){
+  if(rec.cls) document.getElementById("cls").value=rec.cls;
+  if(rec.seat) document.getElementById("seat").value=rec.seat;
+  if(rec.name) document.getElementById("name").value=rec.name;
+  document.getElementById("alreadyWho").textContent=
+    (rec.cls||"")+" 班　座號 "+(rec.seat||"")+"　"+(rec.name||"");
+  document.getElementById("alreadyScore").textContent="上次分數："+rec.total+" / 100 分";
+  if(rec.submittedAt){
+    var d=new Date(rec.submittedAt);
+    if(!isNaN(d.getTime())){
+      document.getElementById("alreadyTime").textContent="送出時間："+d.toLocaleString("zh-TW");
+    }
+  }
+  document.getElementById("alreadyCard").classList.add("show");
+  showScorecard(rec);
+  lockAllAnswerFields();
+  document.getElementById("progressText").textContent="已送出";
+  document.getElementById("progressFill").style.width="100%";
+}
+
 /* ---------- 批改 ---------- */
 var graded=false, lastResult=null, warned=false;
 function getAnswer(item){
@@ -721,7 +792,7 @@ document.getElementById("submitBtn").addEventListener("click",function(){
   grade();
 });
 function grade(){
-  var total=0, rows="", detail=[];
+  var total=0, detail=[], sectionScores=[];
   ORDER.forEach(function(key){
     var sec=SECTIONS[key], got=0, full=0;
     sec.questions.forEach(function(item,idx){
@@ -736,30 +807,37 @@ function grade(){
                    ok:ok,pts:item.pts,why:item.why});
     });
     total+=got;
-    rows+="<tr><td>"+sec.title+"</td><td class='pts'>"+got+" / "+full+" 分</td></tr>";
+    sectionScores.push({title:sec.title,got:got,full:full});
   });
-  rows+="<tr><td>E. 討論題</td><td class='pts'>教師批改</td></tr>";
-  document.getElementById("scoreTable").innerHTML=rows;
-  document.getElementById("totalScore").textContent=total;
   var gradeText = total>=90?"🌟 優等：線性回歸小達人！"
                 : total>=80?"👍 甲等：觀念很清楚，繼續保持！"
                 : total>=70?"💪 乙等：大致理解，繼續加油！"
                 : total>=60?"📚 丙等：及格了，建議重看影片複習。"
                 : "🌱 需要加油：重看影片和上面的範例，複習觀念！";
-  document.getElementById("gradeText").textContent=gradeText;
-  document.getElementById("resultWho").textContent=
-    document.getElementById("cls").value.trim()+" 班　座號 "+document.getElementById("seat").value.trim()+
-    "　"+document.getElementById("name").value.trim();
-  document.getElementById("result").classList.add("show");
-  var submitBtn=document.getElementById("submitBtn");
-  submitBtn.textContent="已送出批改";
-  submitBtn.disabled=true;
-  document.querySelectorAll('#infoCard input,[data-questions] input,#secE textarea').forEach(function(el){
-    el.disabled=true;
-  });
+  var record={
+    submitted:true,
+    worksheet:WORKSHEET_NAME,
+    cls:document.getElementById("cls").value.trim(),
+    seat:document.getElementById("seat").value.trim(),
+    name:document.getElementById("name").value.trim(),
+    total:total,
+    gradeText:gradeText,
+    sections:sectionScores,
+    submittedAt:new Date().toISOString()
+  };
+  saveSubmission(record);
+  showScorecard(record);
+  lockAllAnswerFields();
   graded=true; warned=false;
   lastResult={total:total,detail:detail,gradeText:gradeText};
   document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+
+/* ---------- 開啟時檢查是否已送出過 ---------- */
+var previousSubmission=loadSubmission();
+if(previousSubmission){
+  graded=true;
+  showAlreadySubmitted(previousSubmission);
 }
 </script>
 

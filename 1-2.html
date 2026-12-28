@@ -70,6 +70,11 @@ a{color:var(--blue);font-weight:800}
 .btn{border:0;border-radius:999px;padding:13px 24px;font-weight:900;background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;box-shadow:var(--shadow)}
 .btn.secondary{background:var(--card);color:var(--blue);border:2px solid var(--blue);box-shadow:none}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+input:disabled,textarea:disabled{background:var(--blue-soft);color:var(--muted);cursor:not-allowed}
+.opt:disabled,.tl-item:disabled{cursor:not-allowed;opacity:.85}
+.submitted-banner{border-color:var(--warn);background:var(--warn-bg);color:var(--warn)}
+.submitted-banner h2{color:var(--warn)}
+.submitted-banner p{margin:0;font-weight:800;font-size:20px}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
 .bottombar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:2px solid var(--line);padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .bottombar-inner{max-width:920px;margin:0 auto;display:flex;gap:12px;align-items:center}
@@ -104,8 +109,10 @@ footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
   <header class="hero">
     <div class="unit">《和 AI 做朋友》相識篇 · 1-2</div>
     <h1>人工智慧發展史<br>互動學習單</h1>
-    <p>八年級 · 跟著影片走過圖靈、AI 寒冬、AlphaGo 到 ChatGPT，看看 AI 如何一步步長大。每次開啟，題目與選項都會重新隨機排列。</p>
+    <p>八年級 · 跟著影片走過圖靈、AI 寒冬、AlphaGo 到 ChatGPT，看看 AI 如何一步步長大。題目與選項隨機排列，這份學習單只能作答一次，送出後不能再作答或修改。</p>
   </header>
+
+  <section class="card submitted-banner" id="submittedBanner" style="display:none" role="alert"></section>
 
   <section class="card" id="identityCard">
     <span class="badge">先填基本資料</span>
@@ -116,7 +123,7 @@ footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
       <label class="field"><span>座號 <span class="req">*</span></span><input id="seat" type="text" inputmode="numeric" placeholder="例：15" autocomplete="off"></label>
       <label class="field"><span>姓名 <span class="req">*</span></span><input id="name" type="text" placeholder="請輸入姓名" autocomplete="name"></label>
     </div>
-    <div class="actions"><button type="button" class="btn secondary" id="rerandomBtn">重新作答（重新隨機出題）</button><span style="align-self:center;color:var(--muted)">重新隨機會清除作答，保留班級、座號、姓名。</span></div>
+    <div class="tip">注意：這份學習單只能作答一次。送出批改後將鎖定全部欄位，不能再作答或修改，請確認全部完成後再送出。</div>
   </section>
 
   <div class="progress-sticky" aria-live="polite">
@@ -243,6 +250,37 @@ var answers={vocab:{},focus:{},quiz:{}};
 var timelineOrder=[];
 var graded=null;
 var confirmSubmit=false;
+var WORKSHEET_NAME="1-2 人工智慧發展史互動學習單";
+var STORAGE_KEY="worksheet-submitted:"+WORKSHEET_NAME;
+var locked=false;
+function loadSubmitted(){
+  try{var raw=localStorage.getItem(STORAGE_KEY);return raw?JSON.parse(raw):null}catch(e){return null}
+}
+function saveSubmitted(score){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify({worksheet:WORKSHEET_NAME,score:score,max:100,submittedAt:new Date().toISOString()}))}catch(e){}
+}
+function lockAll(){
+  locked=true;
+  ["cls","seat","name","discuss1","discuss2"].forEach(function(id){var n=document.getElementById(id);if(n)n.disabled=true});
+  document.querySelectorAll(".opt,.tl-item").forEach(function(b){b.disabled=true});
+  var clear=document.getElementById("clearTimeline"); if(clear)clear.disabled=true;
+  var submitBtn=document.getElementById("submitBtn");
+  if(submitBtn){submitBtn.disabled=true;submitBtn.textContent="已送出，不能再次作答"}
+  var pt=document.getElementById("progressText"); if(pt)pt.textContent="已送出（只能作答一次）";
+  var pb=document.getElementById("progressBar"); if(pb)pb.style.width="100%";
+  var mp=document.getElementById("miniProgress"); if(mp)mp.textContent="已送出";
+}
+function showSubmittedBanner(rec){
+  var banner=document.getElementById("submittedBanner");
+  var when="";
+  if(rec&&rec.submittedAt){
+    var d=new Date(rec.submittedAt);
+    if(!isNaN(d))when="送出時間："+d.toLocaleString("zh-TW")+"。";
+  }
+  var scoreText=(rec&&typeof rec.score==="number")?("上次分數："+rec.score+" / 100 分。"):"";
+  banner.innerHTML='<span class="badge">已送出</span><h2>你已經送出過這份學習單，不能再次作答</h2><p>'+scoreText+when+'如有疑問，請洽老師。</p>';
+  banner.style.display="block";
+}
 var keys=["A","B","C","D"];
 
 var discussPool=[
@@ -316,6 +354,7 @@ function renderAll(){
   renderTimeline();
   document.querySelectorAll(".opt").forEach(function(b){
     b.addEventListener("click",function(){
+      if(locked)return;
       answers[b.dataset.sec][b.dataset.idx]=Number(b.dataset.val);
       document.querySelectorAll('.opt[data-sec="'+b.dataset.sec+'"][data-idx="'+b.dataset.idx+'"]').forEach(function(x){x.classList.toggle("selected",x===b)});
       confirmSubmit=false; updateProgress();
@@ -327,10 +366,11 @@ function renderTimeline(){
   var byId={}; timeline.forEach(function(t){byId[t.id]=t});
   el("timelineBox").innerHTML=timelineShuffle.map(function(id){
     var t=byId[id], pos=timelineOrder.indexOf(id);
-    return '<button type="button" class="tl-item'+(pos>=0?" picked":"")+'" data-tl="'+id+'"><span class="tl-num">'+(pos>=0?(pos+1):"")+'</span><span><strong>'+esc(t.label)+'</strong><small>'+esc(t.hint)+'</small></span></button>';
+    return '<button type="button" class="tl-item'+(pos>=0?" picked":"")+'" data-tl="'+id+'"'+(locked?" disabled":"")+'><span class="tl-num">'+(pos>=0?(pos+1):"")+'</span><span><strong>'+esc(t.label)+'</strong><small>'+esc(t.hint)+'</small></span></button>';
   }).join("");
   document.querySelectorAll("[data-tl]").forEach(function(b){
     b.addEventListener("click",function(){
+      if(locked)return;
       var id=b.dataset.tl, i=timelineOrder.indexOf(id);
       if(i>=0) timelineOrder.splice(i,1); else timelineOrder.push(id);
       confirmSubmit=false; renderTimeline(); updateProgress();
@@ -338,7 +378,7 @@ function renderTimeline(){
   });
   el("timelineStatus").textContent="已排 "+timelineOrder.length+" / 8";
 }
-el("clearTimeline").addEventListener("click",function(){timelineOrder=[];renderTimeline();updateProgress()});
+el("clearTimeline").addEventListener("click",function(){if(locked)return;timelineOrder=[];renderTimeline();updateProgress()});
 
 function identity(){return{cls:el("cls").value.trim(),seat:el("seat").value.trim(),name:el("name").value.trim()}}
 function doneCount(){
@@ -377,6 +417,10 @@ function gradeLevel(s){
   return"加油 · 回去重看影片重點再試一次";
 }
 function submit(){
+  if(locked){
+    showNotice("你已經送出過這份學習單，不能再次作答。","warn");
+    return;
+  }
   var id=identity();
   if(!id.cls||!id.seat||!id.name){
     showNotice("請先填寫班級、座號、姓名（必填），才能送出批改。","error");
@@ -386,7 +430,7 @@ function submit(){
   var missing=27-doneCount();
   if(missing>0&&!confirmSubmit){
     confirmSubmit=true;
-    showNotice("還有 "+missing+" 項未完成。未作答的題目會以 0 分計算；確定要送出，請再按一次「送出批改」。","warn");
+    showNotice("還有 "+missing+" 項未完成。未作答的題目會以 0 分計算；送出後不能再作答或修改，確定要送出，請再按一次「送出批改」。","warn");
     return;
   }
   el("notice").className="notice";
@@ -407,38 +451,20 @@ function submit(){
     +'<p class="sub">'+esc(id.cls)+' 班 · '+esc(id.seat)+' 號 · '+esc(id.name)+'</p>'
     +'<div class="score-hero"><div>客觀題總分</div><div class="big">'+total+'</div><div>滿分 100 分</div><div class="grade">等第：'+gradeLevel(total)+'</div></div>'
     +'<div class="section-scores">'+ss("第一區 英文詞彙卡",v.score,16)+ss("第二區 時間軸排序",tlScore,24)+ss("第三區 重點選擇題",f.score,24)+ss("第四區 小測驗",q.score,36)+'</div>'
-    +'<div class="report-note">解答將由老師發還成績後再公布。第五區討論題由教師批改，不計入 100 分。</div>'
-    +'<div class="actions">'
-    +'<button type="button" class="btn secondary" id="reviseBtn">回到上方修改作答</button>'
-    +'<button type="button" class="btn secondary" id="redoBtn">重新作答（重新隨機出題）</button></div>';
+    +'<div class="report-note">已送出並鎖定，不能再次作答或修改。解答將由老師發還成績後再公布。第五區討論題由教師批改，不計入 100 分。</div>';
   var rep=el("report"); rep.innerHTML=html; rep.classList.add("show");
-  el("reviseBtn").addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})});
-  el("redoBtn").addEventListener("click",redoRandom);
+  saveSubmitted(total);
+  lockAll();
   rep.scrollIntoView({behavior:"smooth"});
 }
 el("submitBtn").addEventListener("click",submit);
-var rerandomArmed=false;
-function redoRandom(){
-  answers={vocab:{},focus:{},quiz:{}};
-  timelineOrder=[]; graded=null; confirmSubmit=false; rerandomArmed=false;
-  el("rerandomBtn").textContent="重新作答（重新隨機出題）";
-  var rep=el("report"); rep.innerHTML=""; rep.classList.remove("show");
-  el("notice").className="notice";
-  randomizeQuestions(); renderAll(); updateProgress();
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-el("rerandomBtn").addEventListener("click",function(){
-  var hasAnswers=Object.keys(answers.vocab).length+Object.keys(answers.focus).length+Object.keys(answers.quiz).length+timelineOrder.length>0
-    ||el("discuss1").value.trim()||el("discuss2").value.trim();
-  if(hasAnswers&&!rerandomArmed){
-    rerandomArmed=true;
-    el("rerandomBtn").textContent="確定清除作答並重新隨機？再按一次";
-    return;
-  }
-  redoRandom();
-});
 
 randomizeQuestions(); renderAll(); updateProgress();
+var previousSubmission=loadSubmitted();
+if(previousSubmission){
+  lockAll();
+  showSubmittedBanner(previousSubmission);
+}
 </script>
 
 <!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->
