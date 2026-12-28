@@ -6,5 +6,5 @@
 // 在還沒填入之前，學習單照常作答與批改，只是不會記錄到試算表。
 // ============================================================
 window.WORKSHEET_CONFIG = {
-  appsScriptUrl: "https://script.google.com/a/macros/apps.ntpc.edu.tw/s/AKfycbwgX92s2bYCfRSZAG4uZIBi3xRWz8nOZYgl5p4b0gi5J-9lEoa9vLlqH25H0xGrFw33/exec"
+  appsScriptUrl: "https://script.google.com/macros/s/AKfycbxUO_IyIrq7tkkNevsfk3qKljGtYdn5jNlub7CuLN0Fcw_fq29_9o0jFj9-SV-WHerK/exec"
 };
