@@ -179,12 +179,12 @@ footer{text-align:center;color:var(--muted);font-size:15px;margin:26px 0 6px}
     <h2><span class="num">1</span>觀看前想一想<span class="pts">教師批改</span></h2>
     <p class="lead">先不要看影片，憑你現在的想法寫下來。看完影片後，你可能會發現自己早就用過很多次 AI。</p>
     <div class="open-q">
-      <p class="stem">1. 今天從起床到現在，你用過哪些手機或網路功能？猜猜看，哪些可能已經用到 AI？請至少舉出兩個例子。<span class="teacher-tag">開放題</span></p>
-      <textarea id="pre1" placeholder="例：人臉解鎖、看影片時出現推薦、查地圖路線……"></textarea>
+      <p class="stem">1. 出門上學前，你會先用手機查哪些資訊？猜猜看，哪些功能背後可能有 AI 在幫忙？請至少舉出兩個例子。<span class="teacher-tag">開放題</span></p>
+      <textarea id="pre1" placeholder="例：查天氣下雨機率、看公車還要等多久、聽音樂推薦……"></textarea>
     </div>
     <div class="open-q">
-      <p class="stem">2. 你覺得 AI 只有聊天機器人才算，還是也藏在日常功能裡？先寫下你現在的想法。<span class="teacher-tag">開放題</span></p>
-      <textarea id="pre2" placeholder="我覺得 AI……，因為……"></textarea>
+      <p class="stem">2. 如果 AI 從生活中消失一整天，你覺得哪些事情會變得不方便？先寫下你現在的想法。<span class="teacher-tag">開放題</span></p>
+      <textarea id="pre2" placeholder="如果沒有 AI，……會變得很麻煩，因為……"></textarea>
     </div>
   </section>
 
@@ -226,12 +226,12 @@ footer{text-align:center;color:var(--muted);font-size:15px;margin:26px 0 6px}
     <h2><span class="num">6</span>想一想 · 討論題<span class="pts">教師批改</span></h2>
     <p class="lead">沒有標準答案，寫出你的理由最重要。</p>
     <div class="open-q">
-      <p class="stem">1. 影片推薦和購物推薦很方便，但也可能讓人一直看下去、一直想買東西。你會怎麼使用，才不被推薦牽著走？<span class="teacher-tag">開放題</span></p>
-      <textarea id="disc1" placeholder="我會先……，因為……"></textarea>
+      <p class="stem">1. 推薦讓我們更容易找到喜歡的內容，但也可能讓我們只看到同一類資訊。你會怎麼做，避免被困在「同溫層」裡？<span class="teacher-tag">開放題</span></p>
+      <textarea id="disc1" placeholder="我會主動……，因為……"></textarea>
     </div>
     <div class="open-q">
-      <p class="stem">2. 防詐提醒、銀行異常交易通知和醫院 AI 都可能判斷錯誤。遇到 AI 給的提醒或建議時，你會如何查證？為什麼重要決定不能完全交給 AI？<span class="teacher-tag">開放題</span></p>
-      <textarea id="disc2" placeholder="我會先查證……，因為……"></textarea>
+      <p class="stem">2. AI 生成的圖片和文章越來越逼真。你會用哪些方法分辨真假？為什麼不能只看表面就相信？<span class="teacher-tag">開放題</span></p>
+      <textarea id="disc2" placeholder="我會先檢查……，再……，因為……"></textarea>
     </div>
   </section>
 
@@ -271,94 +271,94 @@ footer{text-align:center;color:var(--muted);font-size:15px;margin:26px 0 6px}
 <script>
 /* ---- 題庫：每次開啟隨機抽題，選項順序洗牌 ---- */
 var CLASSIFY = [
-  {icon:"📱", scenario:"手機看見你的臉，確認是你本人後自動解鎖", answer:"辨識"},
-  {icon:"🎙️", scenario:"你說「Hey Siri」，手機聽出你正在叫它", answer:"辨識"},
-  {icon:"🛡️", scenario:"防詐 App 檢查一則訊息，認出裡面有可疑的詐騙特徵", answer:"辨識"},
-  {icon:"🌃", scenario:"手機相機認出現在是夜景，自動切換成夜拍模式", answer:"辨識"},
-  {icon:"🗺️", scenario:"導航依目前路況，估計你大約 18:20 抵達目的地", answer:"預測"},
-  {icon:"🎬", scenario:"影片平台依你看過的影片，猜你可能喜歡下一支", answer:"預測"},
-  {icon:"🛒", scenario:"購物網站依你的瀏覽紀錄，推薦你可能想買的商品", answer:"預測"},
-  {icon:"🏦", scenario:"銀行依你平常的交易習慣，判斷一筆新交易有異常風險", answer:"預測"},
-  {icon:"🌐", scenario:"翻譯工具把一句中文，寫成一段新的英文文字", answer:"生成"},
-  {icon:"🔎", scenario:"你輸入幾個字後，搜尋框產生一串完整的搜尋建議", answer:"生成"},
-  {icon:"🌙", scenario:"夜拍把暗處補亮，產生色彩更清楚的照片", answer:"生成"},
-  {icon:"🗣️", scenario:"語音助理把回答寫成句子，再用語音念給你聽", answer:"生成"}
+  {icon:"🔐", scenario:"大樓門禁掃描你的指紋，確認是住戶後才開門", answer:"辨識"},
+  {icon:"🖼️", scenario:"相簿 App 自動把同一個人的照片歸到同一個相簿裡", answer:"辨識"},
+  {icon:"🚗", scenario:"停車場的攝影機讀出進出車輛的車牌號碼", answer:"辨識"},
+  {icon:"🔤", scenario:"手機相機對準英文招牌，認出上面寫的文字", answer:"辨識"},
+  {icon:"🌧️", scenario:"天氣 App 依雲層和風向，估計下午下雨的機率是 80%", answer:"預測"},
+  {icon:"🛵", scenario:"外送平台依距離和路況，估計餐點 25 分鐘後送到", answer:"預測"},
+  {icon:"🎵", scenario:"音樂 App 依你常聽的歌，把你可能喜歡的新歌排在首頁", answer:"預測"},
+  {icon:"🚇", scenario:"捷運 App 依人潮資料，提醒某站 10 分鐘後會變得很擁擠", answer:"預測"},
+  {icon:"📝", scenario:"AI 把一場會議的錄音，整理成一段重點摘要文字", answer:"生成"},
+  {icon:"🎨", scenario:"你輸入「海邊夕陽」幾個字，AI 畫出一張全新的圖片", answer:"生成"},
+  {icon:"📖", scenario:"寫作助手依你給的故事開頭，續寫出下一段內容", answer:"生成"},
+  {icon:"🧒", scenario:"AI 把一篇文章改寫成適合小學生閱讀的簡單版本", answer:"生成"}
 ];
 
 var MATCH = [
-  {icon:"📱", scenario:"手機看你一眼，就自動解鎖螢幕", answer:"人臉辨識"},
-  {icon:"🎙️", scenario:"聽到「Hey Siri」後，手機開始聽你的指令", answer:"語音辨識"},
-  {icon:"🌙", scenario:"天色很暗時，手機自動補亮並調整照片色彩", answer:"夜拍影像處理"},
-  {icon:"🗺️", scenario:"依目前路況，告訴你預計幾點抵達", answer:"到達時間預測"},
-  {icon:"🎬", scenario:"依觀看紀錄，排出一支你可能喜歡的影片", answer:"影片推薦"},
-  {icon:"🛒", scenario:"依瀏覽或購買紀錄，推薦可能想買的商品", answer:"購物推薦"},
-  {icon:"🌐", scenario:"把一句中文翻成英文", answer:"機器翻譯"},
-  {icon:"🔎", scenario:"只打幾個字，就出現完整的搜尋詞句", answer:"搜尋建議"},
-  {icon:"🛡️", scenario:"檢查訊息或連結，提醒你可能遇到詐騙", answer:"防詐辨識"},
-  {icon:"🏦", scenario:"發現不符合平常習慣的交易，提醒你確認", answer:"異常交易偵測"},
-  {icon:"☎️", scenario:"接到可疑來電時，撥打專線查證是不是詐騙", answer:"165 反詐騙專線"},
-  {icon:"🏥", scenario:"協助研究判讀 X 光影像，但仍需要進一步驗證", answer:"醫療影像研究"}
+  {icon:"🔐", scenario:"掃描手指紋路，確認身分後開門", answer:"指紋辨識"},
+  {icon:"🖼️", scenario:"把同一個人的照片自動分到同一組", answer:"人物辨識分組"},
+  {icon:"🚗", scenario:"自動讀出車牌，記錄車輛進出停車場", answer:"車牌辨識"},
+  {icon:"🔤", scenario:"把招牌或文件上的文字認出來變成可複製的文字", answer:"文字辨識"},
+  {icon:"🌧️", scenario:"估計下午下雨的機率有多高", answer:"天氣預測"},
+  {icon:"🛵", scenario:"估計外送餐點還要多久才會送到", answer:"配送時間預測"},
+  {icon:"🎵", scenario:"依聆聽紀錄，把可能喜歡的新歌排在首頁", answer:"音樂推薦"},
+  {icon:"🚇", scenario:"提醒哪一站等一下會變得很擁擠", answer:"人潮預測"},
+  {icon:"📝", scenario:"把長長的會議錄音整理成重點文字", answer:"摘要生成"},
+  {icon:"🎨", scenario:"依文字描述，畫出一張新的圖片", answer:"圖片生成"},
+  {icon:"📖", scenario:"依故事開頭，寫出接下來的段落", answer:"文章續寫"},
+  {icon:"🧒", scenario:"把艱深文章改寫成簡單易懂的版本", answer:"文章改寫"}
 ];
 
 var TF = [
-  {stem:"依影片的整理，AI 在生活中主要做「辨識、預測、生成」三種工作。", answer:true},
-  {stem:"只有打開聊天機器人時才算使用 AI，手機解鎖和導航都不算。", answer:false},
-  {stem:"人臉解鎖是 AI 辨識你的臉部特徵，確認是不是本人。", answer:true},
-  {stem:"Hey Siri 要先辨識你說的話，才知道你下了什麼指令。", answer:true},
-  {stem:"夜拍照片的色彩完全沒有經過 AI 處理。", answer:false},
-  {stem:"導航顯示的到達時間是依路況做的預測，路況改變時也可能跟著改變。", answer:true},
-  {stem:"影片平台推薦下一支影片，主要是猜你可能喜歡什麼。", answer:true},
-  {stem:"購物網站推薦的商品一定最適合你，看到推薦就應該馬上買。", answer:false},
-  {stem:"翻譯工具把一句話寫成另一種語言，屬於 AI 的生成工作。", answer:true},
-  {stem:"搜尋建議出現的第一個詞句一定最正確，不需要再自己判斷。", answer:false},
-  {stem:"收到可疑電話或訊息時，可以先查證，也可以撥打 165 反詐騙專線詢問。", answer:true},
-  {stem:"銀行提醒交易異常，就代表一定是詐騙，完全不需要再確認。", answer:false},
-  {stem:"只要防詐 App 沒有跳出警告，那則訊息就保證安全。", answer:false},
-  {stem:"依影片的說法，醫院 AI 判讀 X 光已經完全取代醫師，不需要再研究驗證。", answer:false},
-  {stem:"AI 的推薦和預測可能出錯，重要決定還是要自己判斷。", answer:true},
-  {stem:"AI 生成的翻譯一定完全正確，不需要再檢查意思。", answer:false}
+  {stem:"指紋解鎖和人臉解鎖，都屬於 AI 的辨識工作。", answer:true},
+  {stem:"天氣 App 顯示下雨機率 80%，屬於預測，不保證一定會下雨。", answer:true},
+  {stem:"AI 依文字描述畫出一張新圖，屬於生成工作。", answer:true},
+  {stem:"音樂推薦是依你的聆聽習慣，猜你可能喜歡的歌。", answer:true},
+  {stem:"車牌辨識可以幫停車場自動記錄進出的車輛。", answer:true},
+  {stem:"AI 寫的摘要可能漏掉重點，重要內容要回頭核對原文。", answer:true},
+  {stem:"同一個功能可能同時用到辨識和生成，例如先聽懂語音、再產生回答。", answer:true},
+  {stem:"預測結果會隨著新資料進來而更新改變。", answer:true},
+  {stem:"只要是手機上的功能，就一定有用到 AI。", answer:false},
+  {stem:"AI 預測下雨機率 80%，就表示下午一定會下雨。", answer:false},
+  {stem:"AI 生成的圖片，一定是真實拍攝的照片。", answer:false},
+  {stem:"推薦清單排第一的歌，一定是你最喜歡的歌。", answer:false},
+  {stem:"指紋辨識完全不會出錯，任何人的手指都能解鎖你的手機。", answer:false},
+  {stem:"AI 摘要寫得很流暢，就代表內容完全正確、不用再檢查。", answer:false},
+  {stem:"停車場的車牌辨識屬於生成工作，因為它「產生」了車牌號碼。", answer:false},
+  {stem:"AI 功能越方便，就越不需要注意個人資料外洩的問題。", answer:false}
 ];
 
 var QUIZ = [
-  {stem:"影片把 AI 在生活中的主要工作分成哪三種？",
-   options:["辨識、預測、生成","刪除、複製、貼上","充電、關機、維修","拍照、錄影、直播"], answer:0},
   {stem:"下列哪一個例子最屬於 AI 的「辨識」工作？",
-   options:["導航估計抵達時間","手機用人臉解鎖","翻譯產生英文句子","購物網站推薦商品"], answer:1},
+   options:["外送平台估計送達時間","指紋門禁確認住戶身分","AI 幫忙續寫故事","天氣 App 預測下雨機率"], answer:1},
   {stem:"下列哪一個例子最屬於 AI 的「預測」工作？",
-   options:["手機認出你的臉","翻譯產生英文句子","導航估計抵達時間","Hey Siri 聽懂你的指令"], answer:2},
+   options:["AI 依描述畫出一張圖","相簿把同一人的照片分組","捷運 App 提醒車站將變擁擠","AI 把錄音整理成摘要"], answer:2},
   {stem:"下列哪一個例子最屬於 AI 的「生成」工作？",
-   options:["銀行發現異常交易","導航估計抵達時間","手機認出你的臉","翻譯把中文寫成英文"], answer:3},
-  {stem:"Hey Siri 聽懂你的指令之前，先要做什麼？",
-   options:["預測明天的天氣","辨識你說的話","生成一張照片","刪除手機資料"], answer:1},
-  {stem:"夜拍照片為什麼能變得比較明亮、色彩比較清楚？",
-   options:["手機螢幕變大了","閃光燈照亮了整條街","AI 處理影像，補亮暗處並調整色彩","照片放著就會自己變清楚"], answer:2},
-  {stem:"導航顯示的到達時間為什麼可能改變？",
-   options:["路況改變，系統重新預測","目的地自己移動了","地圖故意說謊","手機的顏色改變了"], answer:0},
-  {stem:"影片平台推薦下一支影片，主要會參考什麼？",
-   options:["你的座號","今天的天氣","手機的顏色","你的觀看紀錄和喜好線索"], answer:3},
-  {stem:"看到購物網站推薦喜歡的商品時，比較好的做法是什麼？",
-   options:["看到就立刻買","先想需求和預算，再決定","不看價格直接結帳","借錢也要買下來"], answer:1},
-  {stem:"搜尋建議的主要作用是什麼？",
-   options:["保證第一個搜尋結果正確","自動刪除搜尋紀錄","產生候選詞句，幫你完成搜尋","取代所有網站"], answer:2},
-  {stem:"收到要求匯款的可疑訊息時，應該怎麼做？",
-   options:["立刻匯款","把驗證碼告訴對方","照對方指示操作 ATM","不點連結、先查證，也可以撥打 165"], answer:3},
-  {stem:"銀行提醒一筆交易異常，通常代表什麼？",
-   options:["系統發現交易和你的習慣不同，需要確認是不是本人","代表你一定中獎了","代表帳戶自動升級了","完全不用理會"], answer:0},
-  {stem:"依影片的說法，醫院 AI 判讀 X 光目前比較接近哪一種狀態？",
-   options:["已經完全取代醫師","仍在研究，需要驗證和專業判斷","每家醫院都只靠 AI 看診","不需要任何資料就能判斷"], answer:1},
-  {stem:"為什麼影片說你今天可能已經用了好幾次 AI？",
-   options:["只有機器人才算 AI","手機不需要用電","解鎖、導航、推薦、翻譯等日常功能都有 AI","AI 只出現在電影裡"], answer:2},
-  {stem:"防詐 App 沒有跳出警告時，應該怎麼想？",
-   options:["這則訊息保證安全","可以放心提供密碼","傳訊息的一定是銀行","還是要小心，AI 也可能漏判"], answer:3},
-  {stem:"使用 AI 翻譯後，為什麼重要內容還要再檢查？",
-   options:["生成內容可能有誤，意思要再確認","AI 翻譯永遠不能使用","AI 只能翻譯一個字","檢查時不需要看原文"], answer:0}
+   options:["停車場讀出車牌號碼","音樂 App 推薦新歌","指紋確認身分開門","把文章改寫成簡單版"], answer:3},
+  {stem:"相簿 App 能把同一個人的照片放在一起，主要是靠什麼？",
+   options:["辨識照片中的人臉特徵","預測明天的天氣","生成一張新的照片","刪除模糊的照片"], answer:0},
+  {stem:"天氣 App 顯示「下雨機率 80%」，正確的意思是什麼？",
+   options:["下午一定會下雨","有八成機會下雨，但不保證","雨量會有 80 毫米","雨會下 80 分鐘"], answer:1},
+  {stem:"你輸入「海邊夕陽」後 AI 畫出的圖片，屬於什麼？",
+   options:["真實拍攝的照片","衛星空拍影像","新生成的圖片","螢幕截圖"], answer:2},
+  {stem:"音樂 App 推薦新歌給你，主要會參考什麼？",
+   options:["你的座號","手機的品牌","今天的天氣","你的聆聽紀錄和喜好"], answer:3},
+  {stem:"用 AI 摘要整理報告資料之前，應該先做什麼？",
+   options:["核對原文，確認重點沒有漏掉或寫錯","直接複製貼上，不用看","把原文刪掉","只改標題就交出去"], answer:0},
+  {stem:"停車場使用車牌辨識，主要的用途是什麼？",
+   options:["預測車主的心情","自動記錄車輛進出","生成新的車牌","幫車子加油"], answer:1},
+  {stem:"下列哪個功能同時用到了辨識和生成？",
+   options:["手機手電筒","計算機","語音助理聽懂問題並開口回答","鬧鐘提醒"], answer:2},
+  {stem:"外送 App 顯示的預計送達時間突然變長，最可能的原因是什麼？",
+   options:["手機換了顏色","餐點包裝變大了","外送員的名字太長","餐廳出餐或路況改變，系統重新預測"], answer:3},
+  {stem:"推薦清單裡的歌你不喜歡，比較好的做法是什麼？",
+   options:["強迫自己聽完每一首","立刻刪掉整個 App","按「不喜歡」或跳過，讓系統慢慢調整","換一支新手機"], answer:2},
+  {stem:"指紋辨識一直失敗時，應該怎麼做？",
+   options:["用力按壓感應器","清潔手指，或改用密碼解鎖","借別人的手指來按","把手機重開機十次"], answer:1},
+  {stem:"把 AI 生成的圖片用在作業裡，要注意什麼？",
+   options:["標示是 AI 生成，並確認內容沒有錯誤","當成真實照片交出去","不用檢查圖片細節","越誇張越好"], answer:0},
+  {stem:"為什麼 AI 的預測結果常常會改變？",
+   options:["系統故意騙人","手機快沒電了","字體大小改變了","有新資料進來，系統重新計算"], answer:3},
+  {stem:"使用方便的 AI 功能時，個人資料方面應該注意什麼？",
+   options:["把所有資料都公開","把密碼告訴客服人員","只給必要的權限，留意隱私設定","借用別人的帳號登入"], answer:2}
 ];
 
 var OPEN_FIELDS = [
-  {id:"pre1", label:"觀看前想一想 1：今天用過的功能，哪些可能有 AI"},
-  {id:"pre2", label:"觀看前想一想 2：AI 是否只算聊天機器人"},
-  {id:"disc1", label:"討論題 1：如何使用推薦，不被推薦牽著走"},
-  {id:"disc2", label:"討論題 2：如何查證 AI 提醒，重要決定為何不能完全交給 AI"}
+  {id:"pre1", label:"觀看前想一想 1：出門前用手機查的資訊，哪些可能有 AI"},
+  {id:"pre2", label:"觀看前想一想 2：AI 消失一天，哪些事情會變不方便"},
+  {id:"disc1", label:"討論題 1：如何避免被推薦困在同溫層"},
+  {id:"disc2", label:"討論題 2：如何分辨 AI 生成內容的真假"}
 ];
 
 var DRAW_CLASSIFY = 6, DRAW_MATCH = 5, DRAW_TF = 5, DRAW_QUIZ = 4;
@@ -511,7 +511,7 @@ function setLocked(locked){
 }
 
 /* ---- 只能作答一次：新版影片學習單使用新版記錄，送出後鎖定 ---- */
-var STORAGE_KEY = "worksheet-submitted:1-1 人工智慧與生活互動學習單:v2-2026-12-28";
+var STORAGE_KEY = "worksheet-submitted:1-1 人工智慧與生活互動學習單:v3-2026-12-28";
 function loadSubmitted(){
   try{
     var raw = localStorage.getItem(STORAGE_KEY);
@@ -617,9 +617,9 @@ function grade(){
   var total = sClassify + sMatch + sTf + sQuiz;
   var gradeLabel, note;
   if(total >= 90){ gradeLabel = "等第：優"; note = "太棒了！你已經能分辨 AI 的辨識、預測和生成工作，也知道它們藏在哪些日常功能裡。"; }
-  else if(total >= 80){ gradeLabel = "等第：良"; note = "很好！再想想推薦、防詐和醫院 AI 的例子，觀念會更完整。"; }
+  else if(total >= 80){ gradeLabel = "等第：良"; note = "很好！再想想天氣預測、音樂推薦和 AI 生成圖片的例子，觀念會更完整。"; }
   else if(total >= 70){ gradeLabel = "等第：可"; note = "不錯喔，再複習一次三種工作的差別，把生活例子對應清楚。"; }
-  else if(total >= 60){ gradeLabel = "等第：尚可"; note = "有抓到一些重點，建議再看一次影片，留意人臉解鎖、導航、推薦、翻譯和防詐。"; }
+  else if(total >= 60){ gradeLabel = "等第：尚可"; note = "有抓到一些重點，建議再看一次影片，留意辨識、預測、生成分別出現在哪些生活情境。"; }
   else { gradeLabel = "等第：加油"; note = "沒關係，先記住辨識、預測、生成三種工作，再回想影片中的生活例子，下次會更好！"; }
 
   document.getElementById("total-score").textContent = total;
@@ -694,7 +694,7 @@ if(previousSubmission && previousSubmission.submitted){
       var el = document.querySelector(sels[i]);
       if (el){
         var t = (el.innerText || el.textContent || "").trim();
-        var m = t.match(/(\\d+(?:\\.\\d+)?)/);
+        var m = t.match(/(\d+(?:\.\d+)?)/);
         // 成績區必須是看得見的（送出批改後才顯示）
         var box = el, visible = true;
         while (box && box !== document.body){
@@ -713,7 +713,7 @@ if(previousSubmission && previousSubmission.submitted){
     var checked = document.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked");
     checked.forEach(function(el){
       var lab = el.closest("label");
-      var txt = lab ? lab.innerText.trim().replace(/\\s+/g," ") : el.value;
+      var txt = lab ? lab.innerText.trim().replace(/\s+/g," ") : el.value;
       parts.push((el.name || el.id || "選項") + "：" + txt);
     });
     // 下拉選單（連連看等）
@@ -729,8 +729,8 @@ if(previousSubmission && previousSubmission.submitted){
     });
     // 成績單文字（逐題對錯與講解）
     var rep = document.getElementById("report") || document.getElementById("scoreBox");
-    if (rep && rep.innerText) parts.push("【成績單】\\n" + rep.innerText.trim().slice(0, 6000));
-    return parts.join("\\n");
+    if (rep && rep.innerText) parts.push("【成績單】\n" + rep.innerText.trim().slice(0, 6000));
+    return parts.join("\n");
   }
   function trySend(){
     var url = (window.WORKSHEET_CONFIG && window.WORKSHEET_CONFIG.appsScriptUrl) || "";

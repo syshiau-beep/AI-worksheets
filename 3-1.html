@@ -339,38 +339,38 @@ h2 .pts{font-size:18px;color:#fff;background:linear-gradient(90deg,var(--blue),v
 
 <section class="card" id="designCard">
   <h2>三、換你設計一棵決策樹<span class="teacher-tag">教師批改</span></h2>
-  <p class="sub">自己想一個生活情境，設計一棵小小的決策樹。主題可以是「午餐吃什麼」「要不要帶傘」「假日去哪玩」……也可以自己想！</p>
+  <p class="sub">自己想一個生活情境，設計一棵小小的決策樹。主題可以是「早餐吃什麼」「要不要參加社團」「週末怎麼安排」……也可以自己想！</p>
   <div class="design-grid">
     <div class="field">
       <label for="dTopic">我的主題（這棵樹要決定什麼事？）</label>
-      <input id="dTopic" type="text" placeholder="例：放學後要不要去圖書館" autocomplete="off">
+      <input id="dTopic" type="text" placeholder="例：假日要不要去爬山" autocomplete="off">
     </div>
     <div class="tree-form">
       <div class="field">
         <label for="dRoot">根節點問題（第一個是非題）</label>
-        <input id="dRoot" type="text" placeholder="例：明天有考試嗎？" autocomplete="off">
+        <input id="dRoot" type="text" placeholder="例：假日會下雨嗎？" autocomplete="off">
       </div>
       <div class="branch-grid">
         <div class="branch-box yes">
           <div class="b-title">回答「是」→</div>
           <div class="field">
             <label for="dYes">直接得到結論（葉子）</label>
-            <input id="dYes" type="text" placeholder="例：去圖書館複習" autocomplete="off">
+            <input id="dYes" type="text" placeholder="例：改去室內運動中心" autocomplete="off">
           </div>
         </div>
         <div class="branch-box no">
           <div class="b-title">回答「否」→ 再問一題</div>
           <div class="field">
             <label for="dNoQ">第二個是非題</label>
-            <input id="dNoQ" type="text" placeholder="例：朋友有約我嗎？" autocomplete="off">
+            <input id="dNoQ" type="text" placeholder="例：有朋友同行嗎？" autocomplete="off">
           </div>
           <div class="field">
             <label for="dNoYes">答「是」的結論</label>
-            <input id="dNoYes" type="text" placeholder="例：跟朋友去打球" autocomplete="off">
+            <input id="dNoYes" type="text" placeholder="例：和朋友一起去爬山" autocomplete="off">
           </div>
           <div class="field">
             <label for="dNoNo">答「否」的結論</label>
-            <input id="dNoNo" type="text" placeholder="例：回家休息看書" autocomplete="off">
+            <input id="dNoNo" type="text" placeholder="例：自己去河濱騎腳踏車" autocomplete="off">
           </div>
         </div>
       </div>
@@ -444,28 +444,28 @@ function randInt(min, max){ return min + Math.floor(Math.random() * (max - min +
 /* ---------- scenarios: pool per leaf, drawn + numbers randomized each open ---------- */
 var SCENARIO_POOL = {
   leafRain: [
-    { title: "雨天的球場", rain: "下著雨", wind: "風不大", temp: [19, 26] },
-    { title: "午後雷陣雨", rain: "正在下大雨", wind: "風有點大", temp: [24, 29] },
-    { title: "毛毛雨的早晨", rain: "飄著毛毛雨", wind: "幾乎沒有風", temp: [18, 24] },
-    { title: "梅雨季來了", rain: "雨下個不停", wind: "風不大", temp: [21, 27] }
+    { title: "球場積水了", rain: "雨勢不小，球場都積水了", wind: "風不大", temp: [20, 27] },
+    { title: "烏雲密布的清晨", rain: "正在下雨", wind: "幾乎沒有風", temp: [18, 25] },
+    { title: "放學時下起雨", rain: "天空下起陣雨", wind: "風有點強", temp: [23, 29] },
+    { title: "整天濕答答", rain: "從早上就一直下雨", wind: "風很小", temp: [19, 26] }
   ],
   leafHot: [
-    { title: "熱浪來襲", rain: "沒有下雨", wind: "風不大", temp: [32, 38] },
-    { title: "正中午的操場", rain: "天空晴朗，沒有下雨", wind: "只有微微的風", temp: [31, 36] },
-    { title: "悶熱的下午", rain: "雲很多，但沒有下雨", wind: "幾乎沒有風", temp: [31, 35] },
-    { title: "暑假第一天", rain: "沒有下雨", wind: "風很小", temp: [33, 39] }
+    { title: "太陽曬得發燙", rain: "沒有下雨，太陽很大", wind: "只有一點微風", temp: [32, 37] },
+    { title: "熱到冒汗", rain: "天空晴朗，沒有下雨", wind: "風不大", temp: [31, 35] },
+    { title: "柏油路發燙", rain: "沒有下雨", wind: "幾乎沒有風", temp: [33, 38] },
+    { title: "午休後的操場", rain: "雲很少，沒有下雨", wind: "風很小", temp: [31, 36] }
   ],
   leafWind: [
-    { title: "風好大", rain: "沒有下雨", wind: "風非常大", temp: [20, 28] },
-    { title: "球被吹偏了", rain: "沒有下雨", wind: "陣風很強，球都被吹偏了", temp: [21, 29] },
-    { title: "樹枝一直搖", rain: "天空晴朗，沒有下雨", wind: "風大到樹枝一直搖晃", temp: [19, 27] },
-    { title: "海邊的球場", rain: "沒有下雨", wind: "海風非常強勁", temp: [22, 29] }
+    { title: "帽子快被吹走", rain: "沒有下雨", wind: "風大到帽子快被吹走", temp: [20, 28] },
+    { title: "落葉滿天飛", rain: "天空晴朗，沒有下雨", wind: "強風把落葉吹得滿天飛", temp: [19, 27] },
+    { title: "球一直偏掉", rain: "沒有下雨", wind: "陣風一陣一陣，球一直偏掉", temp: [21, 29] },
+    { title: "旗子啪啪作響", rain: "沒有下雨", wind: "風大到旗子啪啪作響", temp: [22, 29] }
   ],
   leafPlay: [
-    { title: "晴空萬里", rain: "沒有下雨", wind: "只有微微的風", temp: [22, 29] },
-    { title: "涼爽的傍晚", rain: "沒有下雨", wind: "風很小", temp: [21, 27] },
-    { title: "秋高氣爽", rain: "天空晴朗，沒有下雨", wind: "幾乎沒有風", temp: [20, 26] },
-    { title: "週末好天氣", rain: "沒有下雨", wind: "只有一點點微風", temp: [23, 29] }
+    { title: "剛剛好的天氣", rain: "沒有下雨", wind: "只有舒服的微風", temp: [22, 28] },
+    { title: "放學後的好天氣", rain: "天空晴朗，沒有下雨", wind: "風很小", temp: [21, 27] },
+    { title: "微風的週六", rain: "沒有下雨", wind: "幾乎沒有風", temp: [20, 26] },
+    { title: "適合運動的下午", rain: "沒有下雨", wind: "只有一點點風", temp: [23, 29] }
   ]
 };
 function makeScenario(leaf){
@@ -485,32 +485,32 @@ function makeScenarios(){
 var SCENARIOS = makeScenarios();
 /* question bank (9 questions); 6 are drawn at random each open, options shuffled */
 var QUESTION_BANK = [
-  { q: "決策樹上的每一個「節點」，是在做什麼事？",
-    opts: ["把資料全部混在一起", "問一個是非問題，把資料分成兩組", "直接算出平均分數", "把資料隨機丟掉一半"],
-    ans: 1 },
-  { q: "挑選第一個問題（根節點）時，最重要的原則是什麼？",
-    opts: ["問題越長越好", "隨便挑一個就可以", "選最能把不同結果分開的問題", "選最難回答的問題"],
-    ans: 2 },
-  { q: "走到決策樹的「葉子」，代表什麼？",
-    opts: ["還要再問下一題", "得到最後的結論（預測結果）", "資料不見了", "回到根節點重來"],
-    ans: 1 },
-  { q: "如果一棵決策樹長得太深、太複雜，最可能發生什麼問題？",
-    opts: ["過擬合：把練習資料背太熟，遇到新情況反而猜不準", "電腦會自動關機", "答案會變得更正確", "樹會自己長出果實"],
+  { q: "小明想用決策樹決定「出門要不要帶傘」，樹的第一個問題最適合問什麼？",
+    opts: ["今天會下雨嗎？", "我最喜歡什麼顏色？", "這把傘是什麼牌子的？", "昨天晚餐吃了什麼？"],
     ans: 0 },
-  { q: "決策樹是從「有答案的過去樣本」學出規則，再預測新情況。這屬於哪一種學習？",
-    opts: ["非監督式學習", "監督式學習", "不用學習，自己亂猜", "背課文學習"],
-    ans: 1 },
-  { q: "下列哪一個問題，最適合用決策樹來「分類」？",
-    opts: ["預測明天的氣溫是幾度", "依天氣和溫度，決定今天去不去打球", "算出全班的平均身高", "把一首歌的歌詞背下來"],
-    ans: 1 },
-  { q: "在「要不要打球」這棵樹裡，「下雨、溫度、風」和「去不去打球」分別是什麼？",
-    opts: ["前者是特徵，後者是要預測的結果（標籤）", "前者是葉子，後者是根節點", "兩者都是分支", "前者是答案，後者是問題"],
-    ans: 0 },
-  { q: "想避免決策樹過擬合，下面哪個方法最有效？",
-    opts: ["讓樹無限往下長", "把訓練資料全部背下來", "限制樹的深度，或把太細的分支剪掉（剪枝）", "只用一筆資料來訓練"],
+  { q: "一棵判斷水果的決策樹，先問「是紅色的嗎？」再問「形狀是圓的嗎？」，最後得到「是蘋果」。「是蘋果」在這棵樹裡是什麼？",
+    opts: ["根節點", "分支", "葉子（最後的結論）", "用來判斷的特徵"],
     ans: 2 },
-  { q: "訓練好一棵決策樹後，來了一筆沒看過的新資料，要怎麼預測？",
-    opts: ["隨機選一片葉子", "從根節點開始，依這筆資料的特徵一題一題回答，走到葉子就是預測結果", "從葉子往回走到根節點", "看哪片葉子最大就選它"],
+  { q: "電腦在訓練決策樹、挑選要問的問題時，主要依據是什麼？",
+    opts: ["哪個問題的字比較少", "哪個問題能讓分出來的兩組結果最不一樣、各自最整齊", "哪個問題聽起來比較有趣", "隨機抽一個問題就好"],
+    ans: 1 },
+  { q: "阿華訓練的決策樹長得非常深，練習資料全部答對，遇到沒看過的新資料卻一直猜錯。這最可能是什麼問題？",
+    opts: ["過擬合：把練習資料背得太熟，沒學到真正規律", "葉子的顏色太少", "根節點問得太簡單", "訓練資料太整齊"],
+    ans: 0 },
+  { q: "用過去「天氣狀況＋當天有沒有去打球」的紀錄訓練決策樹，再預測明天。這種有正確答案可以對照的學習方式叫什麼？",
+    opts: ["監督式學習", "非監督式學習", "靠獎勵試錯的強化學習", "完全不用資料的學習"],
+    ans: 0 },
+  { q: "下列哪一個任務，最適合用決策樹來做「分類」？",
+    opts: ["依寄件者和關鍵字，判斷一封信是不是垃圾信", "算出下個月電費的確切金額", "把一張照片修得更漂亮", "寫出一首押韻的詩"],
+    ans: 0 },
+  { q: "在判斷垃圾信的決策樹裡，「寄件者是誰」「信裡有沒有『中獎』字眼」扮演什麼角色？",
+    opts: ["最後的葉子", "用來判斷的特徵（線索）", "要預測的結論", "根節點的答案"],
+    ans: 1 },
+  { q: "想讓決策樹不要死背練習資料，下列哪個做法比較好？",
+    opts: ["限制樹的深度，並剪掉太細的分支", "把每一筆練習資料都做成一片葉子", "只留一筆資料來訓練", "一直加問題，直到練習資料全對為止"],
+    ans: 0 },
+  { q: "新收到一封信，要用訓練好的決策樹判斷它是不是垃圾信，正確的走法是什麼？",
+    opts: ["從最底下的葉子往上走回根節點", "從根節點開始，依這封信的特徵回答每個問題，走到葉子就是判斷結果", "挑最大的一片葉子當答案", "隨便選一條分支走到底"],
     ans: 1 }
 ];
 function makeQuiz(){
@@ -539,7 +539,8 @@ var lastResult = null;
 
 /* ---------- one attempt only: remember the submission on this device ---------- */
 var WORKSHEET_NAME = "3-1 決策樹互動學習單";
-var STORAGE_KEY = "worksheet-submitted:" + WORKSHEET_NAME;
+/* v2: question bank replaced, so a previous submission of the old version does not lock this one */
+var STORAGE_KEY = "worksheet-submitted:" + WORKSHEET_NAME + ":v2";
 var alreadySubmitted = false;
 function loadSubmitted(){
   try {
