@@ -43,11 +43,11 @@ body{
 .hero .tag{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);
   padding:3px 14px;border-radius:999px;font-size:15px;font-weight:700;letter-spacing:.08em}
 .hero h1{margin:12px 0 6px;font-size:clamp(30px,6vw,42px);font-weight:900;line-height:1.25}
-.hero p{margin:0;font-size:17px;opacity:.95;max-width:620px;position:relative;z-index:1}
+.hero p{margin:0;font-size:17px;opacity:.95;max-width:700px;position:relative;z-index:1}
 .videos{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;position:relative;z-index:1}
 .videos a{
   display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:14px;
-  background:#fff;color:#3730a3;font-weight:900;text-decoration:none;font-size:17px;
+  background:#fff;color:#3730a3;font-weight:900;text-decoration:none;font-size:17px;line-height:1.45;
 }
 .videos a:active{transform:scale(.98)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 22px;margin-top:20px;box-shadow:var(--shadow)}
@@ -76,6 +76,11 @@ input.invalid,select.invalid{border-color:var(--bad)}
 .progress-top span:last-child{color:var(--purple)}
 .bar{height:14px;background:var(--blue-soft);border-radius:999px;overflow:hidden}
 .bar>i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .35s ease}
+.work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 4px}
+.work{background:var(--blue-soft);border-radius:16px;padding:14px 16px}
+.work b{display:block;font-size:20px;color:var(--purple)}
+.work span{font-size:16px;color:var(--muted)}
+@media(max-width:560px){.work-grid{grid-template-columns:1fr}}
 .q{border:2px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
 .q p.stem{margin:0 0 12px;font-weight:700;font-size:18.5px}
 .q .qpts{color:var(--muted);font-weight:500;font-size:15px}
@@ -115,8 +120,8 @@ button:active{transform:scale(.99)}
 .grade{display:inline-block;margin-top:6px;font-size:20px;font-weight:900;color:#fff;
   background:linear-gradient(135deg,var(--blue),var(--purple));padding:6px 26px;border-radius:999px}
 .score-note{color:var(--muted);margin:12px 0 0}
-.breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
-@media(max-width:560px){.breakdown{grid-template-columns:1fr}}
+.breakdown{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+@media(max-width:560px){.breakdown{grid-template-columns:repeat(2,1fr)}}
 .breakdown div{background:var(--blue-soft);border-radius:16px;padding:16px;text-align:center}
 .breakdown .b-name{font-weight:700;font-size:16px;color:var(--muted)}
 .breakdown .b-score{font-size:32px;font-weight:900}
@@ -131,10 +136,9 @@ footer{text-align:center;color:var(--muted);font-size:15px;margin:26px 0 6px}
   <header class="hero">
     <span class="tag">八年級 · AI 入門 1-1</span>
     <h1>人工智慧與生活</h1>
-    <p>看完影片後完成這份學習單：人臉、植物、動物、車牌辨識，還有自駕車——AI 其實早就住在你的日常生活裡。每次開啟，題目和選項順序都會隨機排列喔！</p>
+    <p>你今天已經用了幾次 AI？從人臉解鎖、Hey Siri、夜拍、導航、推薦、翻譯到防詐，AI 早就藏在日常裡。看完約 8 分鐘的影片後，用「辨識、預測、生成」把這些例子分清楚。每次開啟，題目和選項順序都會隨機排列喔！</p>
     <div class="videos">
-      <a class="btn video" href="https://www.youtube.com/watch?v=E4FtFepuFHg" target="_blank" rel="noopener">▶ 看影片：你今天已經用了幾次 AI？</a>
-      
+      <a href="https://www.youtube.com/watch?v=E4FtFepuFHg" target="_blank" rel="noopener">▶ 觀看影片（約 8 分鐘）《你今天已經用了幾次 AI？》</a>
     </div>
   </header>
 
@@ -166,56 +170,68 @@ footer{text-align:center;color:var(--muted);font-size:15px;margin:26px 0 6px}
   </section>
 
   <div class="progress-box" aria-live="polite">
-    <div class="progress-top"><span>作答進度</span><span id="progress-text">0 / 20</span></div>
+    <div class="progress-top"><span>作答進度</span><span id="progress-text">0 / 24</span></div>
     <div class="bar"><i id="progress-bar"></i></div>
   </div>
 
   <!-- 一、觀看前想一想 -->
   <section class="card">
     <h2><span class="num">1</span>觀看前想一想<span class="pts">教師批改</span></h2>
-    <p class="lead">先不要看影片，憑你現在的想法寫下來。看完影片後，你的想法可能會改變喔！</p>
+    <p class="lead">先不要看影片，憑你現在的想法寫下來。看完影片後，你可能會發現自己早就用過很多次 AI。</p>
     <div class="open-q">
-      <p class="stem">1. 你每天的生活裡，哪些東西可能已經用到人工智慧？請舉出至少兩個例子。<span class="teacher-tag">開放題</span></p>
-      <textarea id="pre1" placeholder="例：手機的人臉解鎖、影片平台推薦我喜歡的影片……"></textarea>
+      <p class="stem">1. 今天從起床到現在，你用過哪些手機或網路功能？猜猜看，哪些可能已經用到 AI？請至少舉出兩個例子。<span class="teacher-tag">開放題</span></p>
+      <textarea id="pre1" placeholder="例：人臉解鎖、看影片時出現推薦、查地圖路線……"></textarea>
     </div>
     <div class="open-q">
-      <p class="stem">2. 你覺得電腦是怎麼「認出」一張臉或一株植物的？先猜猜看。<span class="teacher-tag">開放題</span></p>
-      <textarea id="pre2" placeholder="我猜電腦是靠……"></textarea>
+      <p class="stem">2. 你覺得 AI 只有聊天機器人才算，還是也藏在日常功能裡？先寫下你現在的想法。<span class="teacher-tag">開放題</span></p>
+      <textarea id="pre2" placeholder="我覺得 AI……，因為……"></textarea>
     </div>
   </section>
 
-  <!-- 二、影片重點：配對 -->
+  <!-- 二、AI 三種工作分類 -->
   <section class="card">
-    <h2><span class="num">2</span>影片重點 · 連連看<span class="pts">每題 5 分，共 25 分</span></h2>
-    <p class="lead">看完影片後，把左邊的生活情境，配上正確的 AI 辨識技術。</p>
+    <h2><span class="num">2</span>AI 的三種工作 · 分類<span class="pts">每題 5 分，共 30 分</span></h2>
+    <p class="lead">影片說，AI 在生活中主要做三種工作。看完影片後，判斷每個情境最屬於哪一種。</p>
+    <div class="work-grid" aria-label="AI 三種工作的說明">
+      <div class="work"><b>辨識</b><span>認出人、聲音、影像或可疑特徵</span></div>
+      <div class="work"><b>預測</b><span>依資料猜接下來可能發生什麼，或你可能喜歡什麼</span></div>
+      <div class="work"><b>生成</b><span>產生新的文字、語音、圖片或建議</span></div>
+    </div>
+    <div id="classify-list"></div>
+  </section>
+
+  <!-- 三、生活例子連連看 -->
+  <section class="card">
+    <h2><span class="num">3</span>生活例子 · 連連看<span class="pts">每題 4 分，共 20 分</span></h2>
+    <p class="lead">把左邊的生活情境，配上正確的 AI 功能或查證方式。</p>
     <div id="match-list"></div>
   </section>
 
-  <!-- 三、判斷題 -->
+  <!-- 四、判斷題 -->
   <section class="card">
-    <h2><span class="num">3</span>影片重點 · 判斷題<span class="pts">每題 3 分，共 15 分</span></h2>
+    <h2><span class="num">4</span>影片重點 · 判斷題<span class="pts">每題 2 分，共 10 分</span></h2>
     <p class="lead">想一想影片裡的說明，判斷下列敘述是「對」還是「錯」。</p>
     <div id="tf-list"></div>
   </section>
 
-  <!-- 四、小測驗 -->
+  <!-- 五、小測驗 -->
   <section class="card">
-    <h2><span class="num">4</span>小測驗<span class="pts">每題 10 分，共 60 分</span></h2>
+    <h2><span class="num">5</span>小測驗<span class="pts">每題 10 分，共 40 分</span></h2>
     <p class="lead">選出最正確的答案。全部寫完後，按最下面的「送出批改」看成績。</p>
     <div id="quiz-list"></div>
   </section>
 
-  <!-- 五、討論題 -->
+  <!-- 六、討論題 -->
   <section class="card">
-    <h2><span class="num">5</span>想一想 · 討論題<span class="pts">教師批改</span></h2>
+    <h2><span class="num">6</span>想一想 · 討論題<span class="pts">教師批改</span></h2>
     <p class="lead">沒有標準答案，寫出你的理由最重要。</p>
     <div class="open-q">
-      <p class="stem">1. 如果學校用「人臉辨識」來點名和進出校門，你贊成還是反對？請寫出你的理由。<span class="teacher-tag">開放題</span></p>
-      <textarea id="disc1" placeholder="我贊成／反對，因為……"></textarea>
+      <p class="stem">1. 影片推薦和購物推薦很方便，但也可能讓人一直看下去、一直想買東西。你會怎麼使用，才不被推薦牽著走？<span class="teacher-tag">開放題</span></p>
+      <textarea id="disc1" placeholder="我會先……，因為……"></textarea>
     </div>
     <div class="open-q">
-      <p class="stem">2. 設計一個能幫助你生活的 AI 點子：它要解決什麼問題？需要蒐集什麼資料？要注意什麼？<span class="teacher-tag">開放題</span></p>
-      <textarea id="disc2" placeholder="我的 AI 點子是……它需要……要注意……"></textarea>
+      <p class="stem">2. 防詐提醒、銀行異常交易通知和醫院 AI 都可能判斷錯誤。遇到 AI 給的提醒或建議時，你會如何查證？為什麼重要決定不能完全交給 AI？<span class="teacher-tag">開放題</span></p>
+      <textarea id="disc2" placeholder="我會先查證……，因為……"></textarea>
     </div>
   </section>
 
@@ -241,125 +257,117 @@ footer{text-align:center;color:var(--muted);font-size:15px;margin:26px 0 6px}
       <p class="score-note" id="score-note"></p>
     </div>
     <div class="breakdown">
-      <div><div class="b-name">連連看</div><div class="b-score" id="score-match">0</div><div class="b-full">滿分 25 分</div></div>
-      <div><div class="b-name">判斷題</div><div class="b-score" id="score-tf">0</div><div class="b-full">滿分 15 分</div></div>
-      <div><div class="b-name">小測驗</div><div class="b-score" id="score-quiz">0</div><div class="b-full">滿分 60 分</div></div>
+      <div><div class="b-name">三種工作分類</div><div class="b-score" id="score-classify">0</div><div class="b-full">滿分 30 分</div></div>
+      <div><div class="b-name">生活例子連連看</div><div class="b-score" id="score-match">0</div><div class="b-full">滿分 20 分</div></div>
+      <div><div class="b-name">判斷題</div><div class="b-score" id="score-tf">0</div><div class="b-full">滿分 10 分</div></div>
+      <div><div class="b-name">小測驗</div><div class="b-score" id="score-quiz">0</div><div class="b-full">滿分 40 分</div></div>
     </div>
     <p class="lead" style="margin-top:18px">「觀看前想一想」和「討論題」由老師批改，不計入上面的分數。解答將在老師發還成績後公布。</p>
   </section>
 
-  <footer>1-1 人工智慧與生活 · 配合教育部教育雲《人工智慧與生活（上）（下）》</footer>
+  <footer>1-1 人工智慧與生活 · 配合影片《你今天已經用了幾次 AI？手機、導航、推薦、防詐，原來早就在用》</footer>
 </div>
 
 <script>
-var MATCH = [
-  {icon:"📱", scenario:"手機看你一眼，就自動解鎖螢幕", answer:"人臉辨識",
-   why:"系統比對眼睛、鼻子、臉型等臉部特徵，確認是你本人。"},
-  {icon:"🌿", scenario:"對著路邊的葉子拍照，App 馬上告訴你這是什麼植物", answer:"植物辨識",
-   why:"App 分析葉形、葉脈等特徵，和資料庫裡的植物圖片比對。"},
-  {icon:"🐾", scenario:"野外自動相機拍到動物，系統自動分辨是山羌還是野豬", answer:"動物辨識",
-   why:"系統從外形、花紋等特徵判斷動物種類，幫助生態調查。"},
-  {icon:"🚗", scenario:"停車場的閘門自動讀出車號，記錄進出時間", answer:"車牌辨識",
-   why:"攝影機拍下車牌，AI 讀出上面的文字和數字。"},
-  {icon:"🛣️", scenario:"車子自己偵測前方行人，自動減速煞車", answer:"自駕車（自動駕駛）",
-   why:"自駕車用感測器感知路況，再由 AI 判斷要不要轉彎或煞車。"}
+/* ---- 題庫：每次開啟隨機抽題，選項順序洗牌 ---- */
+var CLASSIFY = [
+  {icon:"📱", scenario:"手機看見你的臉，確認是你本人後自動解鎖", answer:"辨識"},
+  {icon:"🎙️", scenario:"你說「Hey Siri」，手機聽出你正在叫它", answer:"辨識"},
+  {icon:"🛡️", scenario:"防詐 App 檢查一則訊息，認出裡面有可疑的詐騙特徵", answer:"辨識"},
+  {icon:"🌃", scenario:"手機相機認出現在是夜景，自動切換成夜拍模式", answer:"辨識"},
+  {icon:"🗺️", scenario:"導航依目前路況，估計你大約 18:20 抵達目的地", answer:"預測"},
+  {icon:"🎬", scenario:"影片平台依你看過的影片，猜你可能喜歡下一支", answer:"預測"},
+  {icon:"🛒", scenario:"購物網站依你的瀏覽紀錄，推薦你可能想買的商品", answer:"預測"},
+  {icon:"🏦", scenario:"銀行依你平常的交易習慣，判斷一筆新交易有異常風險", answer:"預測"},
+  {icon:"🌐", scenario:"翻譯工具把一句中文，寫成一段新的英文文字", answer:"生成"},
+  {icon:"🔎", scenario:"你輸入幾個字後，搜尋框產生一串完整的搜尋建議", answer:"生成"},
+  {icon:"🌙", scenario:"夜拍把暗處補亮，產生色彩更清楚的照片", answer:"生成"},
+  {icon:"🗣️", scenario:"語音助理把回答寫成句子，再用語音念給你聽", answer:"生成"}
 ];
-var MATCH_OPTIONS = ["植物辨識","自駕車（自動駕駛）","人臉辨識","車牌辨識","動物辨識"];
+
+var MATCH = [
+  {icon:"📱", scenario:"手機看你一眼，就自動解鎖螢幕", answer:"人臉辨識"},
+  {icon:"🎙️", scenario:"聽到「Hey Siri」後，手機開始聽你的指令", answer:"語音辨識"},
+  {icon:"🌙", scenario:"天色很暗時，手機自動補亮並調整照片色彩", answer:"夜拍影像處理"},
+  {icon:"🗺️", scenario:"依目前路況，告訴你預計幾點抵達", answer:"到達時間預測"},
+  {icon:"🎬", scenario:"依觀看紀錄，排出一支你可能喜歡的影片", answer:"影片推薦"},
+  {icon:"🛒", scenario:"依瀏覽或購買紀錄，推薦可能想買的商品", answer:"購物推薦"},
+  {icon:"🌐", scenario:"把一句中文翻成英文", answer:"機器翻譯"},
+  {icon:"🔎", scenario:"只打幾個字，就出現完整的搜尋詞句", answer:"搜尋建議"},
+  {icon:"🛡️", scenario:"檢查訊息或連結，提醒你可能遇到詐騙", answer:"防詐辨識"},
+  {icon:"🏦", scenario:"發現不符合平常習慣的交易，提醒你確認", answer:"異常交易偵測"},
+  {icon:"☎️", scenario:"接到可疑來電時，撥打專線查證是不是詐騙", answer:"165 反詐騙專線"},
+  {icon:"🏥", scenario:"協助研究判讀 X 光影像，但仍需要進一步驗證", answer:"醫療影像研究"}
+];
 
 var TF = [
-  {stem:"AI 辨識系統是先看過大量資料、學會特徵之後，才能判斷新的圖片。", answer:true,
-   why:"對。就像你看過很多貓的照片，才認得出沒見過的貓；AI 也需要大量資料來學習。"},
-  {stem:"人臉辨識非常厲害，所以永遠不會認錯人。", answer:false,
-   why:"錯。光線太暗、角度不同、長得很像的人，都可能讓系統誤判，所以重要場合還需要人工確認。"},
-  {stem:"車牌辨識可以幫助停車場管理車輛進出和計費。", answer:true,
-   why:"對。自動讀車號可以記錄進出時間，省去人工登記，也比較不容易出錯。"},
-  {stem:"自駕車只要有方向盤和油門就好，不需要感測器。", answer:false,
-   why:"錯。自駕車要靠攝影機、雷達等感測器「看見」行人、車輛和號誌，才能安全駕駛。"},
-  {stem:"使用人臉辨識時，要注意個人隱私，最好先取得當事人的同意。", answer:true,
-   why:"對。臉部資料是個人資料，蒐集和使用都要小心，也要讓本人知道。"}
+  {stem:"依影片的整理，AI 在生活中主要做「辨識、預測、生成」三種工作。", answer:true},
+  {stem:"只有打開聊天機器人時才算使用 AI，手機解鎖和導航都不算。", answer:false},
+  {stem:"人臉解鎖是 AI 辨識你的臉部特徵，確認是不是本人。", answer:true},
+  {stem:"Hey Siri 要先辨識你說的話，才知道你下了什麼指令。", answer:true},
+  {stem:"夜拍照片的色彩完全沒有經過 AI 處理。", answer:false},
+  {stem:"導航顯示的到達時間是依路況做的預測，路況改變時也可能跟著改變。", answer:true},
+  {stem:"影片平台推薦下一支影片，主要是猜你可能喜歡什麼。", answer:true},
+  {stem:"購物網站推薦的商品一定最適合你，看到推薦就應該馬上買。", answer:false},
+  {stem:"翻譯工具把一句話寫成另一種語言，屬於 AI 的生成工作。", answer:true},
+  {stem:"搜尋建議出現的第一個詞句一定最正確，不需要再自己判斷。", answer:false},
+  {stem:"收到可疑電話或訊息時，可以先查證，也可以撥打 165 反詐騙專線詢問。", answer:true},
+  {stem:"銀行提醒交易異常，就代表一定是詐騙，完全不需要再確認。", answer:false},
+  {stem:"只要防詐 App 沒有跳出警告，那則訊息就保證安全。", answer:false},
+  {stem:"依影片的說法，醫院 AI 判讀 X 光已經完全取代醫師，不需要再研究驗證。", answer:false},
+  {stem:"AI 的推薦和預測可能出錯，重要決定還是要自己判斷。", answer:true},
+  {stem:"AI 生成的翻譯一定完全正確，不需要再檢查意思。", answer:false}
 ];
 
 var QUIZ = [
-  {stem:"下列哪一句最能說明「人工智慧（AI）」？",
-   options:["讓電腦模仿人類的感知、學習和判斷能力","把電腦做得越大台越好","只用來打電動的程式","會自己修理自己的機器"],
-   answer:0, why:"AI 是讓電腦像人一樣能看、能學、能判斷的技術，辨識就是其中一種能力。"},
-  {stem:"要訓練一個能分辨貓和狗的辨識系統，最需要先準備什麼？",
-   options:["一台很大的電視","大量標記好「這是貓／這是狗」的圖片","很多支手機","一本字典"],
-   answer:1, why:"AI 從大量有標記的資料中學習特徵，資料越多、越正確，學得越好。"},
-  {stem:"植物辨識 App 拍照後，是怎麼知道植物名稱的？",
-   options:["隨機猜一個名字","把照片傳給園丁看","分析葉子的形狀等特徵，和資料庫比對","看拍照的時間"],
-   answer:2, why:"App 先抓出葉形、葉脈等特徵，再和資料庫中已知的植物比對，找出最像的。"},
-  {stem:"自駕車靠什麼來感知周圍的路況？",
-   options:["攝影機、雷達等感測器","駕駛的直覺","車上的收音機","後照鏡而已"],
-   answer:0, why:"感測器就像自駕車的眼睛和耳朵，負責偵測行人、車輛、號誌和距離。"},
-  {stem:"使用人臉辨識時，最需要注意的問題是什麼？",
-   options:["手機會不會沒電","個人隱私與誤判的風險","照片好不好看","天氣會不會下雨"],
-   answer:1, why:"臉部資料被濫用會侵犯隱私，系統也可能認錯人，使用時要有規範和確認機制。"},
-  {stem:"下列哪一個是生活中 AI 應用的例子？",
-   options:["手電筒的開關","電風扇的定時器","語音助理聽懂你說的話並回答","自動鉛筆"],
-   answer:2, why:"語音助理要辨識聲音、理解意思再回答，是典型的 AI 應用；其他選項只是簡單的機械或電子裝置。"}
+  {stem:"影片把 AI 在生活中的主要工作分成哪三種？",
+   options:["辨識、預測、生成","刪除、複製、貼上","充電、關機、維修","拍照、錄影、直播"], answer:0},
+  {stem:"下列哪一個例子最屬於 AI 的「辨識」工作？",
+   options:["導航估計抵達時間","手機用人臉解鎖","翻譯產生英文句子","購物網站推薦商品"], answer:1},
+  {stem:"下列哪一個例子最屬於 AI 的「預測」工作？",
+   options:["手機認出你的臉","翻譯產生英文句子","導航估計抵達時間","Hey Siri 聽懂你的指令"], answer:2},
+  {stem:"下列哪一個例子最屬於 AI 的「生成」工作？",
+   options:["銀行發現異常交易","導航估計抵達時間","手機認出你的臉","翻譯把中文寫成英文"], answer:3},
+  {stem:"Hey Siri 聽懂你的指令之前，先要做什麼？",
+   options:["預測明天的天氣","辨識你說的話","生成一張照片","刪除手機資料"], answer:1},
+  {stem:"夜拍照片為什麼能變得比較明亮、色彩比較清楚？",
+   options:["手機螢幕變大了","閃光燈照亮了整條街","AI 處理影像，補亮暗處並調整色彩","照片放著就會自己變清楚"], answer:2},
+  {stem:"導航顯示的到達時間為什麼可能改變？",
+   options:["路況改變，系統重新預測","目的地自己移動了","地圖故意說謊","手機的顏色改變了"], answer:0},
+  {stem:"影片平台推薦下一支影片，主要會參考什麼？",
+   options:["你的座號","今天的天氣","手機的顏色","你的觀看紀錄和喜好線索"], answer:3},
+  {stem:"看到購物網站推薦喜歡的商品時，比較好的做法是什麼？",
+   options:["看到就立刻買","先想需求和預算，再決定","不看價格直接結帳","借錢也要買下來"], answer:1},
+  {stem:"搜尋建議的主要作用是什麼？",
+   options:["保證第一個搜尋結果正確","自動刪除搜尋紀錄","產生候選詞句，幫你完成搜尋","取代所有網站"], answer:2},
+  {stem:"收到要求匯款的可疑訊息時，應該怎麼做？",
+   options:["立刻匯款","把驗證碼告訴對方","照對方指示操作 ATM","不點連結、先查證，也可以撥打 165"], answer:3},
+  {stem:"銀行提醒一筆交易異常，通常代表什麼？",
+   options:["系統發現交易和你的習慣不同，需要確認是不是本人","代表你一定中獎了","代表帳戶自動升級了","完全不用理會"], answer:0},
+  {stem:"依影片的說法，醫院 AI 判讀 X 光目前比較接近哪一種狀態？",
+   options:["已經完全取代醫師","仍在研究，需要驗證和專業判斷","每家醫院都只靠 AI 看診","不需要任何資料就能判斷"], answer:1},
+  {stem:"為什麼影片說你今天可能已經用了好幾次 AI？",
+   options:["只有機器人才算 AI","手機不需要用電","解鎖、導航、推薦、翻譯等日常功能都有 AI","AI 只出現在電影裡"], answer:2},
+  {stem:"防詐 App 沒有跳出警告時，應該怎麼想？",
+   options:["這則訊息保證安全","可以放心提供密碼","傳訊息的一定是銀行","還是要小心，AI 也可能漏判"], answer:3},
+  {stem:"使用 AI 翻譯後，為什麼重要內容還要再檢查？",
+   options:["生成內容可能有誤，意思要再確認","AI 翻譯永遠不能使用","AI 只能翻譯一個字","檢查時不需要看原文"], answer:0}
 ];
-
-
-/* ---- 題庫擴充：每次開啟隨機抽題 ---- */
-MATCH.push(
-  {icon:"🛒", scenario:"在超商結帳時看著鏡頭，就能刷臉完成付款", answer:"人臉辨識",
-   why:"系統比對你的臉部特徵與帳戶資料，確認身分後才扣款。"},
-  {icon:"🌸", scenario:"拍下公園裡不知名的花，手機立刻顯示花名和介紹", answer:"植物辨識",
-   why:"系統分析花瓣、葉子等特徵，和資料庫比對找出植物名稱。"},
-  {icon:"🐶", scenario:"對著狗狗拍照，App 猜出牠是什麼品種", answer:"動物辨識",
-   why:"App 從體型、毛色、耳朵形狀等特徵判斷動物品種。"},
-  {icon:"🚓", scenario:"路邊系統自動掃描經過的車號，比對是否為失竊車輛", answer:"車牌辨識",
-   why:"攝影機讀出車牌號碼，再和資料庫中的名單比對。"},
-  {icon:"🚙", scenario:"車子自動和前車保持安全距離，前車停下它也跟著停", answer:"自駕車（自動駕駛）",
-   why:"感測器偵測與前車的距離，AI 即時判斷加速或煞車。"}
-);
-TF.push(
-  {stem:"植物辨識只能辨認花，完全不能辨認葉子。", answer:false,
-   why:"錯。葉子的形狀、葉脈也是重要特徵，很多 App 就是靠葉子辨認植物。"},
-  {stem:"給 AI 學習的資料如果品質不好、標記錯誤，辨識效果也會變差。", answer:true,
-   why:"對。AI 從資料中學習，資料錯了，學到的判斷也會跟著出錯。"},
-  {stem:"車牌辨識是把影像裡的文字和數字讀出來的一種應用。", answer:true,
-   why:"對。它先拍下車牌影像，再辨識出上面的文字和數字。"},
-  {stem:"濃霧或大雨時，自駕車的感測器可能看不清楚，還是要注意安全。", answer:true,
-   why:"對。天氣太差會影響攝影機和雷達的偵測，自駕車不是萬能的。"},
-  {stem:"只要照片夠清楚，動物辨識就絕對不會把兩種長得很像的動物搞混。", answer:false,
-   why:"錯。外形很相似的動物仍可能誤判，重要研究還需要專家確認。"}
-);
-QUIZ.push(
-  {stem:"下列哪一個「不是」AI 辨識技術的應用？",
-   options:["手機人臉解鎖","停車場自動讀車牌","用鑰匙開門鎖","拍照辨認植物名稱"],
-   answer:2, why:"鑰匙開鎖是機械裝置，不需要 AI 辨識；其他三個都要分析影像特徵。"},
-  {stem:"人臉辨識系統主要比對的是什麼？",
-   options:["衣服的顏色","眼睛、鼻子、臉型等臉部特徵","說話的聲音大小","走路的速度"],
-   answer:1, why:"系統把臉部特徵轉成數據，再和資料庫中登記的資料比對。"},
-  {stem:"為什麼訓練 AI 辨識系統需要大量資料？",
-   options:["資料越多，電腦越重","讓 AI 看過各種例子，學會分辨特徵","只是為了佔用儲存空間","資料多才顯得厲害"],
-   answer:1, why:"看過越多不同角度、光線的例子，AI 越能抓到真正的特徵，不容易誤判。"},
-  {stem:"車牌辨識的正確步驟順序是哪一個？",
-   options:["比對資料 → 拍照 → 讀出車號","讀出車號 → 比對資料 → 拍照","拍照 → 讀出車號 → 和資料庫比對","拍照 → 比對資料 → 讀出車號"],
-   answer:2, why:"先拍下車牌影像，辨識出文字數字，再和資料庫比對身分或計費。"},
-  {stem:"動物辨識對生態調查有什麼幫助？",
-   options:["讓動物自己寫報告","自動分辨拍到的動物種類，省下人工逐張查看的時間","讓動物跑得更快","完全取代所有研究人員"],
-   answer:1, why:"自動相機會拍下大量照片，AI 先分類，研究人員就能把時間用在分析上。"},
-  {stem:"發現 AI 辨識結果好像錯了，比較好的做法是什麼？",
-   options:["完全相信 AI，不用檢查","人工再次確認，並把錯誤回報給系統改進","把手機丟掉","假裝沒看到"],
-   answer:1, why:"AI 可能誤判，人工確認能避免錯誤造成損失，回報也能幫助系統變得更準。"}
-);
 
 var OPEN_FIELDS = [
-  {id:"pre1", label:"觀看前想一想 1：生活中用到 AI 的例子"},
-  {id:"pre2", label:"觀看前想一想 2：電腦怎麼認出臉或植物（猜測）"},
-  {id:"disc1", label:"討論題 1：學校用人臉辨識點名，贊成或反對"},
-  {id:"disc2", label:"討論題 2：設計一個幫助生活的 AI 點子"}
+  {id:"pre1", label:"觀看前想一想 1：今天用過的功能，哪些可能有 AI"},
+  {id:"pre2", label:"觀看前想一想 2：AI 是否只算聊天機器人"},
+  {id:"disc1", label:"討論題 1：如何使用推薦，不被推薦牽著走"},
+  {id:"disc2", label:"討論題 2：如何查證 AI 提醒，重要決定為何不能完全交給 AI"}
 ];
-var TOTAL_ITEMS = 5 + 5 + 6 + OPEN_FIELDS.length; // 每次抽出的題數 + 開放題
+
+var DRAW_CLASSIFY = 6, DRAW_MATCH = 5, DRAW_TF = 5, DRAW_QUIZ = 4;
+var TOTAL_ITEMS = DRAW_CLASSIFY + DRAW_MATCH + DRAW_TF + DRAW_QUIZ + OPEN_FIELDS.length;
 var graded = false, lastResult = null;
 
 function el(html){ var d=document.createElement("div"); d.innerHTML=html; return d.firstElementChild; }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
-/* ---- 隨機抽題與洗牌（每次開啟都重新隨機） ---- */
 function shuffle(arr){
   var a = arr.slice();
   for(var i = a.length - 1; i > 0; i--){
@@ -370,43 +378,50 @@ function shuffle(arr){
 }
 function sample(arr, n){ return shuffle(arr).slice(0, n); }
 
-var DRAW_MATCH = 5, DRAW_TF = 5, DRAW_QUIZ = 6;
-var curMatch = [], curTF = [], curQuiz = [], curMatchOptions = [];
+var curClassify = [], curMatch = [], curTF = [], curQuiz = [];
+var curClassifyOptions = [], curMatchOptions = [];
 
 function drawQuestions(){
-  // 連連看：每個類別從題庫隨機抽一題，題目順序與右側選項都洗牌
-  var cats = [];
-  MATCH.forEach(function(m){ if(cats.indexOf(m.answer) < 0) cats.push(m.answer); });
-  curMatch = shuffle(cats.map(function(c){
-    var pool = MATCH.filter(function(m){ return m.answer === c; });
-    return pool[Math.floor(Math.random() * pool.length)];
-  })).slice(0, DRAW_MATCH);
+  // 分類：辨識、預測、生成各隨機抽 2 題，題目與選項順序都洗牌
+  var categories = ["辨識", "預測", "生成"];
+  curClassify = shuffle(categories.reduce(function(all, category){
+    var pool = CLASSIFY.filter(function(q){ return q.answer === category; });
+    return all.concat(sample(pool, 2));
+  }, []));
+  curClassifyOptions = shuffle(categories);
+
+  // 連連看：題庫隨機抽題，右側選項只放本回合抽到的答案並洗牌
+  curMatch = sample(MATCH, DRAW_MATCH);
   curMatchOptions = shuffle(curMatch.map(function(m){ return m.answer; }));
-  // 判斷題：題庫隨機抽題
-  curTF = sample(TF, DRAW_TF);
+
+  // 判斷題：對與錯的題數保持接近，避免整回合偏向同一邊
+  var truePool = TF.filter(function(t){ return t.answer; });
+  var falsePool = TF.filter(function(t){ return !t.answer; });
+  var trueCount = Math.random() < 0.5 ? 3 : 2;
+  curTF = shuffle(sample(truePool, trueCount).concat(sample(falsePool, DRAW_TF - trueCount)));
+
   // 小測驗：題庫隨機抽題，每題選項順序洗牌並重新對應正確答案
   curQuiz = sample(QUIZ, DRAW_QUIZ).map(function(q){
     var order = shuffle(q.options.map(function(_, i){ return i; }));
     return {
       stem: q.stem,
       options: order.map(function(i){ return q.options[i]; }),
-      answer: order.indexOf(q.answer),
-      why: q.why
+      answer: order.indexOf(q.answer)
     };
   });
 }
 
-function renderMatch(){
-  var matchList = document.getElementById("match-list");
-  matchList.innerHTML = "";
-  curMatch.forEach(function(m, i){
-    var opts = '<option value="">— 請選擇 —</option>' + curMatchOptions.map(function(o){
+function renderSelectQuestions(items, listId, prefix, options, points, ariaName){
+  var list = document.getElementById(listId);
+  list.innerHTML = "";
+  items.forEach(function(item, i){
+    var opts = '<option value="">— 請選擇 —</option>' + options.map(function(o){
       return '<option value="'+esc(o)+'">'+esc(o)+'</option>';
     }).join("");
-    matchList.appendChild(el(
-      '<div class="q" id="match-q'+i+'"><div class="match-row">'+
-        '<div class="scenario"><span class="ico">'+m.icon+'</span>'+(i+1)+'. '+esc(m.scenario)+' <span class="qpts">(5 分)</span></div>'+
-        '<select id="match-'+i+'" aria-label="第 '+(i+1)+' 題配對">'+opts+'</select>'+
+    list.appendChild(el(
+      '<div class="q" id="'+prefix+'-q'+i+'"><div class="match-row">'+
+        '<div class="scenario"><span class="ico">'+item.icon+'</span>'+(i+1)+'. '+esc(item.scenario)+' <span class="qpts">('+points+' 分)</span></div>'+
+        '<select id="'+prefix+'-'+i+'" aria-label="'+ariaName+'第 '+(i+1)+' 題">'+opts+'</select>'+
       '</div></div>'
     ));
   });
@@ -416,7 +431,7 @@ function renderTF(){
   tfList.innerHTML = "";
   curTF.forEach(function(t, i){
     tfList.appendChild(el(
-      '<div class="q" id="tf-q'+i+'"><p class="stem">'+(i+1)+'. '+esc(t.stem)+' <span class="qpts">(3 分)</span></p>'+
+      '<div class="q" id="tf-q'+i+'"><p class="stem">'+(i+1)+'. '+esc(t.stem)+' <span class="qpts">(2 分)</span></p>'+
       '<div class="tf">'+
         '<label class="opt"><input type="radio" name="tf-'+i+'" value="true">⭕ 對</label>'+
         '<label class="opt"><input type="radio" name="tf-'+i+'" value="false">❌ 錯</label>'+
@@ -440,7 +455,10 @@ function renderQuiz(){
 }
 function buildAll(){
   drawQuestions();
-  renderMatch(); renderTF(); renderQuiz();
+  renderSelectQuestions(curClassify, "classify-list", "classify", curClassifyOptions, 5, "分類");
+  renderSelectQuestions(curMatch, "match-list", "match", curMatchOptions, 4, "連連看");
+  renderTF();
+  renderQuiz();
 }
 buildAll();
 
@@ -451,6 +469,7 @@ function radioVal(name){
 }
 function countAnswered(){
   var n = 0;
+  curClassify.forEach(function(_,i){ if(document.getElementById("classify-"+i).value) n++; });
   curMatch.forEach(function(_,i){ if(document.getElementById("match-"+i).value) n++; });
   curTF.forEach(function(_,i){ if(radioVal("tf-"+i) !== null) n++; });
   curQuiz.forEach(function(_,i){ if(radioVal("quiz-"+i) !== null) n++; });
@@ -491,8 +510,8 @@ function setLocked(locked){
   document.querySelectorAll("input, select, textarea").forEach(function(elm){ elm.disabled = locked; });
 }
 
-/* ---- 只能作答一次：以學習單名稱記錄已送出與上次分數 ---- */
-var STORAGE_KEY = "worksheet-submitted:1-1 人工智慧與生活互動學習單";
+/* ---- 只能作答一次：新版影片學習單使用新版記錄，送出後鎖定 ---- */
+var STORAGE_KEY = "worksheet-submitted:1-1 人工智慧與生活互動學習單:v2-2026-12-28";
 function loadSubmitted(){
   try{
     var raw = localStorage.getItem(STORAGE_KEY);
@@ -514,35 +533,61 @@ function applyAlreadySubmitted(rec){
   if(rec && typeof rec.total === "number"){
     document.getElementById("total-score").textContent = rec.total;
     document.getElementById("grade-label").textContent = rec.gradeLabel || "";
+    document.getElementById("score-classify").textContent = rec.sClassify || 0;
     document.getElementById("score-match").textContent = rec.sMatch || 0;
     document.getElementById("score-tf").textContent = rec.sTf || 0;
     document.getElementById("score-quiz").textContent = rec.sQuiz || 0;
     document.getElementById("report").classList.add("show");
   }
 }
-function grade(){
-  var lines = [], sMatch = 0, sTf = 0, sQuiz = 0;
-
-  lines.push("【二、影片重點 · 連連看】(每題 5 分，共 25 分)");
-  curMatch.forEach(function(m,i){
-    var v = document.getElementById("match-"+i).value;
-    if(v === m.answer){
-      sMatch += 5;
-      lines.push((i+1)+". "+m.scenario+"\n   我的答案："+v+"　✔ 正確 (+5 分)");
+function appendOpenLines(lines, title, fields){
+  lines.push("", title);
+  fields.forEach(function(f, i){
+    var value = document.getElementById(f.id).value.trim();
+    lines.push((i+1)+". "+f.label+"\n   我的回答："+(value || "（未作答）"));
+  });
+}
+function gradeSelectQuestions(lines, title, items, prefix, points){
+  var score = 0;
+  lines.push("", title);
+  items.forEach(function(item, i){
+    var v = document.getElementById(prefix+"-"+i).value;
+    if(v === item.answer){
+      score += points;
+      lines.push((i+1)+". "+item.scenario+"\n   我的答案："+v+"　✔ 正確 (+"+points+" 分)");
     } else if(!v){
-      lines.push((i+1)+". "+m.scenario+"\n   我的答案：（未作答）　正確答案："+m.answer);
+      lines.push((i+1)+". "+item.scenario+"\n   我的答案：（未作答）　正確答案："+item.answer);
     } else {
-      lines.push((i+1)+". "+m.scenario+"\n   我的答案："+v+"　✘ 正確答案："+m.answer);
+      lines.push((i+1)+". "+item.scenario+"\n   我的答案："+v+"　✘ 正確答案："+item.answer);
     }
   });
+  return score;
+}
+function grade(){
+  var lines = [];
+  lines.push("學習單：1-1 人工智慧與生活");
+  lines.push("班級："+document.getElementById("cls").value.trim()+
+    "　座號："+document.getElementById("seat").value.trim()+
+    "　姓名："+document.getElementById("name").value.trim());
+  appendOpenLines(lines, "【一、觀看前想一想】(教師批改)", OPEN_FIELDS.slice(0, 2));
 
-  lines.push("", "【三、影片重點 · 判斷題】(每題 3 分，共 15 分)");
+  var sClassify = gradeSelectQuestions(
+    lines, "【二、AI 的三種工作 · 分類】(每題 5 分，共 30 分)",
+    curClassify, "classify", 5
+  );
+  var sMatch = gradeSelectQuestions(
+    lines, "【三、生活例子 · 連連看】(每題 4 分，共 20 分)",
+    curMatch, "match", 4
+  );
+
+  var sTf = 0;
+  lines.push("", "【四、影片重點 · 判斷題】(每題 2 分，共 10 分)");
   curTF.forEach(function(t,i){
     var v = radioVal("tf-"+i);
     var ansText = t.answer ? "對" : "錯";
     if(v !== null && (v === "true") === t.answer){
-      sTf += 3;
-      lines.push((i+1)+". "+t.stem+"\n   我的答案："+ansText+"　✔ 正確 (+3 分)");
+      sTf += 2;
+      lines.push((i+1)+". "+t.stem+"\n   我的答案："+ansText+"　✔ 正確 (+2 分)");
     } else if(v === null){
       lines.push((i+1)+". "+t.stem+"\n   我的答案：（未作答）　正確答案："+ansText);
     } else {
@@ -550,7 +595,8 @@ function grade(){
     }
   });
 
-  lines.push("", "【四、小測驗】(每題 10 分，共 60 分)");
+  var sQuiz = 0;
+  lines.push("", "【五、小測驗】(每題 10 分，共 40 分)");
   curQuiz.forEach(function(q,i){
     var v = radioVal("quiz-"+i);
     var ansText = LETTERS[q.answer] + ". " + q.options[q.answer];
@@ -566,27 +612,36 @@ function grade(){
       lines.push("   我的答案："+myText+"　✘ 正確答案："+ansText);
     }
   });
+  appendOpenLines(lines, "【六、想一想 · 討論題】(教師批改)", OPEN_FIELDS.slice(2));
 
-  var total = sMatch + sTf + sQuiz;
+  var total = sClassify + sMatch + sTf + sQuiz;
   var gradeLabel, note;
-  if(total >= 90){ gradeLabel = "等第：優"; note = "太棒了！你已經很了解 AI 怎麼走進生活。"; }
-  else if(total >= 80){ gradeLabel = "等第：良"; note = "很好！再複習一次影片重點，就更完整了。"; }
-  else if(total >= 70){ gradeLabel = "等第：可"; note = "不錯喔，再看一次影片，把觀念補齊。"; }
-  else if(total >= 60){ gradeLabel = "等第：尚可"; note = "有抓到一些重點，建議再看一次影片，把觀念複習清楚。"; }
-  else { gradeLabel = "等第：加油"; note = "沒關係，先把影片再看一次，留意五種辨識的例子，下次會更好！"; }
+  if(total >= 90){ gradeLabel = "等第：優"; note = "太棒了！你已經能分辨 AI 的辨識、預測和生成工作，也知道它們藏在哪些日常功能裡。"; }
+  else if(total >= 80){ gradeLabel = "等第：良"; note = "很好！再想想推薦、防詐和醫院 AI 的例子，觀念會更完整。"; }
+  else if(total >= 70){ gradeLabel = "等第：可"; note = "不錯喔，再複習一次三種工作的差別，把生活例子對應清楚。"; }
+  else if(total >= 60){ gradeLabel = "等第：尚可"; note = "有抓到一些重點，建議再看一次影片，留意人臉解鎖、導航、推薦、翻譯和防詐。"; }
+  else { gradeLabel = "等第：加油"; note = "沒關係，先記住辨識、預測、生成三種工作，再回想影片中的生活例子，下次會更好！"; }
 
   document.getElementById("total-score").textContent = total;
   document.getElementById("grade-label").textContent = gradeLabel;
   document.getElementById("score-note").textContent = note;
+  document.getElementById("score-classify").textContent = sClassify;
   document.getElementById("score-match").textContent = sMatch;
   document.getElementById("score-tf").textContent = sTf;
   document.getElementById("score-quiz").textContent = sQuiz;
   document.getElementById("report").classList.add("show");
 
-  lastResult = { total:total, gradeLabel:gradeLabel, sMatch:sMatch, sTf:sTf, sQuiz:sQuiz, lines:lines };
+  lastResult = {
+    total:total, gradeLabel:gradeLabel,
+    sClassify:sClassify, sMatch:sMatch, sTf:sTf, sQuiz:sQuiz,
+    lines:lines
+  };
   graded = true;
-  saveSubmitted({ submitted:true, total:total, gradeLabel:gradeLabel,
-    sMatch:sMatch, sTf:sTf, sQuiz:sQuiz, at:new Date().toISOString() });
+  saveSubmitted({
+    submitted:true, total:total, gradeLabel:gradeLabel,
+    sClassify:sClassify, sMatch:sMatch, sTf:sTf, sQuiz:sQuiz,
+    at:new Date().toISOString()
+  });
   setLocked(true);
   document.getElementById("submit-btn").style.display = "none";
   document.getElementById("report").scrollIntoView({behavior:"smooth",block:"start"});
@@ -613,12 +668,11 @@ document.getElementById("force-submit").addEventListener("click", function(){
 document.getElementById("back-answer").addEventListener("click", function(){
   document.getElementById("warn-box").classList.remove("show");
 });
-/* ---- 開啟時檢查：同一裝置同一瀏覽器已送出過就擋下作答 ---- */
+/* ---- 開啟時檢查：同一裝置同一瀏覽器已送出新版學習單就擋下作答 ---- */
 var previousSubmission = loadSubmitted();
 if(previousSubmission && previousSubmission.submitted){
   applyAlreadySubmitted(previousSubmission);
 }
-
 </script>
 
 <!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->
@@ -640,7 +694,7 @@ if(previousSubmission && previousSubmission.submitted){
       var el = document.querySelector(sels[i]);
       if (el){
         var t = (el.innerText || el.textContent || "").trim();
-        var m = t.match(/(\d+(?:\.\d+)?)/);
+        var m = t.match(/(\\d+(?:\\.\\d+)?)/);
         // 成績區必須是看得見的（送出批改後才顯示）
         var box = el, visible = true;
         while (box && box !== document.body){
@@ -659,7 +713,7 @@ if(previousSubmission && previousSubmission.submitted){
     var checked = document.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked");
     checked.forEach(function(el){
       var lab = el.closest("label");
-      var txt = lab ? lab.innerText.trim().replace(/\s+/g," ") : el.value;
+      var txt = lab ? lab.innerText.trim().replace(/\\s+/g," ") : el.value;
       parts.push((el.name || el.id || "選項") + "：" + txt);
     });
     // 下拉選單（連連看等）
@@ -675,8 +729,8 @@ if(previousSubmission && previousSubmission.submitted){
     });
     // 成績單文字（逐題對錯與講解）
     var rep = document.getElementById("report") || document.getElementById("scoreBox");
-    if (rep && rep.innerText) parts.push("【成績單】\n" + rep.innerText.trim().slice(0, 6000));
-    return parts.join("\n");
+    if (rep && rep.innerText) parts.push("【成績單】\\n" + rep.innerText.trim().slice(0, 6000));
+    return parts.join("\\n");
   }
   function trySend(){
     var url = (window.WORKSHEET_CONFIG && window.WORKSHEET_CONFIG.appsScriptUrl) || "";
