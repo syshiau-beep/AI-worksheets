@@ -53,7 +53,8 @@
   .play{flex:0 0 auto;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);display:grid;place-items:center}
   .video-card strong{display:block;font-size:1.12rem;line-height:1.45}
   .video-card span{color:#55507a;font-size:.98rem}
-  .cc-note{margin-top:14px;background:#fef3c7;color:#713f12;border-radius:14px;padding:12px 16px;font-weight:700}
+  .video-card + .video-card{margin-top:12px}
+  .video-note{margin-top:14px;background:#fef3c7;color:#713f12;border-radius:14px;padding:12px 16px;font-weight:700}
   .chips{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 4px}
   .chips a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--surface);border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700}
   .chips a:hover{border-color:var(--violet)}
@@ -200,57 +201,66 @@
 
   <header class="hero">
     <h1>AI 歷史互動學習單</h1>
-    <p>從 1950 年圖靈問「機器能思考嗎？」，到今天的 ChatGPT——這支影片用 10 分鐘帶你走完 AI 七十多年的故事，還一步一步拆解 ChatGPT 到底怎麼運作。</p>
-    <div class="goal"><strong>學習目標：</strong>說出 AI 發展的關鍵里程碑、解釋 AI 寒冬為什麼發生，並用四個步驟說明 ChatGPT 如何產生回答。</div>
-    <a class="video-card" href="https://www.youtube.com/watch?v=6mrTQxwlO2g" target="_blank" rel="noopener">
+    <p>從 1956 年達特茅斯會議替 AI 取名，經過 AI 寒冬、深藍、AlexNet、AlphaGo，一路到今天的 ChatGPT——兩支中文短片，帶你走完 AI 的歷史，再一步一步拆解 ChatGPT 到底怎麼運作。</p>
+    <div class="goal"><strong>學習目標：</strong>說出 AI 發展的關鍵里程碑、解釋 AI 寒冬為什麼發生，並說明 ChatGPT 如何切 token、用注意力機制理解句子，再預測下一個字產生回答。</div>
+    <a class="video-card" href="https://www.facebook.com/reel/2400154090832480/" target="_blank" rel="noopener">
       <span class="play" aria-hidden="true">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
       </span>
       <span>
-        <strong>The ENTIRE History of AI in 10 Minutes (and How It Works)</strong>
-        <span>點我到 YouTube 看影片（約 10 分鐘，英文講解）</span>
+        <strong>看影片 1：AI 歷史（中文旁白）</strong>
+        <span>點我到 Facebook 看影片：1956 達特茅斯會議、AI 寒冬、1997 深藍、2012 AlexNet、2016 AlphaGo 第 37 手，到生成式 AI 時代</span>
       </span>
     </a>
-    <div class="cc-note">小提醒：影片是英文的，請先打開 CC 字幕，再到設定裡選「自動翻譯 → 繁體中文」，就看得懂囉！</div>
+    <a class="video-card" href="https://www.instagram.com/reel/DfYn1ezBO19/" target="_blank" rel="noopener">
+      <span class="play" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+      </span>
+      <span>
+        <strong>看影片 2：ChatGPT 運作（中文講解）</strong>
+        <span>點我到 Instagram 看影片：用「我今天想吃蛋糕」一步步講 token、向量、注意力機制、Transformer 與預測下一個字</span>
+      </span>
+    </a>
+    <div class="video-note">觀看順序：先看影片 1 認識 AI 歷史，再看影片 2 拆解 ChatGPT 運作，兩支都是中文講解。看完再回來完成下面的題目。</div>
   </header>
 
   <nav class="chips" aria-label="學習單段落">
-    <a href="#vocab">詞彙任務卡</a>
+    <a href="#vocab">關鍵詞任務卡</a>
     <a href="#before">情境想一想</a>
-    <a href="#timeline">博物館展品排序</a>
-    <a href="#chatgpt">後台接龍流程</a>
+    <a href="#timeline">AI 歷史時間軸</a>
+    <a href="#chatgpt">ChatGPT 運作流程</a>
     <a href="#quiz">情境小測驗</a>
     <a href="#discuss">觀看後討論</a>
     <a href="#submit">送出批改</a>
   </nav>
 
-  <!-- 詞彙 -->
+  <!-- 關鍵詞 -->
   <section class="card" id="vocab">
     <span class="step-tag">先暖身</span>
-    <h2>詞彙任務卡：先猜再翻<span class="done-badge" data-done="vocab">完成 ✓</span></h2>
-    <p class="hint">這次換一組新詞：先看英文猜猜看它在 AI 故事裡扮演什麼角色，再點開卡片對照中文說明。12 張全部翻開，就算完成這一格！</p>
+    <h2>關鍵詞任務卡：先猜再翻<span class="done-badge" data-done="vocab">完成 ✓</span></h2>
+    <p class="hint">兩支影片裡會出現這些關鍵詞：先猜猜看它在 AI 故事裡扮演什麼角色，再點開卡片對照說明。12 張全部翻開，就算完成這一格！</p>
     <div class="vocab-grid" id="vocabGrid"></div>
   </section>
 
   <!-- 觀看前 -->
   <section class="card" id="before">
     <span class="step-tag">觀看前</span>
-    <h2>情境想一想：螢幕另一端是誰？<span class="done-badge" data-done="before">完成 ✓</span></h2>
-    <p>想像你隔著螢幕和一個對象聊天，它會接話、會開玩笑，還能回答你的問題，聊了十分鐘你都分不出它是人還是程式。<strong>這算不算「機器在思考」？</strong>先不要看影片，選一個最接近你現在想法的答案——看完影片後，我們再回來對照。</p>
-    <div class="choice-row" id="beforeChoices" role="group" aria-label="螢幕另一端分不出是人還是程式，算不算機器在思考">
-      <button class="choice" data-val="像在思考" aria-pressed="false">算，它表現得就像在思考</button>
-      <button class="choice" data-val="只是預測接龍" aria-pressed="false">不算，它可能只是在接龍預測</button>
+    <h2>情境想一想：它真的懂嗎？<span class="done-badge" data-done="before">完成 ✓</span></h2>
+    <p>你問 ChatGPT 一個問題，它回答得又順又像真人，還會接你的話。<strong>它真的「懂」你說的話嗎，還是只是在預測下一個字？</strong>先不要看影片，選一個最接近你現在想法的答案——看完影片 2 後，我們再回來對照。</p>
+    <div class="choice-row" id="beforeChoices" role="group" aria-label="ChatGPT 回答得像真人，是真的懂還是只在預測下一個字">
+      <button class="choice" data-val="真的理解" aria-pressed="false">它真的理解我的意思</button>
+      <button class="choice" data-val="只是預測接龍" aria-pressed="false">它只是在預測下一個字接龍</button>
       <button class="choice" data-val="很難分辨" aria-pressed="false">很難分辨，要看它怎麼做到的</button>
     </div>
     <label class="field" for="beforeText">你判斷的依據是什麼？寫下你的理由（至少一句話）</label>
-    <textarea id="beforeText" placeholder="例如：我覺得要看它是不是真的理解問題，還是只把看過的句子拼起來……"></textarea>
+    <textarea id="beforeText" placeholder="例如：我覺得要看它是不是真的理解問題，還是只把最可能出現的字一個一個接起來……"></textarea>
   </section>
 
   <!-- 時間軸 -->
   <section class="card" id="timeline">
     <span class="step-tag">觀看中</span>
-    <h2>博物館展品排序：幫展覽排展線<span class="done-badge" data-done="timeline">完成 ✓</span></h2>
-    <p class="hint">博物館要辦「AI 七十年」特展，10 張展品說明卡被打亂了，而且卡片上<strong>沒有標年份</strong>。請依影片內容判讀每張卡描述的是哪個里程碑，<strong>由最早到最近</strong>依序點選排好展線（想改順序可以按「退回一步」）。全部排完後，到最下方送出批改看分數；正確順序等老師發還成績後再公布。</p>
+    <h2>AI 歷史時間軸：排好里程碑<span class="done-badge" data-done="timeline">完成 ✓</span></h2>
+    <p class="hint">影片 1 講的 6 個里程碑卡片被打亂了，而且卡片上<strong>沒有標年份</strong>。請依影片內容判讀每張卡描述的是哪個事件，<strong>由最早到最近</strong>依序點選排好時間軸（想改順序可以按「退回一步」）。全部排完後，到最下方送出批改看分數；正確順序等老師發還成績後再公布。</p>
     <div class="order-list" id="timelineList"></div>
     <div class="btn-row">
       <button class="btn secondary" id="timelineUndo">退回一步</button>
@@ -262,8 +272,8 @@
   <!-- ChatGPT 四步驟 -->
   <section class="card" id="chatgpt">
     <span class="step-tag">觀看中</span>
-    <h2>後台接龍流程：按下送出之後<span class="done-badge" data-done="chatgpt">完成 ✓</span></h2>
-    <p class="hint">小安在 ChatGPT 輸入「幫我把這段課文整理成三個重點」，按下送出後，系統後台發生了什麼事？下面四張流程卡被打亂了，請<strong>由先到後</strong>依序點選排好。全部排完後，到最下方送出批改看分數；正確順序等老師發還成績後再公布。</p>
+    <h2>ChatGPT 運作流程：「我今天想吃蛋糕」之後<span class="done-badge" data-done="chatgpt">完成 ✓</span></h2>
+    <p class="hint">影片 2 用「我今天想吃蛋糕」這句話，一步步拆解 ChatGPT 怎麼處理你輸入的文字、怎麼產生回答。下面 5 張流程卡被打亂了，請<strong>由先到後</strong>依序點選排好。全部排完後，到最下方送出批改看分數；正確順序等老師發還成績後再公布。</p>
     <div class="order-list" id="stepsList"></div>
     <div class="btn-row">
       <button class="btn secondary" id="stepsUndo">退回一步</button>
@@ -276,7 +286,7 @@
   <section class="card" id="quiz">
     <span class="step-tag">檢查理解</span>
     <h2>情境小測驗（6 題）<span class="done-badge" data-done="quiz">完成 ✓</span></h2>
-    <p class="hint">每一題都是一個校園或生活情境，請用影片學到的概念判斷。題目由題庫隨機抽出 6 題，開啟時題目和選項順序都是隨機的。每題選一個答案，全部選完後到最下方送出批改看分數；逐題解答與詳解等老師發還成績後再公布。</p>
+    <p class="hint">每一題都對應兩支中文影片的內容：前半是 AI 歷史，後半是 ChatGPT 運作。題目由題庫隨機抽出 6 題，開啟時題目和選項順序都是隨機的。每題選一個答案，全部選完後到最下方送出批改看分數；逐題解答與詳解等老師發還成績後再公布。</p>
     <div id="quizBox"></div>
   </section>
 
@@ -287,7 +297,7 @@
     <p><strong>問題一：</strong>AI 歷史裡出現過「寒冬」：承諾太滿、成果跟不上，熱潮就退了。看看今天到處都在談 AI，你覺得我們可以從寒冬的教訓學到什麼，才不會重蹈覆轍？請舉一個你生活中的例子說明。</p>
     <label class="field" for="discuss1">我的想法</label>
     <textarea id="discuss1" placeholder="例如：看到廣告說某個 AI 工具什麼都能做時，我會先想想……"></textarea>
-    <p style="margin-top:22px"><strong>問題二：</strong>假設學校想用聊天機器人幫同學解答課業問題。請你替學校設計一條使用守則：既能享受 AI 幫忙的好處，又能避免被它一本正經的錯誤答案誤導。寫下你的守則，並說明為什麼這樣訂。</p>
+    <p style="margin-top:22px"><strong>問題二：</strong>影片 2 說，ChatGPT 是靠預測下一個字產生回答，再用人類回饋微調讓它更符合人的期待。假設學校想用它幫同學解答課業問題，請你設計一條使用守則：既能享受 AI 幫忙的好處，又能避免被它一本正經的錯誤答案誤導。寫下你的守則，並說明為什麼這樣訂。</p>
     <label class="field" for="discuss2">我設計的守則</label>
     <textarea id="discuss2" placeholder="請寫下你的守則（至少一條）和理由：例如重要答案要回到課本或可信來源再核對一次，因為……"></textarea>
   </section>
@@ -298,9 +308,9 @@
     <h2>送出批改，看成績單</h2>
     <p class="hint">全部做完後按「送出批改」，系統會自動批改客觀題並呈現成績單（總分 100 分），成績單只顯示總分、等第與各區得分；逐題解答與詳解等老師發還成績後再公布。<strong>每份學習單只能作答一次</strong>：送出後作答會鎖定，不能再修改，也不能重新作答；同一台裝置、同一個瀏覽器再次開啟這份學習單時，會顯示已送出並擋下作答。請確認全部完成後再送出。</p>
     <div class="score-alloc" aria-label="客觀題配分">
-      <span>詞彙任務卡 10 分</span>
-      <span>博物館展品排序 30 分</span>
-      <span>後台接龍流程 20 分</span>
+      <span>關鍵詞任務卡 10 分</span>
+      <span>AI 歷史時間軸 30 分</span>
+      <span>ChatGPT 運作流程 20 分</span>
       <span>情境小測驗 40 分</span>
     </div>
     <p class="hint" style="margin-top:12px">「觀看前想一想」和「觀看後討論」是開放題，不自動給分，成績單會列為<strong>教師批改</strong>，由老師另外評分。</p>
@@ -322,10 +332,10 @@
 
   <div class="finish" id="finish">
     <h2>全部完成了，你超棒！</h2>
-    <p>你已經走完 AI 從圖靈到 ChatGPT 的七十年旅程，還拆解了 ChatGPT 的運作方式。下次使用 AI 時，記得想一想：它是在思考，還是在預測下一個詞？</p>
+    <p>你已經走完 AI 從 1956 年達特茅斯會議到 ChatGPT 的旅程，還拆解了它切 token、用注意力機制、預測下一個字的運作方式。下次使用 AI 時，記得想一想：它是在思考，還是在預測下一個字？</p>
   </div>
 
-  <footer>配合影片：The ENTIRE History of AI in 10 Minutes (and How It Works)（YouTube）</footer>
+  <footer>配合影片：影片 1「AI 歷史」（Facebook，中文旁白）＋影片 2「ChatGPT 運作」（Instagram，中文講解）</footer>
 </div>
 
 <script>
@@ -383,20 +393,20 @@
   }
 
 
-  /* 詞彙 */
+  /* 關鍵詞（對應兩支中文影片） */
   var vocab = [
-    ["Imitation Game","模仿遊戲：圖靈提出的想法——裁判分不出對話對象是人還是機器，就算機器通過考驗"],
-    ["Dartmouth Workshop","達特茅斯會議：研究者聚在一起討論「讓機器展現智慧」，人工智慧這個領域由此得名"],
-    ["Machine Learning","機器學習：不把規則一條條寫死，而是讓電腦從大量例子中自己歸納規律"],
-    ["Deep Learning","深度學習：用很多層的神經網路學習，是 2012 年後 AI 大躍進的主角"],
-    ["Training","訓練：讓模型反覆看資料、修正錯誤，慢慢把本事練起來的過程"],
-    ["Prompt","提示詞：你輸入給 AI 的問題或指令，寫得越清楚，回答通常越對題"],
-    ["Large Language Model (LLM)","大型語言模型：讀過海量文字、能接龍生成回答的模型，ChatGPT 就屬於這一類"],
-    ["Embedding","詞嵌入：把文字換成一組座標數字，意思相近的詞在「意義地圖」上會靠得近"],
-    ["Context","上下文：一個詞前後的其他文字，AI 要靠它才知道這個詞在這句話裡的意思"],
-    ["Probability","機率：AI 接龍時不是背答案，而是計算每個候選詞出現的可能性高低"],
-    ["Generate","生成：AI 一個詞接一個詞，把全新的回答「長」出來，而不是複製現成句子"],
-    ["Chatbot","聊天機器人：能用對話方式回應人的程式，從早期的簡單規則一路演進到今天的 ChatGPT"]
+    ["達特茅斯會議","1956 年研究者聚在一起討論「讓機器展現智慧」，「人工智慧」這個名字由此誕生"],
+    ["AI 寒冬","承諾說得太滿、成果卻跟不上，經費和熱度跌到谷底，AI 研究進入漫長低潮"],
+    ["深藍","1997 年 IBM 的電腦靠快速搜尋大量棋步，擊敗西洋棋世界冠軍"],
+    ["AlexNet","2012 年深度學習的代表作，在影像辨識比賽大勝，讓深度學習成為主流"],
+    ["AlphaGo 第 37 手","2016 年 AlphaGo 對棋王李世乭下出人類沒想過的一手，後來證明是好棋"],
+    ["生成式 AI","2020 年後走進日常的 AI，能自己生成文字、圖片等新內容，ChatGPT 是代表"],
+    ["token","ChatGPT 處理文字的最小單位：句子先被切成一小塊一小塊的 token"],
+    ["向量","每個 token 會被轉成一組數字（向量），意思相近的詞，數字位置也相近"],
+    ["注意力機制","讓每個字去看句子裡的其他字，算出彼此關聯的權重，抓住重點"],
+    ["Transformer","把注意力機制一層一層堆疊起來的架構，是 ChatGPT 的骨幹"],
+    ["預訓練","先讀大量文字、反覆練習預測下一個字，把語言規律學起來"],
+    ["人類回饋微調","人類替回答評分、修正，模型再依回饋調整，讓回答更符合人的期待"]
   ];
   var vocabGrid = document.getElementById('vocabGrid');
   var opened = 0;
@@ -404,7 +414,7 @@
   shuffle(vocab.slice()).forEach(function(pair){
     var b = document.createElement('button');
     b.className = 'vocab'; b.setAttribute('aria-expanded','false');
-    b.innerHTML = '<span class="en"></span><span class="tap">（點我看中文）</span><span class="zh"></span>';
+    b.innerHTML = '<span class="en"></span><span class="tap">（點我看說明）</span><span class="zh"></span>';
     b.querySelector('.en').textContent = pair[0];
     b.querySelector('.zh').textContent = pair[1];
     b.addEventListener('click', function(){
@@ -505,18 +515,14 @@
     };
   }
 
-  /* 展品卡不標年份，學生須依影片判讀里程碑再排序（陣列順序即正確年代順序） */
+  /* 里程碑卡不標年份，學生須依影片 1 判讀事件再排序（陣列順序即正確年代順序） */
   var timelineItems = [
-    {title:"展品卡：模仿遊戲登場", desc:"一位英國數學家不問「機器有沒有靈魂」，改問：隔著螢幕聊天，你分得出對方是人還是機器嗎？"},
-    {title:"展品卡：新領域有了名字", desc:"一群研究者在夏季聚會中替這個新領域取名，從此「人工智慧」成為一門正式的研究方向"},
-    {title:"展品卡：會學習的單層網路", desc:"感知器（Perceptron）登場，看過例子後能自己調整，學會把圖案分成兩類"},
-    {title:"展品卡：經費水龍頭被關小", desc:"承諾說得太滿、成果卻跟不上，投資與研究熱度跌到谷底，AI 進入漫長低潮"},
-    {title:"展品卡：從錯誤往回修正", desc:"反向傳播（Backpropagation）讓多層神經網路能把答錯的責任一層層往回傳、逐一調整"},
-    {title:"展品卡：棋盤上的搜尋高手", desc:"IBM 的電腦靠每秒評估大量棋步，擊敗西洋棋世界冠軍——贏在算得快、算得多"},
-    {title:"展品卡：資料與顯示卡一起發力", desc:"海量資料配上 GPU 平行運算，深度學習在影像辨識等任務上大放異彩"},
-    {title:"展品卡：圍棋盤上的學習者", desc:"AlphaGo 從大量對弈中學習，下出人類沒想過的一手，擊敗棋王李世乭"},
-    {title:"展品卡：讓每個詞看見全句", desc:"Transformer 用注意力機制權衡詞與詞的關係，成為現代大型語言模型的基礎"},
-    {title:"展品卡：聊天介面走進日常", desc:"ChatGPT 向大眾開放，生成式 AI 從實驗室走進每個人的手機與作業裡"}
+    {title:"里程碑卡：新領域有了名字", desc:"一群研究者在達特茅斯會議替這個新領域取名，從此「人工智慧」成為一門正式的研究方向"},
+    {title:"里程碑卡：經費水龍頭被關小", desc:"承諾說得太滿、成果卻跟不上，投資與研究熱度跌到谷底，AI 進入漫長的寒冬"},
+    {title:"里程碑卡：西洋棋盤上的搜尋高手", desc:"IBM 的深藍靠快速搜尋大量棋步，擊敗西洋棋世界冠軍——贏在算得快、算得多"},
+    {title:"里程碑卡：看圖比賽大勝", desc:"AlexNet 用深度學習在影像辨識比賽大幅領先，讓深度學習成為 AI 的主流"},
+    {title:"里程碑卡：圍棋盤上的第 37 手", desc:"AlphaGo 下出人類沒想過的一手，擊敗棋王李世乭，學習型 AI 震驚世界"},
+    {title:"里程碑卡：生成式 AI 走進日常", desc:"ChatGPT 等生成式 AI 向大眾開放，從實驗室走進每個人的手機與作業裡"}
   ];
   var timelineCtrl = makeOrder(
     document.getElementById('timelineList'), timelineItems,
@@ -525,11 +531,13 @@
     'timeline'
   );
 
+  /* 依影片 2「我今天想吃蛋糕」示範的運作順序（陣列順序即正確流程） */
   var stepItems = [
-    {title:"流程卡：先拆成小積木", desc:"系統把小安輸入的整段話拆成一小塊一小塊的 token，像把句子拆成積木"},
-    {title:"流程卡：每塊積木標上座標", desc:"每個 token 被換成一組數字座標，意思相近的詞在「意義地圖」上位置相近"},
-    {title:"流程卡：互相對照找重點", desc:"注意力機制讓每個詞去看上下文，判斷哪些詞彼此有關、整句話在講什麼"},
-    {title:"流程卡：接龍把回答長出來", desc:"系統算出下一個 token 最可能是什麼，一個接一個接下去，直到回答完成"}
+    {title:"流程卡：先切成 token", desc:"「我今天想吃蛋糕」先被切成一小塊一小塊的 token，像把句子拆成積木"},
+    {title:"流程卡：每塊轉成向量", desc:"每個 token 被轉成一組數字向量，意思相近的詞，向量位置也相近"},
+    {title:"流程卡：注意力算關聯權重", desc:"注意力機制讓每個字去看其他字，算出彼此關聯的權重——例如「吃」和「蛋糕」關係最密切"},
+    {title:"流程卡：Transformer 層層堆疊", desc:"許多層 Transformer 反覆處理這些向量，一層比一層更懂整句話的意思"},
+    {title:"流程卡：預測下一個字接龍", desc:"系統算出下一個字最可能是什麼，一個接一個接下去，把回答生成出來"}
   ];
   var stepsCtrl = makeOrder(
     document.getElementById('stepsList'), stepItems,
@@ -538,43 +546,43 @@
     'chatgpt'
   );
 
-  /* 情境小測驗題庫：共 12 題全新情境題，每次隨機抽 6 題，題目與選項順序都洗牌 */
+  /* 情境小測驗題庫：共 12 題對應兩支中文影片，每次隨機抽 6 題，題目與選項順序都洗牌 */
   var quizBank = [
-    {q:"圖書館辦「猜猜我是誰」活動：阿哲隔著螢幕和兩個對象聊天，聊完完全分不出哪個是真人、哪個是程式。這個情境最接近圖靈當年想測驗的什麼？",
-     opts:["機器能不能在對話中表現得像人在思考","機器打字速度能不能贏過真人","機器能不能記住圖書館所有書名"],
-     ans:0},
-    {q:"科學社要成立新小組，老師說：「1956 年那場夏季聚會，重要性就像替社團取了名字、定了方向。」老師指的是什麼？",
-     opts:["ChatGPT 正式向大眾開放","達特茅斯會議讓「人工智慧」成為一個正式的研究領域","第一台個人電腦在那年上市"],
+    {q:"科學社要成立新小組，老師說：「1956 年達特茅斯會議的重要性，就像替社團取了名字、定了方向。」老師指的是什麼？",
+     opts:["ChatGPT 在那年正式向大眾開放","「人工智慧」這個名字誕生，成為一個正式的研究領域","第一台個人電腦在那年上市"],
      ans:1},
     {q:"某公司向投資人保證「半年內做出全能機器人」，結果遲遲交不出成果，投資人紛紛撤資、團隊解散。這最像 AI 歷史裡的哪段教訓？",
-     opts:["資料越多，模型就一定越聰明","顯示卡太貴會拖慢研究","承諾太滿、成果跟不上，熱潮退去形成 AI 寒冬"],
-     ans:2},
-    {q:"影像辨識社團的程式本來認不出貓狗，後來突然進步神速。依影片的說法，最可能同時具備了哪兩個條件？",
-     opts:["換了更大的螢幕和更亮的教室燈光","蒐集到大量標好的照片，又用 GPU 做平行運算訓練","社員人數變多、社團經費變多"],
+     opts:["資料越多，模型就一定越聰明","承諾太滿、成果跟不上，熱潮退去形成 AI 寒冬","電腦太貴會拖慢研究進度"],
      ans:1},
-    {q:"小安問 ChatGPT「明天校外教學要帶什麼」，回答是一個字一個字慢慢出現的。這反映它產生回答的核心方式是什麼？",
-     opts:["先查好整篇標準答案再整段貼上","一步一步預測下一個最可能的詞，接龍組成回答","把老師講過的話錄下來重播"],
-     ans:1},
-    {q:"小美把 ChatGPT 給的參考文獻寫進報告，老師卻查不到那篇論文。這種「一本正經講出不存在資訊」的現象叫什麼？她應該怎麼做？",
-     opts:["幻覺；重要資訊要回到可信來源交叉查證","當機；把電腦重開機就好","翻譯錯誤；換一種語言再問一次"],
+    {q:"棋藝社討論 1997 年深藍擊敗西洋棋世界冠軍。依影片 1，深藍主要靠什麼贏？",
+     opts:["快速搜尋、評估大量可能的棋步","從人類回饋中慢慢學會下棋","把棋譜全部死背下來再照抄"],
      ans:0},
-    {q:"老師介紹 1958 年的感知器時說：「它像一顆很簡單的人工神經元。」它當年能做到的事是什麼？",
-     opts:["和人類流暢聊天寫詩","從例子中學習調整，把輸入分成兩類","擊敗圍棋世界冠軍"],
-     ans:1},
-    {q:"神經網路練習分辨手寫數字，答錯之後，它會把錯誤「往回傳」給前面每一層，逐一微調。這種學習方法叫什麼？",
-     opts:["注意力機制","模仿遊戲","反向傳播（Backpropagation）"],
+    {q:"2012 年 AlexNet 在影像辨識比賽大幅領先其他隊伍。這個事件為什麼重要？",
+     opts:["它證明聊天機器人可以寫詩","它讓圍棋成為熱門運動","深度學習展現強大實力，成為 AI 的主流方法"],
      ans:2},
-    {q:"棋藝社討論：1997 年深藍贏西洋棋冠軍，和 2016 年 AlphaGo 贏圍棋棋王，贏法最大的不同是什麼？",
-     opts:["深藍主要靠快速搜尋大量棋步；AlphaGo 是從大量對弈中學習","深藍靠學習；AlphaGo 靠把棋譜全部死背","兩者都是靠裁判判定獲勝"],
-     ans:0},
-    {q:"AlphaGo 下出一手連棋王都愣住的棋，後來證明是好棋。這一手最能說明什麼？",
+    {q:"AlphaGo 對棋王李世乭下出的第 37 手，當下讓解說員看不懂，後來卻證明是好棋。這一手最能說明什麼？",
      opts:["它偷看了對手的筆記","從學習中歸納出的策略，可能走出人類沒想過的路","圍棋的規則其實很簡單"],
      ans:1},
-    {q:"句子「小貓追著老鼠，因為牠肚子餓了」裡的「牠」指小貓。Transformer 的注意力機制在這裡幫了什麼忙？",
-     opts:["把句子裡的字放大，方便閱讀","讓 AI 先休息一下再回答","判斷每個詞和上下文其他詞的關係，抓住指代與重點"],
+    {q:"2020 年後，ChatGPT 這類生成式 AI 走進每個人的手機。它和早期只能下棋、辨識圖片的 AI 最大的不同是什麼？",
+     opts:["它能自己生成文字等新內容，並用對話和人互動","它完全不需要電力就能運作","它只能回答是非題"],
+     ans:0},
+    {q:"影片 2 用「我今天想吃蛋糕」示範。ChatGPT 處理這句話的第一步是什麼？",
+     opts:["先把整句話唸出來錄音存檔","把句子切成一小塊一小塊的 token","直接把整句話存成一個檔案"],
+     ans:1},
+    {q:"切好 token 之後，每個 token 會被轉成向量。這樣做有什麼好處？",
+     opts:["讓文字變成數字，意思相近的詞向量位置也相近，電腦才能計算","讓句子變得比較好看","把文字加密，別人就看不懂"],
+     ans:0},
+    {q:"在「我今天想吃蛋糕」裡，注意力機制會判斷「吃」和「蛋糕」關係密切。它計算的是什麼？",
+     opts:["每個字的筆畫數","句子裡字與字之間關聯的權重","打字需要的時間"],
+     ans:1},
+    {q:"影片 2 說 Transformer 是 ChatGPT 的骨幹。它的運作方式最接近哪一個？",
+     opts:["把注意力機制一層一層堆疊，反覆處理，一層比一層更懂整句話","把句子印出來再掃描一次","隨機挑一個字放大顯示"],
+     ans:0},
+    {q:"小安問 ChatGPT 問題，回答是一個字一個字慢慢出現的。這反映它產生回答的核心方式是什麼？",
+     opts:["先查好整篇標準答案再整段貼上","把老師講過的話錄下來重播","一步一步預測下一個最可能的字，接龍組成回答"],
      ans:2},
-    {q:"英文課老師說，ChatGPT 眼中的句子不是一個個完整單字，而是被拆成許多小塊。這些小塊叫什麼？",
-     opts:["token，可能是詞或詞的一部分","像素，組合成螢幕畫面","檔案，一句話存成一個檔案"],
+    {q:"ChatGPT 出廠前先「預訓練」讀大量文字練習預測下一個字，之後還要「人類回饋微調」。人類回饋微調的目的是什麼？",
+     opts:["讓人類替回答評分修正，使回答更符合人的期待","讓模型學會打字速度更快","把模型的記憶全部清除重來"],
      ans:0}
   ];
   var quizBox = document.getElementById('quizBox');
@@ -640,9 +648,9 @@
     var sCorrect = stepsCtrl.picked().filter(function(itemIdx, pos){ return itemIdx === pos; }).length;
     var qCorrect = quiz.filter(function(item, qi){ return answers[qi] === item.ans; }).length;
     var sections = [
-      {name:'詞彙任務卡', score:openedCount / vocab.length * 10, max:10},
-      {name:'博物館展品排序', score:tCorrect / timelineItems.length * 30, max:30},
-      {name:'後台接龍流程排序', score:sCorrect / stepItems.length * 20, max:20},
+      {name:'關鍵詞任務卡', score:openedCount / vocab.length * 10, max:10},
+      {name:'AI 歷史時間軸', score:tCorrect / timelineItems.length * 30, max:30},
+      {name:'ChatGPT 運作流程排序', score:sCorrect / stepItems.length * 20, max:20},
       {name:'情境小測驗', score:qCorrect / quiz.length * 40, max:40}
     ];
     var total = sections.reduce(function(sum, s){ return sum + s.score; }, 0);
@@ -684,13 +692,13 @@
   }
   function collectMissing(){
     var missing = [];
-    if (opened < vocab.length) missing.push('詞彙任務卡：還有 ' + (vocab.length - opened) + ' 張詞彙卡未翻開');
-    if (!beforeChoice) missing.push('情境想一想：尚未選擇螢幕另一端算不算在思考');
+    if (opened < vocab.length) missing.push('關鍵詞任務卡：還有 ' + (vocab.length - opened) + ' 張關鍵詞卡未翻開');
+    if (!beforeChoice) missing.push('情境想一想：尚未選擇 ChatGPT 是真的懂還是只在預測下一個字');
     if (beforeText.value.trim().length < 5) missing.push('情境想一想：判斷依據未填寫或太短（至少一句話）');
     var tp = timelineCtrl.picked().length;
-    if (tp < timelineItems.length) missing.push('博物館展品排序：只排了 ' + tp + ' / ' + timelineItems.length + ' 個');
+    if (tp < timelineItems.length) missing.push('AI 歷史時間軸：只排了 ' + tp + ' / ' + timelineItems.length + ' 個');
     var sp = stepsCtrl.picked().length;
-    if (sp < stepItems.length) missing.push('後台接龍流程：只排了 ' + sp + ' / ' + stepItems.length + ' 個');
+    if (sp < stepItems.length) missing.push('ChatGPT 運作流程：只排了 ' + sp + ' / ' + stepItems.length + ' 個');
     var qm = answers.filter(function(a){ return a === -1; }).length;
     if (qm > 0) missing.push('情境小測驗：還有 ' + qm + ' 題未作答');
     if (d1.value.trim().length < 5) missing.push('討論問題一：未填寫或太短');
@@ -848,7 +856,7 @@
       var el = document.querySelector(sels[i]);
       if (el){
         var t = (el.innerText || el.textContent || "").trim();
-        var m = t.match(/(\d+(?:\.\d+)?)/);
+        var m = t.match(/(\\d+(?:\\.\\d+)?)/);
         // 成績區必須是看得見的（送出批改後才顯示）
         var box = el, visible = true;
         while (box && box !== document.body){
@@ -867,7 +875,7 @@
     var checked = document.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked");
     checked.forEach(function(el){
       var lab = el.closest("label");
-      var txt = lab ? lab.innerText.trim().replace(/\s+/g," ") : el.value;
+      var txt = lab ? lab.innerText.trim().replace(/\\s+/g," ") : el.value;
       parts.push((el.name || el.id || "選項") + "：" + txt);
     });
     // 下拉選單（連連看等）
@@ -883,8 +891,8 @@
     });
     // 成績單文字（逐題對錯與講解）
     var rep = document.getElementById("report") || document.getElementById("scoreBox");
-    if (rep && rep.innerText) parts.push("【成績單】\n" + rep.innerText.trim().slice(0, 6000));
-    return parts.join("\n");
+    if (rep && rep.innerText) parts.push("【成績單】\\n" + rep.innerText.trim().slice(0, 6000));
+    return parts.join("\\n");
   }
   function trySend(){
     var url = (window.WORKSHEET_CONFIG && window.WORKSHEET_CONFIG.appsScriptUrl) || "";
