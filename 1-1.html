@@ -77,9 +77,6 @@ input.invalid,select.invalid{border-color:var(--bad)}
 .bar{height:14px;background:var(--blue-soft);border-radius:999px;overflow:hidden}
 .bar>i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .35s ease}
 .q{border:2px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
-.q.correct{border-color:var(--ok);background:var(--ok-bg)}
-.q.wrong{border-color:var(--bad);background:var(--bad-bg)}
-.q.unanswered-mark{border-color:var(--warn);background:var(--warn-bg)}
 .q p.stem{margin:0 0 12px;font-weight:700;font-size:18.5px}
 .q .qpts{color:var(--muted);font-weight:500;font-size:15px}
 .opts{display:grid;gap:10px}
@@ -93,9 +90,6 @@ input.invalid,select.invalid{border-color:var(--bad)}
 @media(max-width:560px){.match-row{grid-template-columns:1fr}}
 .scenario{font-weight:700;font-size:18px}
 .scenario .ico{margin-right:8px}
-.feedback{display:none;margin-top:14px;border-radius:12px;padding:13px 15px;font-size:16.5px;background:var(--card)}
-.feedback.show{display:block}
-.feedback b.verdict-ok{color:var(--ok)} .feedback b.verdict-bad{color:var(--bad)}
 .open-q{margin-top:18px}
 .open-q:first-of-type{margin-top:6px}
 .open-q .stem{font-weight:700;margin:0 0 10px;font-size:18.5px}
@@ -247,7 +241,7 @@ footer{text-align:center;color:var(--muted);font-size:15px;margin:26px 0 6px}
       <div><div class="b-name">判斷題</div><div class="b-score" id="score-tf">0</div><div class="b-full">滿分 15 分</div></div>
       <div><div class="b-name">小測驗</div><div class="b-score" id="score-quiz">0</div><div class="b-full">滿分 60 分</div></div>
     </div>
-    <p class="lead" style="margin-top:18px">往上捲動，每一題下面都有對錯與講解；「觀看前想一想」和「討論題」由老師批改，不計入上面的分數。</p>
+    <p class="lead" style="margin-top:18px">「觀看前想一想」和「討論題」由老師批改，不計入上面的分數。解答將在老師發還成績後公布。</p>
   </section>
 
   <footer>1-1 人工智慧與生活 · 配合教育部教育雲《人工智慧與生活（上）（下）》</footer>
@@ -409,7 +403,7 @@ function renderMatch(){
       '<div class="q" id="match-q'+i+'"><div class="match-row">'+
         '<div class="scenario"><span class="ico">'+m.icon+'</span>'+(i+1)+'. '+esc(m.scenario)+' <span class="qpts">(5 分)</span></div>'+
         '<select id="match-'+i+'" aria-label="第 '+(i+1)+' 題配對">'+opts+'</select>'+
-      '</div><div class="feedback" id="match-fb'+i+'"></div></div>'
+      '</div></div>'
     ));
   });
 }
@@ -422,7 +416,7 @@ function renderTF(){
       '<div class="tf">'+
         '<label class="opt"><input type="radio" name="tf-'+i+'" value="true">⭕ 對</label>'+
         '<label class="opt"><input type="radio" name="tf-'+i+'" value="false">❌ 錯</label>'+
-      '</div><div class="feedback" id="tf-fb'+i+'"></div></div>'
+      '</div></div>'
     ));
   });
 }
@@ -436,7 +430,7 @@ function renderQuiz(){
     }).join("");
     quizList.appendChild(el(
       '<div class="q" id="quiz-q'+i+'"><p class="stem">'+(i+1)+'. '+esc(q.stem)+' <span class="qpts">(10 分)</span></p>'+
-      '<div class="opts">'+opts+'</div><div class="feedback" id="quiz-fb'+i+'"></div></div>'
+      '<div class="opts">'+opts+'</div></div>'
     ));
   });
 }
@@ -489,12 +483,8 @@ function checkIdentity(){
 });
 
 /* ---- grading ---- */
-function mark(boxId, fbId, state, html){
-  var box = document.getElementById(boxId), fb = document.getElementById(fbId);
-  box.classList.remove("correct","wrong","unanswered-mark");
-  box.classList.add(state);
-  fb.innerHTML = html;
-  fb.classList.add("show");
+function setLocked(locked){
+  document.querySelectorAll("input, select, textarea").forEach(function(elm){ elm.disabled = locked; });
 }
 function grade(){
   var lines = [], sMatch = 0, sTf = 0, sQuiz = 0;
@@ -504,13 +494,10 @@ function grade(){
     var v = document.getElementById("match-"+i).value;
     if(v === m.answer){
       sMatch += 5;
-      mark("match-q"+i,"match-fb"+i,"correct",'<b class="verdict-ok">✔ 答對了！+5 分</b><br>'+esc(m.why));
       lines.push((i+1)+". "+m.scenario+"\n   我的答案："+v+"　✔ 正確 (+5 分)");
     } else if(!v){
-      mark("match-q"+i,"match-fb"+i,"unanswered-mark",'<b>⚠ 這題沒有作答。</b>正確答案是「'+esc(m.answer)+'」。<br>'+esc(m.why));
       lines.push((i+1)+". "+m.scenario+"\n   我的答案：（未作答）　正確答案："+m.answer);
     } else {
-      mark("match-q"+i,"match-fb"+i,"wrong",'<b class="verdict-bad">✘ 答錯了。</b>正確答案是「'+esc(m.answer)+'」。<br>'+esc(m.why));
       lines.push((i+1)+". "+m.scenario+"\n   我的答案："+v+"　✘ 正確答案："+m.answer);
     }
   });
@@ -521,13 +508,10 @@ function grade(){
     var ansText = t.answer ? "對" : "錯";
     if(v !== null && (v === "true") === t.answer){
       sTf += 3;
-      mark("tf-q"+i,"tf-fb"+i,"correct",'<b class="verdict-ok">✔ 答對了！+3 分</b><br>'+esc(t.why));
       lines.push((i+1)+". "+t.stem+"\n   我的答案："+ansText+"　✔ 正確 (+3 分)");
     } else if(v === null){
-      mark("tf-q"+i,"tf-fb"+i,"unanswered-mark",'<b>⚠ 這題沒有作答。</b>正確答案是「'+ansText+'」。<br>'+esc(t.why));
       lines.push((i+1)+". "+t.stem+"\n   我的答案：（未作答）　正確答案："+ansText);
     } else {
-      mark("tf-q"+i,"tf-fb"+i,"wrong",'<b class="verdict-bad">✘ 答錯了。</b>正確答案是「'+ansText+'」。<br>'+esc(t.why));
       lines.push((i+1)+". "+t.stem+"\n   我的答案："+(v==="true"?"對":"錯")+"　✘ 正確答案："+ansText);
     }
   });
@@ -540,14 +524,11 @@ function grade(){
     lines.push("   選項：" + q.options.map(function(o,j){ return LETTERS[j]+". "+o; }).join("　"));
     if(v !== null && Number(v) === q.answer){
       sQuiz += 10;
-      mark("quiz-q"+i,"quiz-fb"+i,"correct",'<b class="verdict-ok">✔ 答對了！+10 分</b><br>'+esc(q.why));
       lines.push("   我的答案："+ansText+"　✔ 正確 (+10 分)");
     } else if(v === null){
-      mark("quiz-q"+i,"quiz-fb"+i,"unanswered-mark",'<b>⚠ 這題沒有作答。</b>正確答案是「'+esc(ansText)+'」。<br>'+esc(q.why));
       lines.push("   我的答案：（未作答）　正確答案："+ansText);
     } else {
       var myText = LETTERS[Number(v)] + ". " + q.options[Number(v)];
-      mark("quiz-q"+i,"quiz-fb"+i,"wrong",'<b class="verdict-bad">✘ 答錯了。</b>正確答案是「'+esc(ansText)+'」。<br>'+esc(q.why));
       lines.push("   我的答案："+myText+"　✘ 正確答案："+ansText);
     }
   });
@@ -570,6 +551,8 @@ function grade(){
 
   lastResult = { total:total, gradeLabel:gradeLabel, sMatch:sMatch, sTf:sTf, sQuiz:sQuiz, lines:lines };
   graded = true;
+  setLocked(true);
+  document.getElementById("submit-btn").style.display = "none";
   document.getElementById("retry-btn").style.display = "block";
   document.getElementById("report").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -600,6 +583,8 @@ document.getElementById("retry-btn").addEventListener("click", function(){
   document.getElementById("report").classList.remove("show");
   this.style.display = "none";
   buildAll();
+  setLocked(false);
+  document.getElementById("submit-btn").style.display = "";
   updateProgress();
   document.querySelector(".progress-box").scrollIntoView({behavior:"smooth",block:"start"});
 });
@@ -620,9 +605,9 @@ document.getElementById("retry-btn").addEventListener("click", function(){
     return "";
   }
   function scoreText(){
-    var ids = ["total-score","scoreBig"];
-    for (var i=0;i<ids.length;i++){
-      var el = document.getElementById(ids[i]);
+    var sels = ["#total-score","#scoreBig","#score-total","#scoreNum","#totalScore","#report-score",".total-num",".report-total",".scorehero .num",".score-hero .num",".total-box .num",".total-circle .num",".score-card .total",".total"];
+    for (var i=0;i<sels.length;i++){
+      var el = document.querySelector(sels[i]);
       if (el){
         var t = (el.innerText || el.textContent || "").trim();
         var m = t.match(/(\d+(?:\.\d+)?)/);

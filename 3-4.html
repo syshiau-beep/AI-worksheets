@@ -168,16 +168,6 @@
   .sec-scores{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
   .sec-score{background:var(--soft2);border:2px solid var(--line);border-radius:16px;padding:16px;text-align:center}
   .sec-score b{font-size:30px;color:var(--purple)}
-  .review-item{border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:14px;background:var(--input)}
-  .review-item.ok{border-color:var(--good)}
-  .review-item.no{border-color:var(--bad)}
-  .review-item .head{font-weight:900;font-size:20px}
-  .tag{display:inline-block;border-radius:99px;padding:2px 14px;font-size:16px;font-weight:900;margin-left:8px;vertical-align:middle}
-  .tag.ok{background:var(--goodbg);color:var(--good)}
-  .tag.no{background:var(--badbg);color:var(--bad)}
-  .tag.teacher{background:var(--soft);color:var(--deep)}
-  .review-item p{margin:6px 0}
-  .review-item .explain{color:var(--muted)}
   .dl-zone{text-align:center;margin-top:26px}
   footer{text-align:center;color:var(--muted);font-size:16px;margin-top:30px}
   @media (max-width:680px){
@@ -336,8 +326,7 @@
       <div class="sec-score">二、座標投票挑戰<br><b id="secVote">0</b> / 40 分</div>
       <div class="sec-score">三、小測驗<br><b id="secQuiz">0</b> / 60 分</div>
     </div>
-    <p class="lead">逐題檢討：答錯的題目看一下講解，想想自己卡在哪一步。討論題由老師批改，不計入這 100 分。</p>
-    <div id="reviewList"></div>
+    <p class="lead" style="text-align:center">討論題由老師批改，不計入這 100 分。解答等老師發還成績後再公布。</p>
     <div class="dl-zone">
       <button type="button" class="ghost-btn" id="redoBtn">↻ 重新作答（換一組隨機題目）</button>
       <p class="lead" style="margin-top:12px">重新作答會換上新的座標圖、題目和選項順序，班級、座號、姓名會保留。</p>
@@ -615,7 +604,6 @@
   /* ---------- current worksheet state ---------- */
   var current=null;
   var submitted=false;
-  var lastReportText="";
 
   function renderResultOpts(holderId, name, scenario){
     var order=shuffle(["A","B"]);
@@ -712,24 +700,23 @@
     $("confirmBox").style.display="none";
     $("report").style.display="none";
     submitted=false;
-    lastReportText="";
     updateProgress();
   }
 
   /* ---------- grading ---------- */
   function gradeLabel(score){
     if(score>=90) return "優秀 🌟 你已經掌握 KNN 了！";
-    if(score>=80) return "良好 👍 觀念大致正確，再看一下錯題講解。";
+    if(score>=80) return "良好 👍 觀念大致正確，繼續保持！";
     if(score>=70) return "尚可 🙂 回去複習算距離與多數決的步驟。";
-    if(score>=60) return "待加強 💪 建議重看影片，再對照講解想一次。";
-    return "加油 🌱 先重看影片的算距離、找鄰居、多數決，再試著理解每一題。";
+    if(score>=60) return "待加強 💪 建議重看影片，複習 KNN 的步驟。";
+    return "加油 🌱 先重看影片的算距離、找鄰居、多數決，再慢慢想一次。";
   }
 
   function doGrade(){
     submitted=true;
     var cls=$("cls").value.trim(), seat=$("seat").value.trim(), sname=$("sname").value.trim();
     var v=current.vote, sc=v.scenario;
-    var voteScore=0, quizScore=0, items=[], lines=[];
+    var voteScore=0, quizScore=0;
 
     var voteKeys=[
       {name:"v1a",label:"第 1 題（K = 3）"+sc.aFull+"得票",ans:String(v.counts3.A),pts:5,
@@ -755,23 +742,15 @@
       var val=radioVal(k.name);
       var ok=(val===k.ans);
       if(ok) voteScore+=k.pts;
-      items.push({label:k.label,ok:ok,pts:k.pts,
-        yours:val===""?"（未作答）":k.show(val),
-        correct:k.show(k.ans),explain:k.explain});
     });
     current.quiz.forEach(function(q,i){
       var val=radioVal("q"+(i+1));
       var selected=(val===""?null:q.options[parseInt(val,10)]);
       var ok=!!(selected && selected.correct);
       if(ok) quizScore+=10;
-      var correctText=q.options.filter(function(o){ return o.correct; })[0].text;
-      items.push({label:"小測驗第 "+(i+1)+" 題："+q.stem,ok:ok,pts:10,
-        yours:selected?selected.text:"（未作答）",
-        correct:correctText,explain:q.explain});
     });
     var total=voteScore+quizScore;
 
-    renderPlot($("quizPlot"),v.pts,v.center,5,sc.xLabel,sc.yLabel,true);
     document.querySelectorAll("input, textarea").forEach(function(el){ el.disabled=true; });
     $("submitBtn").disabled=true;
     $("submitBtn").textContent="已送出批改 ✓";
@@ -783,52 +762,8 @@
     $("secVote").textContent=voteScore;
     $("secQuiz").textContent=quizScore;
 
-    var html="";
-    items.forEach(function(it){
-      html+='<div class="review-item '+(it.ok?"ok":"no")+'">'
-        +'<div class="head">'+escapeHtml(it.label)
-        +'<span class="tag '+(it.ok?"ok":"no")+'">'+(it.ok?"答對 +"+it.pts+" 分":"答錯 +0 分")+'</span></div>'
-        +'<p>你的答案：<b>'+escapeHtml(it.yours)+'</b></p>'
-        +(it.ok?"":'<p>正確答案：<b>'+escapeHtml(it.correct)+'</b></p>')
-        +'<p class="explain">講解：'+escapeHtml(it.explain)+'</p></div>';
-    });
-    var discAnswers=current.discussions.map(function(d,i){
-      var el=$("d"+(i+1));
-      return el ? el.value.trim() : "";
-    });
-    current.discussions.forEach(function(d,i){
-      html+='<div class="review-item"><div class="head">討論 '+(i+1)+'：'+escapeHtml(d.title)
-        +'<span class="tag teacher">教師批改</span></div>'
-        +'<p>'+(discAnswers[i]?escapeHtml(discAnswers[i]):"（未作答）")+'</p></div>';
-    });
-    $("reviewList").innerHTML=html;
     $("report").style.display="block";
     $("report").scrollIntoView({behavior:"smooth",block:"start"});
-
-    lines.push("3-4 KNN分類器互動學習單（看誰勢力大）");
-    lines.push("班級："+cls+"　座號："+seat+"　姓名："+sname);
-    lines.push("本次隨機版本：座標投票情境為 "+sc.aFull+" vs "+sc.bFull
-      +"，特徵「"+sc.xLabel+"」與「"+sc.yLabel+"」，★ 位置（"+v.center.x+", "+v.center.y+"）");
-    lines.push("");
-    lines.push("【成績單】總分："+total+" / 100 分");
-    lines.push("二、座標投票挑戰："+voteScore+" / 40 分");
-    lines.push("三、小測驗："+quizScore+" / 60 分");
-    lines.push("等第評語："+gradeLabel(total));
-    lines.push("");
-    lines.push("【逐題檢討】（題目與選項為本次實際抽到的版本）");
-    items.forEach(function(it){
-      lines.push((it.ok?"✓":"✗")+" "+it.label+"（"+(it.ok?"+"+it.pts:"0")+" 分）");
-      lines.push("　你的答案："+it.yours);
-      if(!it.ok) lines.push("　正確答案："+it.correct);
-      lines.push("　講解："+it.explain);
-    });
-    lines.push("");
-    lines.push("【討論題（教師批改）】");
-    current.discussions.forEach(function(d,i){
-      lines.push("討論 "+(i+1)+" "+d.title+"："+d.sub);
-      lines.push("　作答："+(discAnswers[i]||"（未作答）"));
-    });
-    lastReportText=lines.join("\n");
     updateProgress();
   }
 
@@ -886,9 +821,9 @@
     return "";
   }
   function scoreText(){
-    var ids = ["total-score","scoreBig"];
-    for (var i=0;i<ids.length;i++){
-      var el = document.getElementById(ids[i]);
+    var sels = ["#total-score","#scoreBig","#score-total","#scoreNum","#totalScore","#report-score",".total-num",".report-total",".scorehero .num",".score-hero .num",".total-box .num",".total-circle .num",".score-card .total",".total"];
+    for (var i=0;i<sels.length;i++){
+      var el = document.querySelector(sels[i]);
       if (el){
         var t = (el.innerText || el.textContent || "").trim();
         var m = t.match(/(\d+(?:\.\d+)?)/);

@@ -235,11 +235,11 @@
 
   <section class="card" aria-labelledby="submitTitle">
     <h2 id="submitTitle">完成後送出批改</h2>
-    <p class="sub">送出後會依本次抽到的題目立刻批改客觀題、呈現 100 分成績單和逐題講解。沒作答的題目會以 0 分計算，請先檢查進度條。</p>
+    <p class="sub">送出後會依本次抽到的題目立刻批改客觀題，只呈現總分與各區得分。沒作答的題目會以 0 分計算，請先檢查進度條。</p>
     <div class="actions">
       <button type="button" class="btn-primary" id="submitBtn">送出批改</button>
     </div>
-    <p class="hint" id="submitHint">送出後請看下方成績單與逐題講解。</p>
+    <p class="hint" id="submitHint">送出後請看下方成績單。</p>
   </section>
 
   <section class="card" id="report" aria-labelledby="reportTitle" aria-live="polite">
@@ -271,80 +271,60 @@
 
   // 題庫擴充為原本的 1.5 倍；每次開啟或重新作答時隨機抽題。
   var partABank = [
-    { q:"恐龍圖鑑：分辨肉食恐龍和草食恐龍", answer:0,
-      explain:"尖牙利爪是肉食恐龍的線索，平坦的牙齒適合磨碎植物，這些特徵直接和食性有關。" },
-    { q:"貓狗辨識：分辨照片裡是貓還是狗", answer:1,
-      explain:"耳朵、臉型和鼻子形狀是貓狗本身的差異，比照片背景可靠。" },
-    { q:"歌曲樂器辨別：分辨鋼琴和小提琴的聲音", answer:2,
-      explain:"每種樂器的音色不同，再加上節拍與強度變化，就能分辨是誰在演奏。" },
-    { q:"分辨蘋果和橘子", answer:3,
-      explain:"橘子皮粗糙有凹點、蘋果皮光滑，顏色也不同，果皮特徵最直接。" },
-    { q:"分辨香蕉和芒果", answer:4,
-      explain:"香蕉細長彎曲、芒果較圓胖，外形加上果皮顏色很容易分開。" },
-    { q:"分辨西瓜和哈密瓜", answer:5,
-      explain:"西瓜有深綠條紋、哈密瓜有網紋，外皮紋路是最明顯的線索。" },
-    { q:"分辨鳥類和蝙蝠", answer:6,
-      explain:"鳥類有羽毛和喙，蝙蝠有毛髮與耳朵；看羽毛、翅膀和喙最能區分兩者。" },
-    { q:"分辨兩種植物的葉子", answer:7,
-      explain:"不同植物的葉形、葉緣和葉脈通常有穩定差異，適合用來分類。" },
-    { q:"分辨汽車和機車", answer:8,
-      explain:"車身外形、車輪數量和車燈位置都是車輛本身的差異，能直接幫助分類。" }
+    { q:"恐龍圖鑑：分辨肉食恐龍和草食恐龍", answer:0 },
+    { q:"貓狗辨識：分辨照片裡是貓還是狗", answer:1 },
+    { q:"歌曲樂器辨別：分辨鋼琴和小提琴的聲音", answer:2 },
+    { q:"分辨蘋果和橘子", answer:3 },
+    { q:"分辨香蕉和芒果", answer:4 },
+    { q:"分辨西瓜和哈密瓜", answer:5 },
+    { q:"分辨鳥類和蝙蝠", answer:6 },
+    { q:"分辨兩種植物的葉子", answer:7 },
+    { q:"分辨汽車和機車", answer:8 }
   ];
 
   var partBBank = [
-    { q:"用「有四隻腳」來區分貓和狗", answer:1,
-      explain:"貓和狗都有四隻腳，這個特徵分不出差別，幫助不大。" },
-    { q:"用牙齒尖鈍來區分肉食與草食恐龍", answer:0,
-      explain:"牙齒形狀和食性直接相關，是能真正區分兩類的好特徵。" },
-    { q:"用歌曲的上傳日期來區分是哪種樂器", answer:1,
-      explain:"上傳日期和樂器種類無關，是無關特徵，只會干擾判斷。" },
-    { q:"用音色來區分鋼琴和小提琴", answer:0,
-      explain:"音色是每種樂器獨特的聲音特徵，能有效分辨樂器。" },
-    { q:"用照片的背景顏色來區分貓和狗", answer:1,
-      explain:"背景顏色和是貓是狗無關，換個背景就會分錯，會誤導電腦。" },
-    { q:"用果皮紋理來區分蘋果和橘子", answer:0,
-      explain:"橘子皮粗糙、蘋果皮光滑，紋理是穩定又直接的差異。" },
-    { q:"「特徵越多越好，把想得到的全部都用上」這個想法", answer:1,
-      explain:"特徵多雖然資訊多，但更耗時；無關特徵還會降低分類能力，要挑選而不是全塞。" },
-    { q:"用羽毛有無和喙的形狀來區分鳥類與蝙蝠", answer:0,
-      explain:"羽毛與喙是鳥類的重要特徵，和蝙蝠的毛髮、耳朵明顯不同。" },
-    { q:"用學生的座號來區分書包的顏色", answer:1,
-      explain:"座號和書包顏色沒有固定關係，換一位學生就可能完全不同。" },
-    { q:"用葉脈和葉緣來區分不同植物的葉子", answer:0,
-      explain:"葉脈與葉緣是植物本身的穩定特徵，適合用來分辨種類。" },
-    { q:"用照片拍攝地點來區分蘋果和橘子", answer:1,
-      explain:"蘋果和橘子都可能在同一個地點被拍到，地點無法區分水果種類。" }
+    { q:"用「有四隻腳」來區分貓和狗", answer:1 },
+    { q:"用牙齒尖鈍來區分肉食與草食恐龍", answer:0 },
+    { q:"用歌曲的上傳日期來區分是哪種樂器", answer:1 },
+    { q:"用音色來區分鋼琴和小提琴", answer:0 },
+    { q:"用照片的背景顏色來區分貓和狗", answer:1 },
+    { q:"用果皮紋理來區分蘋果和橘子", answer:0 },
+    { q:"「特徵越多越好，把想得到的全部都用上」這個想法", answer:1 },
+    { q:"用羽毛有無和喙的形狀來區分鳥類與蝙蝠", answer:0 },
+    { q:"用學生的座號來區分書包的顏色", answer:1 },
+    { q:"用葉脈和葉緣來區分不同植物的葉子", answer:0 },
+    { q:"用照片拍攝地點來區分蘋果和橘子", answer:1 }
   ];
   var bOptions = ["好特徵，能幫助分類", "不好，幫助不大或會誤導"];
 
   var partCBank = [
     { q:"什麼是「特徵」？",
       options:["用來描述資料、幫助分類的線索","電腦的品牌名稱","資料的檔案大小","隨便挑的數字"],
-      answer:0, explain:"特徵就是描述資料的線索，例如牙齒形狀、音色、果皮紋理。" },
+      answer:0 },
     { q:"為什麼分類前要先挑選特徵？",
       options:["讓電腦抓到真正能區分類別的差異","讓題目看起來比較難","讓資料變得更多","為了讓電腦跑得更慢"],
-      answer:0, explain:"挑對特徵，電腦才能依據真正的差異來分類，分得又快又準。" },
+      answer:0 },
     { q:"特徵越多，通常會怎樣？",
       options:["資訊越多，但收集和計算更耗時","一定分得百分之百正確","完全沒有任何影響","電腦會自動變聰明"],
-      answer:0, explain:"特徵多帶來更多資訊，但也要花更多時間收集與計算，需要取捨。" },
+      answer:0 },
     { q:"加入無關的特徵，會造成什麼結果？",
       options:["干擾判斷，降低分類能力","讓分類變得更準確","讓電腦速度變快","沒有任何影響"],
-      answer:0, explain:"無關特徵是雜訊，會讓電腦抓錯重點，分類能力反而變差。" },
+      answer:0 },
     { q:"下列哪個特徵最適合用來分辨貓和狗？",
       options:["耳朵與臉型的形狀","照片的背景顏色","照片檔案的大小","拍攝照片的日期"],
-      answer:0, explain:"耳朵與臉型是動物本身的差異；背景、檔案大小、日期都和種類無關。" },
+      answer:0 },
     { q:"要設計一個恐龍分類器，第一步應該做什麼？",
       options:["先想哪些特徵能區分不同恐龍","把所有想得到的資料全部塞進去","只看恐龍名字的長度","先決定電腦的顏色"],
-      answer:0, explain:"先挑出能區分類別的好特徵（例如牙齒、爪子），是分類的第一步。" },
+      answer:0 },
     { q:"下列哪一組特徵最適合用來分辨鳥類和蝙蝠？",
       options:["照片的拍攝時間","羽毛、翅膀與喙的形狀","天空的顏色","圖片檔案名稱的長度"],
-      answer:1, explain:"羽毛、翅膀與喙是動物本身的差異；時間、背景和檔名都不能穩定區分種類。" },
+      answer:1 },
     { q:"如果分類器常把橘子認成蘋果，最先應該檢查什麼？",
       options:["電腦螢幕的亮度","學生座號有沒有填錯","選用的特徵是否真的能區分果皮顏色與紋理","題目字體夠不夠大"],
-      answer:2, explain:"分類錯誤時，要先檢查特徵是否抓到兩類真正的差異，例如橘子皮較粗糙、蘋果皮較光滑。" },
+      answer:2 },
     { q:"要分辨鋼琴和小提琴，下列哪一個是無關特徵？",
       options:["歌曲的上傳日期","聲音的音色","節拍變化","聲音強度變化"],
-      answer:0, explain:"上傳日期和樂器種類無關；音色、節拍與強度才是聲音本身的線索。" }
+      answer:0 }
   ];
 
   var partDBank = [
@@ -397,7 +377,6 @@
           return {
             q:item.q,
             answerText:featurePool[item.answer],
-            explain:item.explain,
             options:shuffled(featurePool)
           };
         }),
@@ -405,7 +384,6 @@
           return {
             q:item.q,
             answerText:bOptions[item.answer],
-            explain:item.explain,
             options:shuffled(bOptions)
           };
         }),
@@ -413,7 +391,6 @@
           return {
             q:item.q,
             answerText:item.options[item.answer],
-            explain:item.explain,
             options:shuffled(item.options)
           };
         }),
@@ -507,9 +484,9 @@
   function gradeLabel(score){
     if (score >= 90) return "優異！你很會挑特徵";
     if (score >= 80) return "優良，觀念很清楚";
-    if (score >= 70) return "不錯，再複習一下錯題";
+    if (score >= 70) return "不錯，繼續保持";
     if (score >= 60) return "及格，建議重看影片重點";
-    return "再加油，先看逐題講解再試一次";
+    return "再加油，複習觀念後再試一次";
   }
 
   function collect(){
@@ -524,7 +501,7 @@
       if (ok) scoreA += PTS.A;
       rows.push({ section:"一、挑特徵配對", number:i+1, title:item.q,
         mine:mine, correct:item.answerText, ok:ok,
-        pts: ok ? PTS.A : 0, max: PTS.A, explain:item.explain });
+        pts: ok ? PTS.A : 0, max: PTS.A });
     });
     current.B.forEach(function(item, i){
       var el = document.querySelector('input[name="b' + i + '"]:checked');
@@ -534,7 +511,7 @@
       if (ok) scoreB += PTS.B;
       rows.push({ section:"二、好特徵判斷", number:i+1, title:item.q,
         mine:mine, correct:item.answerText, ok:ok,
-        pts: ok ? PTS.B : 0, max: PTS.B, explain:item.explain });
+        pts: ok ? PTS.B : 0, max: PTS.B });
     });
     current.C.forEach(function(item, i){
       var el = document.querySelector('input[name="c' + i + '"]:checked');
@@ -544,7 +521,7 @@
       if (ok) scoreC += PTS.C;
       rows.push({ section:"三、小測驗", number:i+1, title:item.q,
         mine:mine, correct:item.answerText, ok:ok,
-        pts: ok ? PTS.C : 0, max: PTS.C, explain:item.explain });
+        pts: ok ? PTS.C : 0, max: PTS.C });
     });
 
     return {
@@ -573,26 +550,6 @@
       '<div>二、好特徵判斷<span class="num">' + r.scoreB + ' / 28</span></div>' +
       '<div>三、小測驗<span class="num">' + r.scoreC + ' / 36</span></div></div>';
 
-    var currentSection = "";
-    r.rows.forEach(function(row, i){
-      if (row.section !== currentSection){
-        currentSection = row.section;
-        html += '<h3 style="color:var(--violet);margin:22px 0 12px">' + esc(currentSection) + '</h3>';
-      }
-      html += '<div class="review ' + (row.ok ? "ok" : "no") + '">' +
-        '<h4><span class="mark ' + (row.ok ? "ok" : "no") + '">' + (row.ok ? "✓ 答對" : "✗ 答錯") +
-        '</span>（' + row.pts + ' / ' + row.max + ' 分）第 ' + row.number + ' 題：' + esc(row.title) + '</h4>' +
-        '<p>你的答案：' + esc(row.mine) + '</p>' +
-        (row.ok ? "" : '<p>正確答案：<strong>' + esc(row.correct) + '</strong></p>') +
-        '<p class="explain">講解：' + esc(row.explain) + '</p></div>';
-    });
-
-    html += '<h3 style="color:var(--violet);margin:22px 0 12px">四、討論題（教師批改）</h3>';
-    r.discussions.forEach(function(item, i){
-      html += '<div class="teacher"><h4>討論 ' + (i+1) + '：' + esc(item.question) + '</h4><p>' +
-        esc(item.answer || "（未作答）") + '</p><p class="tag">待教師批改</p></div>';
-    });
-
     document.getElementById("reportBody").innerHTML = html;
     var report = document.getElementById("report");
     report.classList.add("show");
@@ -616,7 +573,7 @@
     err.classList.remove("show");
     lastResult = collect();
     showReport(lastResult);
-    document.getElementById("submitHint").textContent = "批改完成！請看下方成績單與逐題講解。";
+    document.getElementById("submitHint").textContent = "批改完成！請看下方成績單。";
   });
 
   document.getElementById("retryBtn").addEventListener("click", function(){
@@ -647,9 +604,9 @@
     return "";
   }
   function scoreText(){
-    var ids = ["total-score","scoreBig"];
-    for (var i=0;i<ids.length;i++){
-      var el = document.getElementById(ids[i]);
+    var sels = ["#total-score","#scoreBig","#score-total","#scoreNum","#totalScore","#report-score",".total-num",".report-total",".scorehero .num",".score-hero .num",".total-box .num",".total-circle .num",".score-card .total",".total"];
+    for (var i=0;i<sels.length;i++){
+      var el = document.querySelector(sels[i]);
       if (el){
         var t = (el.innerText || el.textContent || "").trim();
         var m = t.match(/(\d+(?:\.\d+)?)/);

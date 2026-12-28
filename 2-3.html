@@ -117,13 +117,6 @@ textarea:focus{outline:3px solid var(--purple);outline-offset:1px}
 .sec-score .t{font-weight:800;color:var(--muted)}
 .sec-score .s{font-size:34px;font-weight:900;color:var(--violet)}
 @media(prefers-color-scheme:dark){.sec-score .s{color:#e2d4ff}}
-.review{border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:12px}
-.review.ok{border-color:var(--good);background:var(--good-bg)}
-.review.no{border-color:var(--bad);background:var(--bad-bg)}
-.review .rt{font-weight:900;font-size:20px}
-.review p{margin:6px 0 0}
-.teacher{background:var(--warn-bg);border-radius:16px;padding:16px 18px;margin-top:14px}
-.teacher p{margin:6px 0;white-space:pre-wrap;word-break:break-word}
 footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -422,10 +415,10 @@ function hideNotice(){$("notice").className="notice";}
 /* ---------- 批改 ---------- */
 function gradeOf(s){
   if(s>=90)return["A+ 優秀","通關密碼完全破解，你已經分得清有標籤和沒標籤了！"];
-  if(s>=80)return["A 良好","觀念很穩，再看一下錯題講解就滿分了。"];
-  if(s>=70)return["B 不錯","大方向對了，錯題多半是把兩種學法搞混。"];
-  if(s>=60)return["C 及格","先記住：有答案貼紙＝監督式，沒答案自己分群＝非監督式。"];
-  return["D 再加油","回頭看影片前段和上方兩個概念框，再挑戰一次。"];
+  if(s>=80)return["A 良好","觀念很穩，表現得很好！"];
+  if(s>=70)return["B 不錯","大方向對了，繼續加油！"];
+  if(s>=60)return["C 及格","已經掌握基本觀念，再多練習會更穩。"];
+  return["D 再加油","不要灰心，之後老師公布解答時再一起複習。"];
 }
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 
@@ -459,33 +452,20 @@ $("submitBtn").addEventListener("click",function(){
 function doGrade(){
   submitted=true; hideNotice();
   /* A */
-  var aScore=0,aPicked=[],aCorrect=[];
-  BALL.forEach(function(item,i){
-    if(item.ok)aCorrect.push(item.t);
-    if(ballSel[i]){aPicked.push(item.t);if(item.ok)aScore+=5;}
-  });
+  var aScore=0;
+  BALL.forEach(function(item,i){ if(ballSel[i]&&item.ok)aScore+=5; });
   /* B */
-  var bScore=0,bRows=[];
-  MATCH.forEach(function(item,i){
-    var mine=matchSel[i], ok=mine===item.a;
-    if(ok)bScore+=4;
-    bRows.push({q:item.q,mine:mine,ans:item.a,ok:ok,why:item.why});
-  });
+  var bScore=0;
+  MATCH.forEach(function(item,i){ if(matchSel[i]===item.a)bScore+=4; });
   /* C */
-  var cScore=0,cRows=[];
-  QUIZ.forEach(function(item,i){
-    var mine=quizSel[i], ok=mine===item.a;
-    if(ok)cScore+=8;
-    cRows.push({q:item.q,opts:item.opts,mine:mine,ans:item.a,ok:ok,why:item.why});
-  });
+  var cScore=0;
+  QUIZ.forEach(function(item,i){ if(quizSel[i]===item.a)cScore+=8; });
   var total=aScore+bScore+cScore;
   var g=gradeOf(total);
   reportData={cls:$("cls").value.trim(),seat:$("seat").value.trim(),name:$("name").value.trim(),
     aScore:aScore,bScore:bScore,cScore:cScore,total:total,grade:g[0],msg:g[1],
-    aPicked:aPicked,aCorrect:aCorrect,bRows:bRows,cRows:cRows,
     disc1:$("disc1").value.trim(),disc2:$("disc2").value.trim()};
 
-  var supLabel="監督式（有標籤答案）",unsupLabel="非監督式（無標籤）";
   var html="";
   html+='<div class="report-head"><div class="who">'+esc(reportData.cls)+' 班・'+esc(reportData.seat)+' 號・'+esc(reportData.name)+' 的成績單</div>'
       +'<div class="total">'+total+' 分</div><span class="grade">等第 '+esc(g[0])+'</span>'
@@ -494,31 +474,6 @@ function doGrade(){
       +'<div class="sec-score"><div class="t">活動一 籃球通關密碼</div><div class="s">'+aScore+' / 20</div></div>'
       +'<div class="sec-score"><div class="t">活動二 標籤判斷配對</div><div class="s">'+bScore+' / 32</div></div>'
       +'<div class="sec-score"><div class="t">小測驗 6 題</div><div class="s">'+cScore+' / 48</div></div></div>';
-
-  html+="<h3>逐題講解</h3>";
-  var aOk=aScore===20;
-  html+='<div class="review '+(aOk?"ok":"no")+'"><div class="rt">'+(aOk?"✔":"✘")+' 活動一：籃球通關密碼（'+aScore+' / 20 分）</div>'
-      +"<p>你選的關鍵字："+esc(aPicked.length?aPicked.join("、"):"（未選）")+"</p>"
-      +"<p>正確的 4 個關鍵字："+esc(aCorrect.join("、"))+"</p>"
-      +"<p>講解：關鍵字要能把籃球和其他東西分開。上面 4 個正確關鍵字合起來，幾乎只有籃球符合；羽毛、翅膀、游泳這類和籃球無關的特徵，選了就浪費密碼位置。</p></div>";
-
-  bRows.forEach(function(r,i){
-    html+='<div class="review '+(r.ok?"ok":"no")+'"><div class="rt">'+(r.ok?"✔":"✘")+' 活動二 第 '+(i+1)+' 題（'+(r.ok?4:0)+' / 4 分）</div>'
-        +"<p>"+esc(r.q)+"</p>"
-        +"<p>你的答案："+(r.mine?(r.mine==="sup"?supLabel:unsupLabel):"（未作答）")+"｜正確答案："+(r.ans==="sup"?supLabel:unsupLabel)+"</p>"
-        +"<p>講解："+esc(r.why)+"</p></div>";
-  });
-  cRows.forEach(function(r,i){
-    html+='<div class="review '+(r.ok?"ok":"no")+'"><div class="rt">'+(r.ok?"✔":"✘")+' 小測驗 第 '+(i+1)+' 題（'+(r.ok?8:0)+' / 8 分）</div>'
-        +"<p>"+esc(r.q)+"</p>"
-        +"<p>你的答案："+(r.mine===undefined?"（未作答）":"ABCD"[r.mine]+"．"+esc(r.opts[r.mine]))
-        +"｜正確答案："+"ABCD"[r.ans]+"．"+esc(r.opts[r.ans])+"</p>"
-        +"<p>講解："+esc(r.why)+"</p></div>";
-  });
-
-  html+='<div class="teacher"><div class="rt" style="font-weight:900;font-size:20px">✏️ 討論題（教師批改，不計入 100 分）</div>'
-      +"<p><strong>討論 1（珍珠奶茶通關密碼）：</strong>"+esc(reportData.disc1||"（未作答）")+"</p>"
-      +"<p><strong>討論 2（標籤貼錯的後果）：</strong>"+esc(reportData.disc2||"（未作答）")+"</p></div>";
 
   html+='<div class="actions"><button class="btn primary" type="button" id="retryInReport">重新作答（重新隨機出題）</button></div>';
 
@@ -559,9 +514,9 @@ initRound();
     return "";
   }
   function scoreText(){
-    var ids = ["total-score","scoreBig"];
-    for (var i=0;i<ids.length;i++){
-      var el = document.getElementById(ids[i]);
+    var sels = ["#total-score","#scoreBig","#score-total","#scoreNum","#totalScore","#report-score",".total-num",".report-total",".scorehero .num",".score-hero .num",".total-box .num",".total-circle .num",".score-card .total",".total"];
+    for (var i=0;i<sels.length;i++){
+      var el = document.querySelector(sels[i]);
       if (el){
         var t = (el.innerText || el.textContent || "").trim();
         var m = t.match(/(\d+(?:\.\d+)?)/);

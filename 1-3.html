@@ -87,12 +87,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 table{width:100%;border-collapse:collapse;margin:18px 0;font-size:18px}
 th,td{border:1px solid var(--line);padding:10px 12px;text-align:left}
 th{background:var(--soft)}
-.review{border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
-.review.ok{border-color:var(--good);background:var(--goodbg)}
-.review.no{border-color:var(--bad);background:var(--badbg)}
-.review.teacher{border-color:var(--purple);background:var(--soft2)}
-.review p{margin:4px 0}
-.tag{font-weight:900}
+.resultnote{text-align:center;color:var(--muted);font-weight:700;margin:6px 0 18px}
 small{color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:16px;margin-top:26px}
 @media print{.progressbox,.actions,.video{display:none}body{background:#fff}}
@@ -105,7 +100,7 @@ footer{text-align:center;color:var(--muted);font-size:16px;margin-top:26px}
   <span class="chip">八年級 · 資訊科技 · 第一章</span>
   <h1>1-3 人工智慧與機器學習</h1>
   <p>互動學習單｜配合影片《10分鐘看懂AI：AI、ML、DL別混為一談》</p>
-  <p>先看影片，再完成下面五個部分。送出後會立刻批改並呈現成績。</p>
+  <p>先看影片，再完成下面五個部分。送出後會立刻批改，只呈現分數；解答等老師發還成績後再公布。</p>
   <p>每次開啟或重新整理，題目與選項順序都會隨機不同，專心看題目作答喔！</p>
 </header>
 
@@ -358,25 +353,19 @@ function grade(){
     return;
   }
   grade.confirmed=false;hideNotice();
-  var total=0,rows="",reviews="";
+  var total=0,rows="";
   var sectionResults=[];
   SECTIONS.forEach(function(sec){
     var score=0,full=sec.each*sec.data.length;
-    reviews+="<h3>"+esc(sec.title)+"</h3>";
     sec.data.forEach(function(it,i){
-      var val=getAnswer(sec,i),ok=val===it.ans;
-      if(ok)score+=sec.each;
-      reviews+='<div class="review '+(ok?"ok":"no")+'"><p><span class="tag">'+(ok?"✓ 答對":"✕ 答錯")+"（"+(ok?sec.each:0)+" / "+sec.each+" 分）</span> "+(i+1)+". "+esc(it.q)+"</p>"
-        +"<p>你的答案："+esc(answerText(sec,it,val))+"</p>"
-        +(ok?"":"<p>正確答案："+esc(answerText(sec,it,it.ans))+"</p>")
-        +"<p><small>講解："+esc(it.why)+"</small></p></div>";
+      if(getAnswer(sec,i)===it.ans)score+=sec.each;
     });
     total+=score;
     sectionResults.push({title:sec.title,score:score,full:full});
     rows+="<tr><td>"+esc(sec.title)+"</td><td>"+score+" / "+full+"</td></tr>";
   });
   var gradeText=total>=90?"優（A）":total>=80?"良（B）":total>=70?"中（C）":total>=60?"可（D）":"再加油（E）";
-  var praise=total>=90?"太棒了，套娃關係和生成式 AI 都掌握得很好！":total>=70?"不錯！看看下面答錯的講解，就更完整了。":total>=60?"有基本概念了，建議再看一次影片的套娃段落。":"別灰心，再看一次影片，特別留意 AI、ML、DL 的包含關係。";
+  var praise=total>=90?"太棒了，套娃關係和生成式 AI 都掌握得很好！":total>=70?"不錯！等老師發還成績、公布解答後，再一起複習。":total>=60?"有基本概念了，建議再看一次影片的套娃段落。":"別灰心，再看一次影片，特別留意 AI、ML、DL 的包含關係。";
   var d1=$("disc1").value.trim(),d2=$("disc2").value.trim();
   graded={cls:cls,seat:seat,name:name,total:total,gradeText:gradeText,sections:sectionResults,disc:[d1,d2],
     discQs:DISC.map(function(it){return it.q}),
@@ -388,9 +377,7 @@ function grade(){
     +'<div class="grade">等第：'+gradeText+"</div><p>"+praise+"</p></div>"
     +"<table><tr><th>部分</th><th>得分</th></tr>"+rows
     +'<tr><td>五、討論題</td><td>教師批改（不計入 100 分）</td></tr></table>'
-    +"<h3>逐題批改與講解</h3>"+reviews
-    +"<h3>五、討論題（教師批改）</h3>"
-    +DISC.map(function(it,i){return '<div class="review teacher"><p class="tag">教師批改</p><p><b>'+(i+1)+". "+esc(it.q)+"</b></p><p>"+esc([d1,d2][i]||"（未作答）")+"</p></div>"}).join("")
+    +'<p class="resultnote">解答與詳解等老師發還成績後再公布。</p>'
     +'<button class="btn-reshuffle" id="againBtn" type="button" style="margin:8px 0 0">重新作答（換一組隨機題目）</button>';
   $("result").className="card show";
   $("againBtn").addEventListener("click",reshuffleQuiz);
@@ -423,9 +410,9 @@ $("reshuffleBtn").addEventListener("click",reshuffleQuiz);
     return "";
   }
   function scoreText(){
-    var ids = ["total-score","scoreBig"];
-    for (var i=0;i<ids.length;i++){
-      var el = document.getElementById(ids[i]);
+    var sels = ["#total-score","#scoreBig","#score-total","#scoreNum","#totalScore","#report-score",".total-num",".report-total",".scorehero .num",".score-hero .num",".total-box .num",".total-circle .num",".score-card .total",".total"];
+    for (var i=0;i<sels.length;i++){
+      var el = document.querySelector(sels[i]);
       if (el){
         var t = (el.innerText || el.textContent || "").trim();
         var m = t.match(/(\d+(?:\.\d+)?)/);

@@ -197,15 +197,7 @@
   .ss{background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:center}
   .ss .ss-name{font-weight:900}
   .ss .ss-val{font-size:1.6rem;font-weight:900;color:var(--purple)}
-  .review-item{border-top:2px solid var(--line);padding:16px 2px}
-  .review-item .rq{font-weight:900;line-height:1.55}
-  .mark{display:inline-block;font-weight:900;border-radius:999px;padding:1px 14px;margin-right:8px;font-size:.95rem}
-  .mark.ok{background:var(--good-bg);color:var(--good)}
-  .mark.no{background:var(--bad-bg);color:var(--bad)}
-  .mark.teacher{background:var(--warn-bg);color:var(--warn-ink)}
-  .review-item p{margin:6px 0 0}
-  .review-item .explain{color:var(--muted)}
-  .review-item .open-answer{white-space:pre-wrap;background:var(--panel2);border-radius:12px;padding:12px 16px;margin-top:10px}
+  .result-note{color:var(--muted);font-weight:700;text-align:center;margin:4px 0 0}
   .stale{display:none;margin-top:16px;background:var(--warn-bg);color:var(--warn-ink);border-radius:14px;padding:12px 18px;font-weight:900}
   .stale.show{display:block}
   footer{color:var(--muted);text-align:center;margin-top:28px;font-size:1rem;font-weight:700}
@@ -344,7 +336,7 @@
       <div class="ss"><div class="ss-name">飲料店情境</div><div class="ss-val" id="ss-scenario">0 / 20</div></div>
       <div class="ss"><div class="ss-name">小測驗</div><div class="ss-val" id="ss-quiz">0 / 60</div></div>
     </div>
-    <div id="review"></div>
+    <p class="result-note">任務四「想一想」由老師批改，不計入上方分數。解答與詳解將由老師發還成績後再公布。</p>
     <p class="stale" id="stale">你修改了答案，成績單已不是最新結果，請重新送出批改。</p>
   </section>
 
@@ -618,10 +610,10 @@
   function gradeBand(total){
     if(total >= 95) return "A+ · 非常優秀，你完全掌握分群的想法了！";
     if(total >= 90) return "A · 優秀，觀念很清楚！";
-    if(total >= 80) return "B · 良好，再複習錯的那幾題就更穩了。";
-    if(total >= 70) return "C · 尚可，建議重看一次影片的步驟部分。";
-    if(total >= 60) return "D · 及格邊緣，把步驟排序再練一次吧。";
-    return "E · 需要加強，先重看影片，再重新作答一次。";
+    if(total >= 80) return "B · 良好，觀念掌握得不錯！";
+    if(total >= 70) return "C · 尚可，繼續加油！";
+    if(total >= 60) return "D · 及格邊緣，再接再厲！";
+    return "E · 需要加強，不要灰心，繼續努力！";
   }
 
   function firstUnanswered(){
@@ -634,65 +626,20 @@
 
   function doGrade(){
     var id = identity();
-    var reviewHtml = "";
-    var lines = [];
 
     /* ordering: 5 x 4 = 20 */
     var orderScore = 0;
-    reviewHtml += '<div class="review-item"><p class="rq">任務一：步驟排序</p>';
-    lines.push("【任務一：步驟排序】");
     for(var i=0;i<5;i++){
-      var mine = order[i] || "";
-      var correct = STEP_KEY[i];
-      var ok = mine === correct;
-      if(ok) orderScore += 4;
-      reviewHtml += "<p>" + '<span class="mark '+(ok?"ok":"no")+'">'+(ok?"✓ 正確":"✗ 錯誤")+"</span>"
-        + "第 "+(i+1)+" 步：你選「"+esc(mine?STEP_TEXT[mine]:"（未作答）")+"」"
-        + (ok ? "" : "<br>正確是「"+esc(STEP_TEXT[correct])+"」") + "</p>";
-      lines.push("第 "+(i+1)+" 步：" + (ok?"✓":"✗") + " 你選「"+(mine?STEP_TEXT[mine]:"（未作答）")+"」"
-        + (ok?"":"；正確是「"+STEP_TEXT[correct]+"」"));
+      if(order[i] === STEP_KEY[i]) orderScore += 4;
     }
-    reviewHtml += '<p class="explain">正確順序：選 K → 放 K 個中心 → 歸入最近中心 → 中心移到平均 → 重複到穩定。</p></div>';
-    lines.push("正確順序：選 K → 放 K 個中心 → 歸入最近中心 → 中心移到平均 → 重複到穩定。");
-    lines.push("步驟排序得分：" + orderScore + " / 20");
-    lines.push("");
 
-    /* choice questions: graded against this round's drawn questions & shuffled options */
+    /* choice questions: graded against this round's drawn questions & shuffled options.
+       Only the score is shown; per-question results, answers and explanations
+       are not displayed (the teacher releases them later).
+       Open questions are graded by the teacher and not counted in the 100. */
     var scores = { scenario:0, quiz:0 };
-    var currentSection = "";
     QUESTIONS.forEach(function(q){
-      if(q.section !== currentSection){
-        currentSection = q.section;
-        lines.push(q.section === "scenario" ? "【任務二：飲料店選址分群】" : "【任務三：小測驗】");
-      }
-      var mine = picked(q.id);
-      var ok = mine === q.answer;
-      if(ok) scores[q.section] += q.pts;
-      reviewHtml += '<div class="review-item"><p class="rq">'
-        + '<span class="mark '+(ok?"ok":"no")+'">'+(ok?"✓ 答對 +"+q.pts:"✗ 答錯")+"</span>"
-        + esc(q.label) + "：" + esc(q.text) + "</p>"
-        + "<p>你的答案：" + (mine ? esc(mine+"　"+q.options[mine]) : "（未作答）")
-        + (ok ? "" : "<br>正確答案：" + esc(q.answer+"　"+q.options[q.answer])) + "</p>"
-        + '<p class="explain">講解：' + esc(q.explain) + "</p></div>";
-      lines.push(q.label + "：" + q.text);
-      lines.push("  本次選項：" + LETTERS.map(function(L){ return L+"　"+q.options[L]; }).join("；"));
-      lines.push("  " + (ok?"✓ 答對 +"+q.pts+" 分":"✗ 答錯") + "；你的答案：" + (mine?mine+"　"+q.options[mine]:"（未作答）")
-        + (ok?"":"；正確答案："+q.answer+"　"+q.options[q.answer]));
-      lines.push("  講解：" + q.explain);
-    });
-    lines.push("飲料店情境得分：" + scores.scenario + " / 20");
-    lines.push("小測驗得分：" + scores.quiz + " / 60");
-    lines.push("");
-
-    /* open questions: teacher grading, no reference answer */
-    lines.push("【任務四：想一想（教師批改，不計入 100 分）】");
-    OPEN.forEach(function(o){
-      var val = $(o.id).value.trim();
-      reviewHtml += '<div class="review-item"><p class="rq">'
-        + '<span class="mark teacher">教師批改</span>' + esc(o.label) + "：" + esc(o.text) + "</p>"
-        + '<div class="open-answer">' + esc(val || "（未作答）") + "</div></div>";
-      lines.push(o.label + "：" + o.text);
-      lines.push("  我的回答：" + (val || "（未作答）"));
+      if(picked(q.id) === q.answer) scores[q.section] += q.pts;
     });
 
     var total = orderScore + scores.scenario + scores.quiz;
@@ -704,7 +651,6 @@
     $("ss-order").textContent = orderScore + " / 20";
     $("ss-scenario").textContent = scores.scenario + " / 20";
     $("ss-quiz").textContent = scores.quiz + " / 60";
-    $("review").innerHTML = reviewHtml;
     $("stale").classList.remove("show");
     $("result").classList.add("show");
     $("warnbox").classList.remove("show");
@@ -712,8 +658,7 @@
 
     lastResult = {
       id:id, total:total, band:band, params:params,
-      orderScore:orderScore, scenario:scores.scenario, quiz:scores.quiz,
-      lines:lines
+      orderScore:orderScore, scenario:scores.scenario, quiz:scores.quiz
     };
     $("result").scrollIntoView({behavior:"smooth", block:"start"});
   }
@@ -773,9 +718,9 @@
     return "";
   }
   function scoreText(){
-    var ids = ["total-score","scoreBig"];
-    for (var i=0;i<ids.length;i++){
-      var el = document.getElementById(ids[i]);
+    var sels = ["#total-score","#scoreBig","#score-total","#scoreNum","#totalScore","#report-score",".total-num",".report-total",".scorehero .num",".score-hero .num",".total-box .num",".total-circle .num",".score-card .total",".total"];
+    for (var i=0;i<sels.length;i++){
+      var el = document.querySelector(sels[i]);
       if (el){
         var t = (el.innerText || el.textContent || "").trim();
         var m = t.match(/(\d+(?:\.\d+)?)/);

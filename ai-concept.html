@@ -90,10 +90,6 @@
   .report-headline h2{margin:0 0 6px;font-size:clamp(26px,4vw,34px);font-weight:900}
   .report-headline p{margin:5px 0;color:var(--muted)}
   .grade-badge{display:inline-block;margin-top:8px;padding:6px 16px;border-radius:999px;background:var(--good-bg);color:var(--good);font-weight:900}
-  .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
-  .summary-item{background:var(--surface2);border:2px solid var(--line);border-radius:16px;padding:16px;text-align:center}
-  .summary-item .num{display:block;font-size:30px;font-weight:900;color:var(--violet);line-height:1.25}
-  .summary-item .lab{font-weight:700;color:var(--muted);font-size:16px}
   .section-scores{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
   .section-score{border:2px solid var(--line);border-radius:16px;padding:16px 18px}
   .section-score h3{margin:0 0 4px;font-size:19px}
@@ -101,21 +97,7 @@
   .section-score .score-sub{color:var(--muted);font-size:16px}
   .mini-track{height:12px;margin-top:10px;background:var(--surface2);border:2px solid var(--line);border-radius:999px;overflow:hidden}
   .mini-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--violet));border-radius:999px}
-  @media (max-width:640px){.summary-grid{grid-template-columns:1fr}.section-scores{grid-template-columns:1fr}.total-circle{width:144px;height:144px;margin:0 auto}.report-top{justify-content:center}}
-  .report-group{margin-top:30px}
-  .report-group>h3{margin:0 0 4px;font-size:23px;font-weight:900}
-  .report-group>.group-sub{margin:0 0 8px;color:var(--muted);font-weight:700}
-  .report-item{padding:16px 2px;border-top:2px dashed var(--line)}
-  .report-item-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  .report-item-head h4{margin:0;font-size:18px;flex:1;min-width:220px}
-  .status-badge{flex:none;font-weight:900;font-size:15px;border-radius:999px;padding:4px 13px}
-  .status-badge.ok{background:var(--good-bg);color:var(--good)}
-  .status-badge.no{background:var(--bad-bg);color:var(--bad)}
-  .status-badge.pending{background:var(--warn-bg);color:inherit}
-  .report-item p{margin:7px 0}
-  .report-item .ans-label{font-weight:900;color:var(--violet)}
-  .report-item ol{margin:6px 0 0;padding-left:1.4em}
-  .report-item li{margin:3px 0}
+  @media (max-width:640px){.section-scores{grid-template-columns:1fr}.total-circle{width:144px;height:144px;margin:0 auto}.report-top{justify-content:center}}
   .report-note{margin-top:26px;border:2px solid var(--violet);background:var(--surface2);border-radius:16px;padding:16px 18px;font-weight:700}
   body.graded textarea:disabled,body.graded input:disabled{opacity:.85}
   section.card,.missing-panel{scroll-margin-top:96px}
@@ -143,9 +125,6 @@
   .doll-ai{background:linear-gradient(160deg,#3b82f6,#1d4ed8);color:#fff}
   .doll-ml{background:linear-gradient(160deg,#8b5cf6,#6d28d9);color:#fff;margin-top:14px}
   .doll-dl{background:linear-gradient(160deg,#f472b6,#db2777);color:#fff;margin-top:14px;padding:26px 16px 20px}
-  .doll.matched{box-shadow:0 0 0 4px var(--good-bg),0 0 0 7px var(--good)}
-  .doll .doll-check{display:none;font-weight:900;margin-top:4px}
-  .doll.matched > .doll-check{display:block}
 
   .match-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:14px 18px;margin-top:8px}
   @media (max-width:640px){.match-grid{grid-template-columns:1fr}}
@@ -154,10 +133,10 @@
   .pick{min-height:56px;text-align:left;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:700;line-height:1.5}
   .pick small{display:block;font-weight:500;color:var(--muted)}
   .pick.selected{border-color:var(--violet);background:var(--surface);box-shadow:0 0 0 3px var(--violet)}
-  .pick.correct{border-color:var(--good);background:var(--good-bg);color:var(--ink)}
-  .pick.wrong{animation:shake .35s ease;border-color:var(--bad);background:var(--bad-bg)}
+  .pick.paired{border-color:var(--violet);background:var(--surface)}
+  .pair-badge{display:none;flex:none;width:26px;height:26px;margin-right:9px;border-radius:50%;background:var(--violet);color:#fff;font-weight:900;font-size:15px;line-height:26px;text-align:center;vertical-align:middle}
+  .pick.paired .pair-badge,.pick[data-pair] .pair-badge{display:inline-block}
   .pick:disabled{cursor:default;opacity:1}
-  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
   .feedback{min-height:1.6em;margin-top:14px;font-weight:700}
   .feedback.good{color:var(--good)}
   .feedback.bad{color:var(--bad)}
@@ -169,18 +148,9 @@
   .opt{min-height:52px;text-align:left;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface2);color:var(--ink);line-height:1.5}
   .opt .mark{font-weight:900;margin-right:8px;color:var(--violet)}
   .opt.selected{border-color:var(--violet);box-shadow:0 0 0 3px var(--violet)}
-  .opt.correct{border-color:var(--good);background:var(--good-bg)}
-  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
-  .explain{display:none;margin-top:12px;border-radius:14px;padding:14px 16px;background:var(--surface2);border:2px solid var(--line)}
-  .explain.show{display:block}
-  .explain ol{margin:8px 0 0;padding-left:1.4em}
-  .explain li{margin:4px 0}
 
   .submit-btn{margin-top:22px;min-height:56px;padding:14px 30px;border:none;border-radius:999px;color:#fff;font-weight:900;font-size:20px;background:linear-gradient(90deg,var(--blue),var(--violet))}
   .submit-btn:disabled{opacity:.45;cursor:not-allowed}
-  .score-box{display:none;margin-top:20px;text-align:center;border-radius:16px;padding:22px;background:var(--surface2);border:2px solid var(--violet)}
-  .score-box.show{display:block}
-  .score-box .big{font-size:44px;font-weight:900;color:var(--violet);line-height:1.2}
 
   .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
   .chip{min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:700}
@@ -218,7 +188,7 @@
     <p class="id-error" id="idError" role="alert" aria-live="assertive"></p>
     <h1>AI 概念互動學習單</h1>
     <p>配合影片《10分鐘看懂AI：別再把AI、ML、DL混為一談！》</p>
-    <p>先填好最上方的班級、座號、姓名，再完成第 1 區「觀看前想一想」，之後開啟影片觀看，依序完成：俄羅斯套娃配對 → 生成式 AI 與 LLM → 生活應用連連看 → 小測驗 → 討論。客觀題以<strong>第一次作答</strong>計分（答錯可以再試、看講解學習），全部做完後按頁面最下方的「送出批改」，就會看到成績單。每次開啟學習單，題目會從題庫隨機抽選，題目與選項的順序也會隨機變換，所以和同學的題目不一定一樣喔！</p>
+    <p>先填好最上方的班級、座號、姓名，再完成第 1 區「觀看前想一想」，之後開啟影片觀看，依序完成：俄羅斯套娃配對 → 生成式 AI 與 LLM → 生活應用連連看 → 小測驗 → 討論。客觀題依送出時的作答計分，送出前都可以改選或改配，作答過程不會提示對錯；全部做完後按頁面最下方的「送出批改」，成績單只會顯示分數；正確答案與詳解等老師發還成績後再公布。每次開啟學習單，題目會從題庫隨機抽選，題目與選項的順序也會隨機變換，所以和同學的題目不一定一樣喔！</p>
     <a class="video-btn" href="https://www.youtube.com/watch?v=ffA_4XLZIPA" target="_blank" rel="noopener">▶ 完成想一想後，開啟影片（約 10 分鐘）</a>
     <ul class="steps">
       <li>1 想一想</li><li>2 套娃配對</li><li>3 生成式 AI</li><li>4 連連看</li><li>5 小測驗</li><li>6 討論</li>
@@ -241,23 +211,20 @@
 
   <section class="card" id="sec-doll">
     <div class="sec-head"><span class="sec-num">2</span><h2>俄羅斯套娃：AI、ML、DL 誰包住誰？</h2><span class="done-tag">✓ 完成</span></div>
-    <p class="sec-sub">影片用俄羅斯套娃來比喻：最外層最大的是 AI，裡面是 ML，最核心是 DL。先點一個名稱，再點它的定義（定義的排列順序每次隨機變換），配對正確就會亮起來。每組以第一次配對計分（每組 6 分），答錯可以再試。</p>
+    <p class="sec-sub">影片用俄羅斯套娃來比喻：最外層最大的是 AI，裡面是 ML，最核心是 DL。先點一個名稱，再點你認為對應的定義（定義的排列順序每次隨機變換），相同編號代表同一組配對，送出前可以改配。每組 6 分，作答過程不會提示對錯，正確答案等老師發還成績後再公布。</p>
 
     <div class="doll-wrap">
       <div aria-hidden="true">
         <div class="doll doll-ai" id="doll-ai">
           <div class="doll-label">AI 人工智慧</div>
           <div class="doll-en">Artificial Intelligence・最外層，範圍最大</div>
-          <div class="doll-check">✓ 配對成功</div>
           <div class="doll doll-ml" id="doll-ml">
             <div class="doll-label">ML 機器學習</div>
             <div class="doll-en">Machine Learning・中間層</div>
-            <div class="doll-check">✓ 配對成功</div>
-            <div class="doll doll-dl" id="doll-dl">
+              <div class="doll doll-dl" id="doll-dl">
               <div class="doll-label">DL 深度學習</div>
               <div class="doll-en">Deep Learning・最核心</div>
-              <div class="doll-check">✓ 配對成功</div>
-            </div>
+                </div>
           </div>
         </div>
       </div>
@@ -276,14 +243,14 @@
 
   <section class="card" id="sec-gen">
     <div class="sec-head"><span class="sec-num">3</span><h2>生成式 AI 與大型語言模型（LLM）</h2><span class="done-tag">✓ 完成</span></div>
-    <p class="sec-sub">每次開啟會從題庫隨機抽 4 題，題目與選項順序也會變換。點選答案，馬上看對不對和講解。每題以第一次選擇計分（每題 5 分），答錯沒關係，看完講解再想一次，把它修正過來。</p>
+    <p class="sec-sub">每次開啟會從題庫隨機抽 4 題，題目與選項順序也會變換。點選你認為正確的答案，送出前可以改選。每題 5 分，作答過程不會提示對錯，正確答案與詳解等老師發還成績後再公布。</p>
 
     <div id="genBox"></div>
   </section>
 
   <section class="card" id="sec-match">
     <div class="sec-head"><span class="sec-num">4</span><h2>生活應用連連看</h2><span class="done-tag">✓ 完成</span></div>
-    <p class="sec-sub">每次開啟會從題庫隨機抽 5 組情境，右邊能力的排列順序也會變換。左邊是生活情境，右邊是 AI 在背後用的能力。先點左邊一格，再點右邊配對的那一格。每組以第一次配對計分（每組 4 分），答錯可以再試。</p>
+    <p class="sec-sub">每次開啟會從題庫隨機抽 5 組情境，右邊能力的排列順序也會變換。左邊是生活情境，右邊是 AI 在背後用的能力。先點左邊一格，再點右邊你認為配對的那一格，相同編號代表同一組配對，送出前可以改配。每組 4 分，作答過程不會提示對錯，正確答案等老師發還成績後再公布。</p>
 
     <div class="match-grid">
       <div class="match-col" id="lifeLeft">
@@ -298,13 +265,9 @@
 
   <section class="card" id="sec-quiz">
     <div class="sec-head"><span class="sec-num">5</span><h2>小測驗</h2><span class="done-tag">✓ 完成</span></div>
-    <p class="sec-sub">每次開啟會從題庫隨機抽 6 題（每題 7 分），題目與選項順序也會變換，先選好每一題的答案。全部學習單完成後，按頁面最下方的「送出批改」，成績單會呈現分數和一步一步的講解。</p>
+    <p class="sec-sub">每次開啟會從題庫隨機抽 6 題（每題 7 分），題目與選項順序也會變換，先選好每一題的答案。全部學習單完成後，按頁面最下方的「送出批改」，成績單只呈現總分、等第與各區得分，正確答案與詳解等老師發還成績後再公布。</p>
     <div id="quizBox"></div>
     <p class="feedback" id="quizHint" aria-live="polite">已選 0 / 6 題。選好後到頁面最下方按「送出批改」。</p>
-    <div class="score-box" id="scoreBox" aria-live="polite">
-      <div class="big" id="scoreBig"></div>
-      <p id="scoreMsg" style="margin:6px 0 0;font-weight:700"></p>
-    </div>
   </section>
 
   <section class="card" id="sec-discuss">
@@ -333,13 +296,13 @@
   <div class="finish" id="finishBox" aria-live="polite">
     <div class="stars">★ ★ ★</div>
     <h2 id="finishTitle">全部完成了，做得好！</h2>
-    <p id="finishMsg">你已經分得清 AI、ML、DL，也知道生成式 AI 和 LLM 是怎麼運作的。記得：AI 回答得再流暢，重要資訊還是要查證喔！</p>
+    <p id="finishMsg">所有區都完成了，記得按「送出批改」。送出後只顯示分數，正確答案與詳解等老師發還成績後再公布。</p>
   </div>
 
   <section class="card grade-card" id="sec-grade">
     <h2>完成送出・批改</h2>
-    <p>全部做完後按「送出批改」，系統會自動批改客觀題並呈現成績單：俄羅斯套娃配對 18 分、生成式 AI 選擇／判斷 20 分、生活應用連連看 20 分、小測驗 42 分，客觀題滿分 100 分。第 1 區與第 6 區的開放題不自動給分，會列為「教師批改」。</p>
-    <p>送出後作答會鎖定，不能再修改；如果想重來，可以按「重新作答」清除全部作答並換一組新的隨機題目（保留班級、座號、姓名）。</p>
+    <p>全部做完後按「送出批改」，系統會自動批改客觀題並呈現成績單：俄羅斯套娃配對 18 分、生成式 AI 選擇／判斷 20 分、生活應用連連看 20 分、小測驗 42 分，客觀題滿分 100 分。第 1 區與第 6 區的開放題不自動給分，由老師批改。</p>
+    <p>送出後成績單只顯示總分、等第／鼓勵評語與各區得分，不顯示逐題對錯、正確答案與詳解，解答等老師發還成績後再公布。送出後作答會鎖定，不能再修改；如果想重來，可以按「重新作答」清除全部作答並換一組新的隨機題目（保留班級、座號、姓名）。</p>
     <div class="grade-actions">
       <button type="button" class="submit-btn" id="submitBtnBottom">送出批改</button>
       <button type="button" class="restart-btn" id="restartBtn" hidden>重新作答</button>
@@ -347,7 +310,7 @@
     <div class="missing-panel" id="missingPanel" role="alert" aria-live="assertive">
       <h3>還有題目未完成，要直接送出嗎？</h3>
       <ul id="missingList"></ul>
-      <p>未作答的客觀題計 0 分；未填寫的開放題會在成績單上標示「未填寫」，交由老師批改。</p>
+      <p>未作答的客觀題計 0 分；未填寫的開放題交由老師批改。</p>
       <div class="grade-actions">
         <button type="button" class="secondary-btn" id="missingBackBtn">回去繼續作答</button>
         <button type="button" class="submit-btn" id="missingConfirmBtn">仍要送出批改</button>
@@ -432,13 +395,28 @@
 
   /* ---------- matching games (random draw + shuffled options) ---------- */
   var matchResets = [];
-  function setupMatch(termBoxId, defBoxId, feedbackId, taskKey, totalPairs, onPair, attemptsStore){
+  function setupMatch(termBoxId, defBoxId, feedbackId, taskKey, totalPairs, pairing){
     var termBox = document.getElementById(termBoxId);
     var defBox = document.getElementById(defBoxId);
     var feedback = document.getElementById(feedbackId);
     var selected = null;
-    var solved = 0;
-    matchResets.push(function(){ selected = null; solved = 0; });
+    matchResets.push(function(){ selected = null; });
+
+    function refresh(){
+      termBox.querySelectorAll('.pick').forEach(function(b){
+        b.classList.toggle('paired', !!pairing[b.getAttribute('data-term')]);
+      });
+      defBox.querySelectorAll('.pick').forEach(function(b){
+        var defKey = b.getAttribute('data-def');
+        var termBtn = null;
+        termBox.querySelectorAll('.pick').forEach(function(t){
+          if (pairing[t.getAttribute('data-term')] === defKey) termBtn = t;
+        });
+        b.classList.toggle('paired', !!termBtn);
+        var badge = b.querySelector('.pair-badge');
+        if (badge) badge.textContent = termBtn ? termBtn.getAttribute('data-pair') : '';
+      });
+    }
 
     termBox.addEventListener('click', function(e){
       var btn = e.target.closest('.pick');
@@ -446,7 +424,8 @@
       termBox.querySelectorAll('.pick').forEach(function(b){ b.classList.remove('selected'); });
       btn.classList.add('selected');
       selected = btn;
-      feedback.textContent = '已選「' + btn.textContent.trim().split('\n')[0] + '」，再點右邊配對的格子。';
+      feedback.textContent = '已選編號 ' + btn.getAttribute('data-pair') +
+        '，再點你認為配對的格子（送出前可以改配）。';
       feedback.className = 'feedback';
     });
 
@@ -460,72 +439,49 @@
       }
       var termKey = selected.getAttribute('data-term');
       var defKey = btn.getAttribute('data-def');
-      if (attemptsStore){
-        if (!attemptsStore[termKey]){
-          attemptsStore[termKey] = { firstDef: defKey, firstCorrect: defKey === termKey, attempts: 0 };
-        }
-        attemptsStore[termKey].attempts++;
-      }
-      if (defKey === termKey){
-        btn.classList.add('correct'); btn.disabled = true;
-        selected.classList.remove('selected');
-        selected.classList.add('correct'); selected.disabled = true;
-        solved++;
-        state[taskKey] = solved;
-        if (onPair) onPair(selected.getAttribute('data-term'), selected, btn);
-        selected = null;
-        feedback.textContent = solved === totalPairs
-          ? '全部配對成功，太棒了！'
-          : '答對了！還剩 ' + (totalPairs - solved) + ' 組。';
-        feedback.className = 'feedback good';
-        renderProgress();
-      } else {
-        btn.classList.add('wrong');
-        feedback.textContent = '這一組配不起來，再想想看：它描述的是哪一個？';
-        feedback.className = 'feedback bad';
-        setTimeout(function(){ btn.classList.remove('wrong'); }, 450);
-      }
+      Object.keys(pairing).forEach(function(k){
+        if (pairing[k] === defKey && k !== termKey) delete pairing[k];
+      });
+      pairing[termKey] = defKey;
+      selected.classList.remove('selected');
+      selected = null;
+      refresh();
+      var paired = Object.keys(pairing).length;
+      state[taskKey] = paired;
+      feedback.textContent = paired === totalPairs
+        ? '已全部配對完成（共 ' + totalPairs + ' 組）。送出前若想調整，再點名稱改配即可。'
+        : '已配對 ' + paired + ' / ' + totalPairs + ' 組，還剩 ' + (totalPairs - paired) + ' 組。';
+      feedback.className = 'feedback';
+      renderProgress();
     });
   }
 
-  var matchSolved = { doll:{}, life:{} };
-  var matchAttempts = { doll:{}, life:{} };
+  var matchPairings = { doll:{}, life:{} };
 
   /* Doll bank: 3 concepts, each with 2 definition wordings; one wording is
      drawn per concept and the definition order is shuffled every time. */
   var DOLL_BANK = [
     { key:'ai', term:'AI 人工智慧',
       defs:['讓電腦能做通常需要人類智慧的事，例如理解語言、辨認影像、做決定。這是範圍最大的概念。',
-            '一個大總稱：只要是讓電腦表現出「像人一樣思考、判斷」的方法，都算在裡面，範圍最大。'],
-      steps:['先想俄羅斯套娃：最外層最大，包住其他兩層。','AI 是總稱，凡是讓電腦表現出智慧行為的方法都算 AI。','所以 AI 配「讓電腦能做通常需要人類智慧的事，範圍最大」。'] },
+            '一個大總稱：只要是讓電腦表現出「像人一樣思考、判斷」的方法，都算在裡面，範圍最大。'] },
     { key:'ml', term:'ML 機器學習',
       defs:['不把每條規則都寫死，而是讓電腦從大量資料中自己找出規律、自己學會判斷。',
-            '餵給電腦很多範例資料，讓它自己歸納出規律，而不是由人把每條規則寫好。'],
-      steps:['ML 在套娃的中間層，是實現 AI 的一種方法。','它的特色不是人把規則寫死，而是餵資料讓電腦自己找規律。','所以 ML 配「從大量資料中自己找出規律、自己學會判斷」。'] },
+            '餵給電腦很多範例資料，讓它自己歸納出規律，而不是由人把每條規則寫好。'] },
     { key:'dl', term:'DL 深度學習',
       defs:['用很多層的「神經網路」來學習，特別擅長處理影像、語音這種複雜資料。',
-            '用層層相連的神經網路模仿大腦學習，面對照片、聲音這類複雜資料特別拿手。'],
-      steps:['DL 在套娃的最核心，是 ML 裡面的一種方法。','它用很多層神經網路，特別擅長影像、語音這種複雜資料。','所以 DL 配「用很多層的神經網路來學習」。'] }
+            '用層層相連的神經網路模仿大腦學習，面對照片、聲音這類複雜資料特別拿手。'] }
   ];
 
   /* Life bank: 8 scenario pairs, 5 drawn each time. */
   var LIFE_BANK = [
-    { key:'face', term:'手機人臉解鎖', sub:'看一眼就開機', def:'影像辨識：認出畫面裡的臉和特徵',
-      steps:['人臉解鎖要先「看」懂畫面裡的臉。','認出臉和特徵，屬於影像辨識。'] },
-    { key:'rec', term:'影片平台推薦', sub:'「猜你喜歡」越推越準', def:'推薦預測：從你的紀錄猜你下一步想看什麼',
-      steps:['「猜你喜歡」是根據你看過什麼來猜下一步。','這種從紀錄預測喜好，屬於推薦預測。'] },
-    { key:'spam', term:'垃圾郵件自動進垃圾桶', sub:'', def:'分類判斷：從範例學會分辨「是／不是」',
-      steps:['郵件被分成「正常」和「垃圾」兩類。','從範例學會分辨是或不是，屬於分類判斷。'] },
-    { key:'trans', term:'翻譯 App', sub:'拍菜單就翻成中文', def:'語言理解與轉換：讀懂一句話再換成另一種語言',
-      steps:['翻譯要先讀懂原句的意思。','再把意思換成另一種語言，屬於語言理解與轉換。'] },
-    { key:'chat', term:'和聊天機器人對話', sub:'它能寫故事、回答問題', def:'語言生成：逐字產生新的文字內容',
-      steps:['聊天機器人的回答是即時產生的新文字。','逐字產生新內容，屬於語言生成，也是生成式 AI 的能力。'] },
-    { key:'voice', term:'智慧音箱聽懂指令', sub:'說「播放音樂」它就照做', def:'語音辨識：把說話的聲音轉成文字，再判斷意思',
-      steps:['音箱要先把你說的聲音變成文字。','把聲音轉成文字再理解，屬於語音辨識。'] },
-    { key:'traffic', term:'地圖預估到達時間', sub:'出發前就知道會不會塞車', def:'資料預測：分析即時路況資料，預測行車時間與壅塞',
-      steps:['地圖收集很多車輛的即時路況資料。','用這些資料推算未來路況，屬於資料預測。'] },
-    { key:'draw', term:'輸入文字產生圖片', sub:'打一句話就畫出一張圖', def:'影像生成：根據文字描述產生新的圖片',
-      steps:['輸入的是文字，得到的是一張以前不存在的圖片。','產生新的圖片，屬於影像生成，也是生成式 AI 的能力。'] }
+    { key:'face', term:'手機人臉解鎖', sub:'看一眼就開機', def:'影像辨識：認出畫面裡的臉和特徵' },
+    { key:'rec', term:'影片平台推薦', sub:'「猜你喜歡」越推越準', def:'推薦預測：從你的紀錄猜你下一步想看什麼' },
+    { key:'spam', term:'垃圾郵件自動進垃圾桶', sub:'', def:'分類判斷：從範例學會分辨「是／不是」' },
+    { key:'trans', term:'翻譯 App', sub:'拍菜單就翻成中文', def:'語言理解與轉換：讀懂一句話再換成另一種語言' },
+    { key:'chat', term:'和聊天機器人對話', sub:'它能寫故事、回答問題', def:'語言生成：逐字產生新的文字內容' },
+    { key:'voice', term:'智慧音箱聽懂指令', sub:'說「播放音樂」它就照做', def:'語音辨識：把說話的聲音轉成文字，再判斷意思' },
+    { key:'traffic', term:'地圖預估到達時間', sub:'出發前就知道會不會塞車', def:'資料預測：分析即時路況資料，預測行車時間與壅塞' },
+    { key:'draw', term:'輸入文字產生圖片', sub:'打一句話就畫出一張圖', def:'影像生成：根據文字描述產生新的圖片' }
   ];
 
   var dollDrawn = [], lifeDrawn = [];
@@ -541,6 +497,10 @@
       b.type = 'button';
       b.className = 'pick';
       b.setAttribute(attr, item.key);
+      var badge = document.createElement('span');
+      badge.className = 'pair-badge';
+      badge.setAttribute('aria-hidden', 'true');
+      b.appendChild(badge);
       if (isTerm){
         b.appendChild(document.createTextNode(item.term));
         if (item.sub){
@@ -549,7 +509,7 @@
           b.appendChild(sm);
         }
       } else {
-        b.textContent = item.def;
+        b.appendChild(document.createTextNode(item.def));
       }
       box.appendChild(b);
     });
@@ -557,10 +517,10 @@
 
   function drawMatching(){
     dollDrawn = DOLL_BANK.map(function(item){
-      return { key:item.key, term:item.term, sub:'', def:pickOne(item.defs), steps:item.steps };
+      return { key:item.key, term:item.term, sub:'', def:pickOne(item.defs) };
     });
     lifeDrawn = sample(LIFE_BANK, 5).map(function(item){
-      return { key:item.key, term:item.term, sub:item.sub, def:item.def, steps:item.steps };
+      return { key:item.key, term:item.term, sub:item.sub, def:item.def };
     });
     dollDefOrder = shuffle(dollDrawn);
     lifeDefOrder = shuffle(lifeDrawn);
@@ -568,46 +528,37 @@
     renderMatchCol('dollDefs', dollDefOrder, 'data-def', false);
     renderMatchCol('lifeLeft', shuffle(lifeDrawn), 'data-term', true);
     renderMatchCol('lifeRight', lifeDefOrder, 'data-def', false);
+    ['dollTerms','lifeLeft'].forEach(function(boxId){
+      document.getElementById(boxId).querySelectorAll('.pick').forEach(function(b, i){
+        b.setAttribute('data-pair', i + 1);
+        b.querySelector('.pair-badge').textContent = i + 1;
+      });
+    });
   }
   drawMatching();
-  setupMatch('dollTerms', 'dollDefs', 'dollFeedback', 'doll', 3, function(term){
-    matchSolved.doll[term] = true;
-    var doll = document.getElementById('doll-' + term);
-    if (doll) doll.classList.add('matched');
-  }, matchAttempts.doll);
-  setupMatch('lifeLeft', 'lifeRight', 'lifeFeedback', 'match', 5, function(term){
-    matchSolved.life[term] = true;
-  }, matchAttempts.life);
+  setupMatch('dollTerms', 'dollDefs', 'dollFeedback', 'doll', 3, matchPairings.doll);
+  setupMatch('lifeLeft', 'lifeRight', 'lifeFeedback', 'match', 5, matchPairings.life);
 
   /* ---------- gen AI instant questions (bank of 8, draw 4) ---------- */
   var GEN_BANK = [
     { id:'gen-capability', q:'「生成式 AI」最主要的能力是什麼？',
-      opts:['把檔案分類整理好','產生新的內容，例如文字、圖片、音樂','讓電腦跑得更快'], ans:1,
-      explain:'「生成」就是創造出新的東西。生成式 AI 學過大量資料後，能產出以前不存在的文章、圖片或音樂，所以正確答案是「產生新的內容」。分類整理是傳統 AI 也會做的事，不是生成式 AI 的特色。' },
+      opts:['把檔案分類整理好','產生新的內容，例如文字、圖片、音樂','讓電腦跑得更快'], ans:1 },
     { id:'llm-learn', q:'大型語言模型（LLM，例如 ChatGPT 背後的模型）是怎麼學會說話的？',
-      opts:['工程師把每一句回答都事先寫好','讀過大量文字，學會預測「下一個詞最可能是什麼」','連上網路即時抄別人的文章'], ans:1,
-      explain:'LLM 用海量文字訓練，核心本領是預測下一個詞。一個詞接一個詞生成，就組成了看起來很流暢的回答。它不是背好答案，也不是即時抄襲。' },
+      opts:['工程師把每一句回答都事先寫好','讀過大量文字，學會預測「下一個詞最可能是什麼」','連上網路即時抄別人的文章'], ans:1 },
     { id:'judge-database', judge:true, q:'判斷題：ChatGPT 的回答，是從資料庫裡查到一篇現成的文章再貼給你。',
-      opts:['對','錯，它是逐字逐句即時生成的'], marks:['○','✕'], ans:1,
-      explain:'LLM 沒有一本「標準答案大全」。它根據你的問題，一個詞一個詞往下生成，所以同一個問題問兩次，回答可能不完全一樣。' },
+      opts:['對','錯，它是逐字逐句即時生成的'], marks:['○','✕'], ans:1 },
     { id:'judge-fluent', judge:true, q:'判斷題：AI 回答得很流暢、很有自信，就代表內容一定正確。',
-      opts:['對，流暢就是正確','錯，它可能一本正經地說錯話（幻覺）'], marks:['○','✕'], ans:1,
-      explain:'因為 LLM 是在「預測下一個詞」，不是在「查證事實」，所以它可能生成看起來合理、其實錯誤的內容，這叫做「幻覺」。重要資訊一定要再查證。' },
+      opts:['對，流暢就是正確','錯，它可能一本正經地說錯話（幻覺）'], marks:['○','✕'], ans:1 },
     { id:'gen-example', q:'下列哪一個是「生成式 AI」的例子？',
-      opts:['把郵件自動分成垃圾信和正常信','手機看臉就解鎖','輸入「一隻在月球上騎腳踏車的貓」，產生一張圖片'], ans:2,
-      explain:'生成式 AI 的特色是「創造新內容」。輸入文字描述就產生一張以前不存在的圖片，正是生成式 AI；分類郵件和人臉解鎖是判斷型 AI 的工作。' },
+      opts:['把郵件自動分成垃圾信和正常信','手機看臉就解鎖','輸入「一隻在月球上騎腳踏車的貓」，產生一張圖片'], ans:2 },
     { id:'llm-large', q:'大型語言模型（LLM）的「大型」，主要指的是什麼？',
-      opts:['模型的參數和訓練資料量非常龐大','螢幕和機身做得很大','每次回答的字數一定很多'], ans:0,
-      explain:'「大型」指的是模型規模：它有數量龐大的參數（模型裡可調整的數值），也用海量文字訓練，所以才能學會複雜的語言規律。' },
+      opts:['模型的參數和訓練資料量非常龐大','螢幕和機身做得很大','每次回答的字數一定很多'], ans:0 },
     { id:'judge-prompt', judge:true, q:'判斷題：給生成式 AI 的指令（提示詞）寫得越清楚、越具體，它通常越能產生符合需求的內容。',
-      opts:['對，指令越清楚，結果通常越符合需求','錯，指令寫什麼都沒差'], marks:['○','✕'], ans:0,
-      explain:'生成式 AI 是依照你的指令往下生成內容的。把想要的主題、格式、長度說清楚，它就比較不會「猜錯方向」，結果通常更符合需求。' },
+      opts:['對，指令越清楚，結果通常越符合需求','錯，指令寫什麼都沒差'], marks:['○','✕'], ans:0 },
     { id:'gen-responsible', q:'用生成式 AI 幫忙做報告，下列哪一個做法最負責任？',
-      opts:['直接複製貼上，不用檢查','把同學的個人資料輸入進去讓它整理','查證重要事實，並標明哪些部分用了 AI 協助'], ans:2,
-      explain:'AI 可能有幻覺，重要事實要再查證；標明 AI 協助的部分是誠實的做法。把別人的個人資料輸入 AI 則會侵犯隱私，不可以這樣做。' }
+      opts:['直接複製貼上，不用檢查','把同學的個人資料輸入進去讓它整理','查證重要事實，並標明哪些部分用了 AI 協助'], ans:2 }
   ];
   var genDrawn = [];
-  var genSolved = {};
   var genAnswers = {};
   var genBox = document.getElementById('genBox');
 
@@ -618,7 +569,7 @@
                  mark:item.judge ? item.marks[oi] : '' };
       }));
       opts.forEach(function(o, oi){ if (!item.judge) o.mark = ['A','B','C'][oi]; });
-      return { id:item.id, num:idx + 1, q:item.q, explain:item.explain, opts:opts };
+      return { id:item.id, num:idx + 1, q:item.q, opts:opts };
     });
     genBox.innerHTML = '';
     genDrawn.forEach(function(item){
@@ -644,13 +595,6 @@
         optsBox.appendChild(b);
       });
       wrap.appendChild(optsBox);
-      var ex = document.createElement('div');
-      ex.className = 'explain';
-      var strong = document.createElement('strong');
-      strong.textContent = '講解：';
-      ex.appendChild(strong);
-      ex.appendChild(document.createTextNode(item.explain));
-      wrap.appendChild(ex);
       genBox.appendChild(wrap);
     });
   }
@@ -661,73 +605,43 @@
     if (!opt || opt.disabled) return;
     var wrap = opt.closest('[data-genq]');
     var qid = wrap.getAttribute('data-genq');
-    if (genSolved[qid]) return;
     var item = null;
     genDrawn.forEach(function(it){ if (it.id === qid) item = it; });
     if (!item) return;
     var chosen = item.opts[Number(opt.getAttribute('data-oi'))];
-    var optText = chosen.mark + ' ' + chosen.text;
-    var prev = genAnswers[qid];
-    genAnswers[qid] = {
-      text: optText,
-      correct: chosen.correct,
-      firstText: prev ? prev.firstText : optText,
-      firstCorrect: prev ? prev.firstCorrect : chosen.correct,
-      attempts: (prev ? prev.attempts : 0) + 1
-    };
-    var explain = wrap.querySelector('.explain');
-    if (chosen.correct){
-      opt.classList.add('correct');
-      wrap.querySelectorAll('.opt').forEach(function(o){ o.disabled = true; });
-      genSolved[qid] = true;
-      state.gen = Object.keys(genSolved).length;
-      explain.classList.add('show');
-      renderProgress();
-    } else {
-      opt.classList.add('wrong');
-      opt.disabled = true;
-      explain.classList.add('show');
-    }
+    genAnswers[qid] = { text: chosen.mark + ' ' + chosen.text, correct: chosen.correct };
+    wrap.querySelectorAll('.opt').forEach(function(o){ o.classList.remove('selected'); });
+    opt.classList.add('selected');
+    state.gen = Object.keys(genAnswers).length;
+    renderProgress();
   });
 
   /* ---------- quiz (bank of 12, draw 6) ---------- */
   var QUIZ_BANK = [
     { q:'AI、ML、DL 三者，誰的範圍最大？',
-      opts:['DL 深度學習','AI 人工智慧','ML 機器學習'], ans:1,
-      steps:['先想俄羅斯套娃：最外層的那個，範圍最大。','影片說最外層是 AI，ML 在裡面，DL 在最核心。','所以範圍最大的是「AI 人工智慧」。'] },
+      opts:['DL 深度學習','AI 人工智慧','ML 機器學習'], ans:1 },
     { q:'機器學習（ML）最主要的學習方式是？',
-      opts:['工程師把每條規則都寫好','背下所有課本內容','從大量資料中自己找出規律'], ans:2,
-      steps:['先分清楚：傳統程式是人寫規則，電腦照做。','ML 不一樣，它是餵給電腦很多資料，讓它自己找規律。','所以答案是「從大量資料中自己找出規律」。'] },
+      opts:['工程師把每條規則都寫好','背下所有課本內容','從大量資料中自己找出規律'], ans:2 },
     { q:'下列哪一個最適合用深度學習（DL）來做？',
-      opts:['辨認照片裡是不是貓','把數字由小到大排序','計算 25 × 4'], ans:0,
-      steps:['DL 擅長處理複雜、模糊的資料，像影像和語音。','排序和乘法用固定規則就能算，不需要學習。','辨認照片需要從大量圖片學特徵，所以答案是「辨認照片裡是不是貓」。'] },
+      opts:['辨認照片裡是不是貓','把數字由小到大排序','計算 25 × 4'], ans:0 },
     { q:'「生成式 AI」和一般判斷型 AI 最大的不同是？',
-      opts:['它不需要用電','它能產生新的內容，如文字和圖片','它永遠不會出錯'], ans:1,
-      steps:['判斷型 AI 做的是分類、預測，例如分辨垃圾郵件。','生成式 AI 更進一步，能創造出新的文章或圖片。','但它也會出錯，所以答案是「它能產生新的內容」。'] },
+      opts:['它不需要用電','它能產生新的內容，如文字和圖片','它永遠不會出錯'], ans:1 },
     { q:'AI 一本正經地說出錯誤資訊，這種現象叫做？',
-      opts:['當機','中毒','幻覺'], ans:2,
-      steps:['LLM 是預測下一個詞，不是查證事實。','所以它可能生成聽起來合理、其實錯誤的內容。','這種現象叫做「幻覺」。'] },
+      opts:['當機','中毒','幻覺'], ans:2 },
     { q:'用 AI 查到重要資訊後，最負責任的做法是？',
-      opts:['直接複製貼上交出去','再找可靠來源查證一次','問 AI 第二次就好'], ans:1,
-      steps:['AI 可能有幻覺，流暢不代表正確。','問第二次還是同一個模型，無法保證查證。','找課本、官方網站等可靠來源對照，所以答案是「再找可靠來源查證一次」。'] },
+      opts:['直接複製貼上交出去','再找可靠來源查證一次','問 AI 第二次就好'], ans:1 },
     { q:'下列關於 AI、ML、DL 關係的敘述，哪一個正確？',
-      opts:['AI 是 DL 的一種','DL 是 ML 的一種，ML 是 AI 的一種','三者互不相關，各做各的'], ans:1,
-      steps:['想想套娃的包含關係：外層包住內層。','最外層 AI 包住 ML，ML 再包住 DL。','所以「DL 是 ML 的一種，ML 是 AI 的一種」才正確。'] },
+      opts:['AI 是 DL 的一種','DL 是 ML 的一種，ML 是 AI 的一種','三者互不相關，各做各的'], ans:1 },
     { q:'餵給機器學習模型的「訓練資料」，主要作用是什麼？',
-      opts:['讓電腦充電、補充電力','讓模型從範例中找出規律','讓螢幕顯示得更亮'], ans:1,
-      steps:['ML 不是靠人寫死規則，而是靠範例學習。','訓練資料就是大量範例，模型從中歸納規律。','所以答案是「讓模型從範例中找出規律」。'] },
+      opts:['讓電腦充電、補充電力','讓模型從範例中找出規律','讓螢幕顯示得更亮'], ans:1 },
     { q:'深度學習的神經網路有很多「層」，主要有什麼幫助？',
-      opts:['讓檔案變得比較大','可以逐層抽取特徵，處理影像、語音等複雜資料','完全不需要任何資料就能學習'], ans:1,
-      steps:['DL 在套娃最核心，特色就是多層神經網路。','每一層抽取更進階的特徵，從邊緣、形狀到整張臉。','所以多層能幫助處理複雜資料，答案是「逐層抽取特徵」。'] },
+      opts:['讓檔案變得比較大','可以逐層抽取特徵，處理影像、語音等複雜資料','完全不需要任何資料就能學習'], ans:1 },
     { q:'同一個問題問 ChatGPT 兩次，回答可能不完全一樣，主要原因是？',
-      opts:['它每次都從資料庫抽一篇現成文章','它是逐詞生成內容，選詞帶有機率性','它故意每次都說謊'], ans:1,
-      steps:['LLM 不是查現成文章，而是即時生成。','它預測下一個詞時，會依機率挑選，不一定每次挑同一個。','所以回答可能不同，答案是「逐詞生成、選詞帶有機率性」。'] },
+      opts:['它每次都從資料庫抽一篇現成文章','它是逐詞生成內容，選詞帶有機率性','它故意每次都說謊'], ans:1 },
     { q:'要訓練一個能分辨貓和狗照片的模型，下列哪種資料最適合？',
-      opts:['大量已經標好「貓」或「狗」的照片','一張貓的照片就夠了','貓和狗的文字定義各一句'], ans:0,
-      steps:['模型要從範例中學特徵，範例越多越好。','照片還要標好答案，模型才知道自己猜得對不對。','所以答案是「大量標好貓或狗的照片」。'] },
+      opts:['大量已經標好「貓」或「狗」的照片','一張貓的照片就夠了','貓和狗的文字定義各一句'], ans:0 },
     { q:'下列哪一個「不是」AI 的應用？',
-      opts:['手機人臉解鎖','影片平台推薦你喜歡的影片','用計算機按 25 × 4 得到 100'], ans:2,
-      steps:['人臉解鎖要辨認影像，影片推薦要預測喜好，都是 AI。','計算機乘法是固定規則照算，沒有學習、沒有判斷。','所以「不是 AI」的是用計算機算乘法。'] }
+      opts:['手機人臉解鎖','影片平台推薦你喜歡的影片','用計算機按 25 × 4 得到 100'], ans:2 }
   ];
   var MARKS = ['A','B','C'];
   var quizBox = document.getElementById('quizBox');
@@ -735,7 +649,6 @@
   var QUIZ = [];
   var quizAnswers = [];
   var quizDone = false;
-  var quizScore = null;
 
   function drawQuiz(){
     QUIZ = sample(QUIZ_BANK, 6).map(function(item, qi){
@@ -746,7 +659,7 @@
       opts.forEach(function(o, oi){ if (o.correct) ans = oi; });
       return { q:(qi + 1) + '．' + item.q,
                opts:opts.map(function(o){ return o.text; }),
-               ans:ans, steps:item.steps };
+               ans:ans };
     });
     quizAnswers = new Array(QUIZ.length).fill(-1);
     quizBox.innerHTML = '';
@@ -784,49 +697,14 @@
         opts.appendChild(b);
       });
       wrap.appendChild(opts);
-      var ex = document.createElement('div');
-      ex.className = 'explain';
-      ex.id = 'quizExplain' + qi;
-      wrap.appendChild(ex);
       quizBox.appendChild(wrap);
     });
   }
   drawQuiz();
 
-  function revealQuizResults(){
+  function finalizeQuiz(){
     quizDone = true;
-    var score = 0;
-    QUIZ.forEach(function(item, qi){
-      var wrap = quizBox.children[qi];
-      var opts = wrap.querySelectorAll('.opt');
-      var correct = quizAnswers[qi] === item.ans;
-      if (correct) score++;
-      opts.forEach(function(o, oi){
-        o.classList.remove('selected');
-        if (oi === item.ans) o.classList.add('correct');
-        else if (oi === quizAnswers[qi]) o.classList.add('wrong');
-        o.disabled = true;
-      });
-      var ex = document.getElementById('quizExplain' + qi);
-      var head = correct ? '✓ 答對了！' :
-        (quizAnswers[qi] === -1 ? '○ 這題未作答，我們一步一步來看：' : '✕ 這題答錯了，我們一步一步來看：');
-      var html = '<strong>' + head + '</strong>';
-      html += '<p style="margin:8px 0 0">正確答案：<strong>' + MARKS[item.ans] + ' ' +
-        item.opts[item.ans] + '</strong></p><ol>';
-      item.steps.forEach(function(st){ html += '<li>' + st + '</li>'; });
-      html += '</ol>';
-      ex.innerHTML = html;
-      ex.classList.add('show');
-    });
-    quizScore = score;
-    var box = document.getElementById('scoreBox');
-    document.getElementById('scoreBig').textContent = score + ' / ' + QUIZ.length + ' 題・' + (score * 7) + ' / 42 分';
-    document.getElementById('scoreMsg').textContent =
-      score === QUIZ.length ? '小測驗滿分！AI、ML、DL 的關係你完全搞懂了。完整成績單在頁面最下方。' :
-      score >= 4 ? '很不錯！把上面答錯題目的講解再看一次，就更穩了。完整成績單在頁面最下方。' :
-      '沒關係，回到上面的講解一步一步看，再想想套娃的比喻，你可以的！完整成績單在頁面最下方。';
-    box.classList.add('show');
-    quizHint.textContent = '已送出批改，作答已鎖定。';
+    quizHint.textContent = '已送出批改，作答已鎖定。正確答案與詳解等老師發還成績後再公布。';
     quizHint.className = 'feedback good';
   }
 
@@ -847,107 +725,53 @@
   var restartArmed = false;
   var restartTimer = null;
 
-  var OPEN_ITEMS = [
-    { id:'pre1', group:'第 1 區・觀看前想一想', q:'（1）你平常有用過哪些 AI？在哪裡用到？' },
-    { id:'pre2', group:'第 1 區・觀看前想一想', q:'（2）你覺得「人工智慧（AI）」是什麼？用自己的話寫一句。' },
-    { id:'pre3', group:'第 1 區・觀看前想一想', q:'（3）AI、ML、DL 這三個詞，你覺得誰的範圍最大？為什麼？' },
-    { id:'dis1', group:'第 6 區・觀看後討論', q:'（1）AI 帶來的好處：舉一個例子，說明 AI 怎麼幫到人。' },
-    { id:'dis2', group:'第 6 區・觀看後討論', q:'（2）AI 的限制：什麼情況下 AI 會出錯？「幻覺」是什麼？' },
-    { id:'dis3', group:'第 6 區・觀看後討論', q:'（3）查證與負責任使用：用 AI 查資料或寫作業時，你會怎麼做才負責任？' }
-  ];
+  var OPEN_ITEM_COUNT = 6;
 
   function escapeHtml(s){
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
       .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
-  function itemByKey(items, key){
-    for (var i = 0; i < items.length; i++) if (items[i].key === key) return items[i];
-    return null;
-  }
   function makeSection(title, full, items){
-    var score = 0, correct = 0;
-    items.forEach(function(it){ score += it.earned; if (it.status === 'ok') correct++; });
-    return { title:title, full:full, score:score, correct:correct, items:items };
+    var score = 0;
+    items.forEach(function(it){ score += it.earned; });
+    return { title:title, full:full, score:score };
   }
-  function matchItems(items, attempts, solved, perPoint){
+  function matchItems(items, pairing, perPoint){
     return items.map(function(item){
-      var att = attempts[item.key];
-      var status, label, student;
-      if (!att){
-        status = 'blank'; label = '○ 未作答';
-        student = '（未作答）';
-      } else if (att.firstCorrect){
-        status = 'ok'; label = '✓ 第一次配對答對';
-        student = item.def;
-      } else {
-        status = 'no'; label = '✕ 第一次配對答錯';
-        var chosen = itemByKey(items, att.firstDef);
-        student = chosen ? chosen.def : '（配對錯誤）';
-        if (solved[item.key]) student += '（後來已修正配對正確，但以第一次作答計分）';
-        else student += '（尚未修正完成）';
-      }
-      return { title:item.term, status:status, statusLabel:label,
-        earned: status === 'ok' ? perPoint : 0, full:perPoint,
-        student:student, correctAns:item.def, steps:item.steps };
+      var ok = pairing[item.key] === item.key;
+      return { earned: ok ? perPoint : 0, full:perPoint };
     });
   }
   function computeGrade(){
     var sections = [];
     sections.push(makeSection('第 2 區・俄羅斯套娃配對', 18,
-      matchItems(dollDrawn, matchAttempts.doll, matchSolved.doll, 6)));
+      matchItems(dollDrawn, matchPairings.doll, 6)));
 
     var genItems = genDrawn.map(function(item){
       var a = genAnswers[item.id];
-      var correctOpt = item.opts.filter(function(o){ return o.correct; })[0];
-      var correctAns = correctOpt.mark + ' ' + correctOpt.text;
-      var status, label, student;
-      if (!a){
-        status = 'blank'; label = '○ 未作答'; student = '（未作答）';
-      } else if (a.firstCorrect){
-        status = 'ok'; label = '✓ 第一次答對'; student = a.firstText;
-      } else {
-        status = 'no'; label = '✕ 第一次答錯'; student = a.firstText;
-        if (genSolved[item.id]) student += '（後來已修正答對，但以第一次作答計分）';
-        else student += '（尚未修正完成）';
-      }
-      return { title:'Q' + item.num + '．' + item.q,
-        status:status, statusLabel:label, earned: status === 'ok' ? 5 : 0, full:5,
-        student:student, correctAns:correctAns, explainText:item.explain };
+      var ok = !!(a && a.correct);
+      return { earned: ok ? 5 : 0, full:5 };
     });
     sections.push(makeSection('第 3 區・生成式 AI 與 LLM', 20, genItems));
 
     sections.push(makeSection('第 4 區・生活應用連連看', 20,
-      matchItems(lifeDrawn, matchAttempts.life, matchSolved.life, 4)));
+      matchItems(lifeDrawn, matchPairings.life, 4)));
 
     var quizItems = QUIZ.map(function(item, qi){
-      var status, label, student;
-      if (quizAnswers[qi] === -1){
-        status = 'blank'; label = '○ 未作答'; student = '（未作答）';
-      } else if (quizAnswers[qi] === item.ans){
-        status = 'ok'; label = '✓ 答對';
-        student = MARKS[quizAnswers[qi]] + ' ' + item.opts[quizAnswers[qi]];
-      } else {
-        status = 'no'; label = '✕ 答錯';
-        student = MARKS[quizAnswers[qi]] + ' ' + item.opts[quizAnswers[qi]];
-      }
-      return { title:item.q, status:status, statusLabel:label,
-        earned: status === 'ok' ? 7 : 0, full:7, student:student,
-        correctAns:MARKS[item.ans] + ' ' + item.opts[item.ans], steps:item.steps };
+      var ok = quizAnswers[qi] === item.ans;
+      return { earned: ok ? 7 : 0, full:7 };
     });
     sections.push(makeSection('第 5 區・小測驗', 42, quizItems));
 
-    var total = 0, correctCount = 0, totalItems = 0;
-    sections.forEach(function(sec){
-      total += sec.score; correctCount += sec.correct; totalItems += sec.items.length;
-    });
+    var total = 0;
+    sections.forEach(function(sec){ total += sec.score; });
     var band =
       total >= 90 ? { grade:'A', label:'優異', msg:'太棒了！AI、ML、DL 的關係和生成式 AI 的運作，你都掌握得很穩。' } :
-      total >= 80 ? { grade:'B', label:'良好', msg:'很不錯！把下面答錯題目的講解再看一次，就能更上一層樓。' } :
-      total >= 70 ? { grade:'C', label:'基礎達標', msg:'基本概念已經有了，再複習答錯的題目，特別是套娃的包含關係。' } :
-      total >= 60 ? { grade:'D', label:'待加強', msg:'有幾個觀念還不穩，建議重看影片重點段落，再對照下面的逐步講解。' } :
-                    { grade:'E', label:'需要複習', msg:'別灰心，先重看影片，再一步一步看下面的講解，然後按「重新作答」再挑戰一次。' };
-    return { sections:sections, total:total, correctCount:correctCount,
-             totalItems:totalItems, band:band };
+      total >= 80 ? { grade:'B', label:'良好', msg:'很不錯！等老師發還成績公布解答後，再一起檢討，就能更上一層樓。' } :
+      total >= 70 ? { grade:'C', label:'基礎達標', msg:'基本概念已經有了，等老師公布解答後，特別複習套娃的包含關係。' } :
+      total >= 60 ? { grade:'D', label:'待加強', msg:'有幾個觀念還不穩，建議重看影片重點段落，等老師公布解答後再對照檢討。' } :
+                    { grade:'E', label:'需要複習', msg:'別灰心，先重看影片，等老師公布解答後一起檢討，也可以按「重新作答」再挑戰一次。' };
+    return { sections:sections, total:total, band:band };
   }
 
   function blankCount(ids){
@@ -959,11 +783,8 @@
     if (preBlank) list.push({ text:'第 1 區「觀看前想一想」有 ' + preBlank + ' 題未填寫（開放題，交教師批改）', target:'sec-pre' });
     if (state.doll < 3) list.push({ text:'第 2 區「俄羅斯套娃配對」還有 ' + (3 - state.doll) + ' 組未完成配對', target:'sec-doll' });
     var genAttempted = Object.keys(genAnswers).length;
-    if (state.gen < 4){
-      var parts = [];
-      if (genAttempted < 4) parts.push((4 - genAttempted) + ' 題未作答');
-      if (genAttempted - state.gen > 0) parts.push((genAttempted - state.gen) + ' 題第一次答錯、尚未修正');
-      list.push({ text:'第 3 區「生成式 AI 與 LLM」' + parts.join('、'), target:'sec-gen' });
+    if (genAttempted < 4){
+      list.push({ text:'第 3 區「生成式 AI 與 LLM」有 ' + (4 - genAttempted) + ' 題未作答', target:'sec-gen' });
     }
     if (state.match < 5) list.push({ text:'第 4 區「生活應用連連看」還有 ' + (5 - state.match) + ' 組未完成配對', target:'sec-match' });
     var quizBlank = quizAnswers.filter(function(a){ return a === -1; }).length;
@@ -1005,10 +826,6 @@
   function renderReport(){
     var r = gradeResult;
     var cls = val('classInput'), seat = val('seatInput'), name = val('nameInput');
-    var pledges = [];
-    document.querySelectorAll('#pledgeChips .chip.on').forEach(function(chip){
-      pledges.push(chip.textContent.replace(/^✓\s*/,'').trim());
-    });
     var h = '';
     h += '<div class="report-top">';
     h += '<div class="total-circle"><div><div class="total-num">' + r.total + '</div><div class="total-full">客觀題總分 / 100 分</div></div></div>';
@@ -1019,64 +836,18 @@
     h += '<p style="margin-top:12px;font-weight:700;color:var(--ink)">' + escapeHtml(name) + '，' + r.band.msg + '</p>';
     h += '</div></div>';
 
-    h += '<div class="summary-grid">';
-    h += '<div class="summary-item"><span class="num">' + r.total + ' / 100</span><span class="lab">客觀題總分</span></div>';
-    h += '<div class="summary-item"><span class="num">' + r.correctCount + ' / ' + r.totalItems + ' 題</span><span class="lab">客觀題答對題數</span></div>';
-    h += '<div class="summary-item"><span class="num">' + OPEN_ITEMS.length + ' 題</span><span class="lab">開放題待教師批改</span></div>';
-    h += '</div>';
-
     h += '<div class="section-scores">';
     r.sections.forEach(function(sec){
       var pctW = Math.round(sec.score / sec.full * 100);
       h += '<div class="section-score"><h3>' + escapeHtml(sec.title) + '</h3>';
       h += '<div class="score-line">' + sec.score + ' / ' + sec.full + ' 分</div>';
-      h += '<div class="score-sub">答對 ' + sec.correct + ' / ' + sec.items.length + ' 題</div>';
       h += '<div class="mini-track"><div class="mini-fill" style="width:' + pctW + '%"></div></div></div>';
     });
     h += '</div>';
 
-    r.sections.forEach(function(sec){
-      h += '<div class="report-group"><h3>' + escapeHtml(sec.title) + '</h3>';
-      h += '<p class="group-sub">得分 ' + sec.score + ' / ' + sec.full + ' 分・答對 ' + sec.correct + ' / ' + sec.items.length + ' 題</p>';
-      sec.items.forEach(function(it){
-        var badgeCls = it.status === 'ok' ? 'ok' : 'no';
-        h += '<div class="report-item"><div class="report-item-head"><h4>' + escapeHtml(it.title) + '</h4>';
-        h += '<span class="status-badge ' + badgeCls + '">' + escapeHtml(it.statusLabel) + '・' + it.earned + ' / ' + it.full + ' 分</span></div>';
-        h += '<p><span class="ans-label">你的答案：</span>' + escapeHtml(it.student) + '</p>';
-        h += '<p><span class="ans-label">正確答案：</span>' + escapeHtml(it.correctAns) + '</p>';
-        if (it.steps && it.steps.length){
-          h += '<p><span class="ans-label">逐步講解：</span></p><ol>';
-          it.steps.forEach(function(st){ h += '<li>' + escapeHtml(st) + '</li>'; });
-          h += '</ol>';
-        } else if (it.explainText){
-          h += '<p><span class="ans-label">講解：</span>' + escapeHtml(it.explainText) + '</p>';
-        }
-        h += '</div>';
-      });
-      h += '</div>';
-    });
-
-    h += '<div class="report-group"><h3>開放題・教師批改</h3>';
-    h += '<p class="group-sub">以下 ' + OPEN_ITEMS.length + ' 題不自動給分，不計入上面的客觀題 100 分，由老師批改。';
-    h += '我的使用承諾：' + (pledges.length ? escapeHtml(pledges.join('、')) : '（未點選）') + '</p>';
-    var lastGroup = '';
-    OPEN_ITEMS.forEach(function(item){
-      if (item.group !== lastGroup){
-        h += '<p class="group-sub" style="margin-top:16px">' + escapeHtml(item.group) + '</p>';
-        lastGroup = item.group;
-      }
-      var ans = val(item.id);
-      h += '<div class="report-item"><div class="report-item-head"><h4>' + escapeHtml(item.q) + '</h4>';
-      h += '<span class="status-badge pending">待教師批改</span></div>';
-      h += '<p><span class="ans-label">你的答案：</span>' +
-        (ans ? escapeHtml(ans).replace(/\n/g,'<br>') : '（未填寫）') + '</p>';
-      h += '<p><span class="ans-label">批改方式：</span>本題由老師批改，不自動給分。</p>';
-      h += '</div>';
-    });
-    h += '</div>';
-
     h += '<div class="report-note">本成績單的 ' + r.total + ' 分為客觀題分數（滿分 100 分）；第 1 區與第 6 區共 ' +
-      OPEN_ITEMS.length + ' 題開放題待教師批改，老師可能會另外給分或評語。</div>';
+      OPEN_ITEM_COUNT + ' 題開放題待教師批改，老師可能會另外給分或評語。' +
+      '正確答案與詳解將由老師發還成績後再公布。</div>';
     h += '<div class="grade-actions">';
     h += '<button type="button" class="restart-btn" id="restartBtnReport">重新作答</button>';
     h += '</div>';
@@ -1093,14 +864,11 @@
     submittedAt = new Date();
     gradeResult = computeGrade();
     document.getElementById('missingPanel').classList.remove('show');
-    revealQuizResults();
-    genDrawn.forEach(function(item){
-      var wrap = genBox.querySelector('[data-genq="' + item.id + '"]');
-      if (!wrap) return;
-      wrap.querySelector('.explain').classList.add('show');
-      item.opts.forEach(function(o, oi){
-        if (o.correct) wrap.querySelectorAll('.opt')[oi].classList.add('correct');
-      });
+    finalizeQuiz();
+    /* 送出後只顯示分數：正確答案與詳解等老師發還成績後再公布。 */
+    document.querySelectorAll('.pick.selected').forEach(function(b){ b.classList.remove('selected'); });
+    ['dollFeedback','lifeFeedback'].forEach(function(id){
+      document.getElementById(id).textContent = '';
     });
     lockAnswers();
     document.body.classList.add('graded');
@@ -1189,32 +957,22 @@
     submittedAt = null;
     state.pre = 0; state.doll = 0; state.gen = 0;
     state.match = 0; state.quiz = 0; state.discuss = 0;
-    clearObj(matchSolved.doll); clearObj(matchSolved.life);
-    clearObj(matchAttempts.doll); clearObj(matchAttempts.life);
-    clearObj(genSolved); clearObj(genAnswers);
+    clearObj(matchPairings.doll); clearObj(matchPairings.life);
+    clearObj(genAnswers);
     drawMatching();
     drawGen();
     drawQuiz();
     matchResets.forEach(function(reset){ reset(); });
     quizAnswers.fill(-1);
     quizDone = false;
-    quizScore = null;
     document.querySelectorAll('textarea').forEach(function(a){ a.value = ''; });
     document.querySelectorAll('.pick,.opt').forEach(function(b){
-      b.classList.remove('selected','correct','wrong');
+      b.classList.remove('selected','paired');
       b.disabled = false;
     });
-    document.querySelectorAll('.doll').forEach(function(d){ d.classList.remove('matched'); });
     ['dollFeedback','lifeFeedback'].forEach(function(id){
       document.getElementById(id).textContent = '';
     });
-    document.querySelectorAll('[data-genq] .explain').forEach(function(ex){ ex.classList.remove('show'); });
-    QUIZ.forEach(function(item, qi){
-      var ex = document.getElementById('quizExplain' + qi);
-      ex.classList.remove('show');
-      ex.innerHTML = '';
-    });
-    document.getElementById('scoreBox').classList.remove('show');
     quizHint.textContent = '已選 0 / 6 題。選好後到頁面最下方按「送出批改」。';
     quizHint.className = 'feedback';
     document.querySelectorAll('#pledgeChips .chip').forEach(function(chip){
@@ -1243,7 +1001,7 @@
     gf.textContent = '已清除全部作答並換了一組新的隨機題目（班級、座號、姓名保留），可以重新開始。';
     gf.style.color = 'var(--good)';
     document.getElementById('finishMsg').textContent =
-      '你已經分得清 AI、ML、DL，也知道生成式 AI 和 LLM 是怎麼運作的。記得：AI 回答得再流暢，重要資訊還是要查證喔！';
+      '所有區都完成了，記得按「送出批改」。送出後只顯示分數，正確答案與詳解等老師發還成績後再公布。';
     renderProgress();
     window.scrollTo({ top:0, behavior:'auto' });
   }
@@ -1269,9 +1027,9 @@
     return "";
   }
   function scoreText(){
-    var ids = ["total-score","scoreBig"];
-    for (var i=0;i<ids.length;i++){
-      var el = document.getElementById(ids[i]);
+    var sels = ["#total-score","#scoreBig","#score-total","#scoreNum","#totalScore","#report-score",".total-num",".report-total",".scorehero .num",".score-hero .num",".total-box .num",".total-circle .num",".score-card .total",".total"];
+    for (var i=0;i<sels.length;i++){
+      var el = document.querySelector(sels[i]);
       if (el){
         var t = (el.innerText || el.textContent || "").trim();
         var m = t.match(/(\d+(?:\.\d+)?)/);

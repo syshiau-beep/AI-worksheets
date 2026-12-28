@@ -82,16 +82,9 @@ input.missing{border-color:var(--bad);background:var(--badbg)}
 .opt:hover{border-color:var(--line)}
 .opt input{width:26px;height:26px;margin-top:3px;accent-color:var(--violet);flex:none;cursor:pointer}
 .opt:has(input:checked){border-color:var(--violet);background:var(--soft2)}
-.opt.correct{border-color:var(--good);background:var(--goodbg)}
-.opt.wrong{border-color:var(--bad);background:var(--badbg)}
 .num-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .num-row input{width:170px;text-align:center;font-size:22px;font-weight:800}
 .unit{font-weight:700;color:var(--muted)}
-.feedback{display:none;border-radius:14px;padding:14px 18px;margin:12px 0 8px;font-size:18px}
-.feedback.show{display:block}
-.feedback.ok{background:var(--goodbg);border:2px solid var(--good)}
-.feedback.no{background:var(--badbg);border:2px solid var(--bad)}
-.feedback b{font-size:19px}
 .steps{background:var(--soft);border-radius:16px;padding:16px 20px;margin:14px 0}
 .steps ol{margin:6px 0;padding-left:28px}
 .steps li{margin:6px 0}
@@ -133,7 +126,6 @@ table{width:100%;border-collapse:collapse;margin:16px 0;font-size:18px}
 th,td{border:2px solid var(--line);padding:10px 12px;text-align:left}
 th{background:var(--soft)}
 td.pts{text-align:right;font-weight:800;white-space:nowrap}
-.teacher-note{background:var(--soft);border-radius:14px;padding:12px 18px}
 footer{color:var(--muted);text-align:center;font-size:16px;margin-top:8px}
 </style>
 </head>
@@ -292,7 +284,7 @@ footer{color:var(--muted);text-align:center;font-size:16px;margin-top:8px}
 
   <section class="card" style="text-align:center">
     <h2 style="color:var(--violet)">✅ 完成後送出批改</h2>
-    <p class="sub">送出後會出現 100 分成績單，逐題告訴你對錯和講解；討論題由老師批改。</p>
+    <p class="sub">送出後只會出現總分與各區得分，正確答案與詳解等老師發還成績後再公布；討論題由老師批改。</p>
     <div class="btn-row" style="justify-content:center">
       <button type="button" class="primary" id="submitBtn">送出批改</button>
     </div>
@@ -310,10 +302,6 @@ footer{color:var(--muted);text-align:center;font-size:16px;margin-top:8px}
       <thead><tr><th>部分</th><th style="text-align:right">得分</th></tr></thead>
       <tbody id="scoreTable"></tbody>
     </table>
-    <p class="teacher-note">📝 E. 討論題由<b>老師批改</b>，不計入上面的 100 分。往上捲動可以看每一題的對錯與講解。</p>
-    <div class="btn-row">
-      <button type="button" class="primary" id="retryBtn">重新作答（換一組題目）</button>
-    </div>
   </section>
 
   <footer>3-2 線性回歸 ・ 八年級互動學習單</footer>
@@ -589,7 +577,6 @@ function renderQuestions(){
               '<input type="number" id="in-'+item.id+'" inputmode="decimal" placeholder="填數字">'+
               '<span class="unit">'+item.unit+'</span></div>';
       }
-      html+='<div class="feedback" id="fb-'+item.id+'"></div>';
       div.innerHTML=html;
       box.appendChild(div);
     });
@@ -701,6 +688,7 @@ function correctText(item){
   return item.ans+" "+item.unit;
 }
 document.getElementById("submitBtn").addEventListener("click",function(){
+  if(graded) return;
   var cls=document.getElementById("cls"),seat=document.getElementById("seat"),name=document.getElementById("name");
   var missing=false;
   [cls,seat,name].forEach(function(el){
@@ -742,18 +730,6 @@ function grade(){
       var ok = item.type==="choice" ? val===item.ans
              : (val!==null && !isNaN(val) && Math.abs(val-item.ans)<=0.01);
       if(ok) got+=item.pts;
-      var fb=document.getElementById("fb-"+item.id);
-      fb.className="feedback show "+(ok?"ok":"no");
-      fb.innerHTML="<b>"+(ok?"✅ 答對了！（+"+item.pts+" 分）":"❌ 答錯了（0 分）")+"</b><br>"+
-        "你的答案："+answerText(item,val)+"<br>正確答案："+correctText(item)+"<br>講解："+item.why;
-      if(item.type==="choice"){
-        document.querySelectorAll('#q-'+item.id+' .opt').forEach(function(label){
-          var i=parseInt(label.getAttribute("data-opt"),10);
-          label.classList.remove("correct","wrong");
-          if(i===item.ans) label.classList.add("correct");
-          else if(i===val) label.classList.add("wrong");
-        });
-      }
       detail.push({sec:key,label:key+(idx+1),q:item.q,
                    options:item.type==="choice"?item.opts.map(function(opt,i){return optionText(item,i);}):null,
                    yours:answerText(item,val),correct:correctText(item),
@@ -767,30 +743,24 @@ function grade(){
   document.getElementById("totalScore").textContent=total;
   var gradeText = total>=90?"🌟 優等：線性回歸小達人！"
                 : total>=80?"👍 甲等：觀念很清楚，繼續保持！"
-                : total>=70?"💪 乙等：大致理解，看看錯題講解再想一想。"
-                : total>=60?"📚 丙等：及格了，建議重看影片再訂正。"
-                : "🌱 需要加油：重看影片和上面的範例，再重新作答一次！";
+                : total>=70?"💪 乙等：大致理解，繼續加油！"
+                : total>=60?"📚 丙等：及格了，建議重看影片複習。"
+                : "🌱 需要加油：重看影片和上面的範例，複習觀念！";
   document.getElementById("gradeText").textContent=gradeText;
   document.getElementById("resultWho").textContent=
     document.getElementById("cls").value.trim()+" 班　座號 "+document.getElementById("seat").value.trim()+
     "　"+document.getElementById("name").value.trim();
   document.getElementById("result").classList.add("show");
-  document.getElementById("submitBtn").textContent="重新批改";
+  var submitBtn=document.getElementById("submitBtn");
+  submitBtn.textContent="已送出批改";
+  submitBtn.disabled=true;
+  document.querySelectorAll('#infoCard input,[data-questions] input,#secE textarea').forEach(function(el){
+    el.disabled=true;
+  });
   graded=true; warned=false;
   lastResult={total:total,detail:detail,gradeText:gradeText};
   document.getElementById("result").scrollIntoView({behavior:"smooth"});
 }
-document.getElementById("retryBtn").addEventListener("click",function(){
-  buildSessionQuestions(sessionSignature(SECTIONS));
-  renderQuestions();
-  document.getElementById("result").classList.remove("show");
-  document.getElementById("warnNotice").classList.remove("show");
-  document.getElementById("submitBtn").textContent="送出批改";
-  graded=false; warned=false; lastResult=null;
-  updateProgress();
-  document.getElementById("secA").scrollIntoView({behavior:"smooth"});
-});
-
 </script>
 
 <!-- ===== 學生作答回傳（GitHub Pages 版注入，不影響題目與批改） ===== -->
@@ -807,9 +777,9 @@ document.getElementById("retryBtn").addEventListener("click",function(){
     return "";
   }
   function scoreText(){
-    var ids = ["total-score","scoreBig"];
-    for (var i=0;i<ids.length;i++){
-      var el = document.getElementById(ids[i]);
+    var sels = ["#total-score","#scoreBig","#score-total","#scoreNum","#totalScore","#report-score",".total-num",".report-total",".scorehero .num",".score-hero .num",".total-box .num",".total-circle .num",".score-card .total",".total"];
+    for (var i=0;i<sels.length;i++){
+      var el = document.querySelector(sels[i]);
       if (el){
         var t = (el.innerText || el.textContent || "").trim();
         var m = t.match(/(\d+(?:\.\d+)?)/);

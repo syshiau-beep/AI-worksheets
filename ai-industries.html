@@ -135,10 +135,6 @@
     width:100%;min-height:52px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;
     background:var(--surface);color:var(--ink);
   }
-  .feedback{min-height:1.6em;margin:6px 0 0;font-weight:700;font-size:.98rem}
-  .feedback.ok{color:var(--good)} .feedback.no{color:var(--bad)}
-  select.correct{border-color:var(--good);background:var(--good-bg)}
-  select.wrong{border-color:var(--bad);background:var(--bad-bg)}
 
   /* matching */
   .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;margin-top:8px}
@@ -150,9 +146,8 @@
     font-weight:700;line-height:1.45;
   }
   .match-btn.selected{border-color:var(--violet);background:var(--surface);box-shadow:0 0 0 3px var(--line)}
-  .match-btn.matched{border-color:var(--good);background:var(--good-bg);color:var(--ink);cursor:default}
-  .match-btn.shake{animation:shake .35s ease;border-color:var(--bad);background:var(--bad-bg)}
-  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .match-btn.paired{border-color:var(--violet);background:var(--surface)}
+  .match-btn:disabled{opacity:.75;cursor:default}
   .match-status{font-weight:900;min-height:1.7em;margin:6px 0}
   .ghost-btn{
     min-height:48px;padding:10px 20px;border-radius:999px;border:2px solid var(--violet);
@@ -168,25 +163,11 @@
   }
   .opt input{width:24px;height:24px;margin-top:3px;accent-color:var(--violet);flex:0 0 auto}
   .opt:has(input:checked){border-color:var(--violet);box-shadow:0 0 0 3px var(--line)}
-  .opt.right{border-color:var(--good);background:var(--good-bg)}
-  .opt.missed{border-color:var(--bad);background:var(--bad-bg)}
-  .explain{display:none;margin-top:14px;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:14px 18px}
-  .explain.show{display:block}
-  .explain ol{margin:8px 0 0;padding-left:1.5em}
-  .explain li{margin:4px 0}
   .primary-btn{
     min-height:56px;padding:12px 30px;border:none;border-radius:999px;color:#fff;font-weight:900;font-size:1.1rem;
     background:linear-gradient(90deg,var(--blue),var(--violet));
   }
   .primary-btn:hover{filter:brightness(1.12)}
-  .score{
-    display:none;margin-top:20px;border-radius:16px;padding:20px;text-align:center;
-    background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;
-  }
-  .score.show{display:block}
-  .score .big{font-size:2.4rem;font-weight:900;line-height:1.2}
-  .score p{margin:6px 0 0}
-  .quiz-msg{font-weight:900;color:var(--bad);min-height:1.7em;margin:10px 0 0}
 
   .celebrate{
     display:none;margin-top:26px;border-radius:var(--radius);padding:34px 26px;text-align:center;color:#fff;
@@ -223,14 +204,6 @@
   .score-table th{background:var(--surface2)}
   .score-table .num{text-align:right;white-space:nowrap;font-weight:900}
   @media (max-width:560px){ .score-table th,.score-table td{padding:8px} .report-body{padding:18px 14px} }
-  .detail-item{border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:var(--surface2)}
-  .detail-item.is-right{border-color:var(--good)}
-  .detail-item.is-wrong{border-color:var(--bad)}
-  .detail-item p{margin:4px 0}
-  .detail-item .verdict{font-weight:900}
-  .detail-item.is-right .verdict{color:var(--good)}
-  .detail-item.is-wrong .verdict{color:var(--bad)}
-  .detail-item ol{margin:6px 0;padding-left:1.5em}
   .teacher-tag{display:inline-block;padding:2px 12px;border-radius:999px;background:var(--warn-bg);border:1.5px solid #d97706;font-weight:900;font-size:.92rem}
   .locked-note{display:none;font-weight:900;color:var(--violet);margin:14px 0 0}
   body.locked .locked-note{display:block}
@@ -316,7 +289,7 @@
   <!-- 2 五大領域 -->
   <section id="cards">
     <div class="sec-head"><div class="sec-num">2</div><h2>五大領域卡片</h2></div>
-    <p class="sec-desc">看影片時，逐一完成每張卡片：選出「AI 幫忙做什麼」和「人還要做什麼」。卡片與選項的順序每次開啟都不同。選對會出現綠色勾勾，選錯可以再想一想、重新選。</p>
+    <p class="sec-desc">看影片時，逐一完成每張卡片：選出「AI 幫忙做什麼」和「人還要做什麼」。卡片與選項的順序每次開啟都不同。作答時不會顯示對錯，送出後只出現分數，解答等老師發還成績後再公布。</p>
 
     <div class="cards" id="cardGrid"></div>
 
@@ -325,7 +298,7 @@
   <!-- 3 連連看 -->
   <section id="match">
     <div class="sec-head"><div class="sec-num">3</div><h2>連連看：產業 ↔ 案例</h2></div>
-    <p class="sec-desc">玩法：先點左邊一個「產業」，再點右邊對應的「案例」。右邊案例每次開啟都會隨機排列。配對正確會變綠色並鎖定；配錯會搖一搖，再試一次。</p>
+    <p class="sec-desc">玩法：先點左邊一個「產業」，再點右邊你認為對應的「案例」，兩邊會出現相同編號，表示已配成一組；想改的話，重新點左邊產業再選新的案例即可。右邊案例每次開啟都會隨機排列。配對時不顯示對錯，送出後才知道分數。</p>
     <div class="match-grid">
       <div class="match-col">
         <h3>產業</h3>
@@ -343,14 +316,8 @@
   <!-- 4 小測驗 -->
   <section id="quiz">
     <div class="sec-head"><div class="sec-num">4</div><h2>小測驗：AI 是輔助還是取代？</h2></div>
-    <p class="sec-desc">共 6 題（每次從題庫隨機抽出，題目與選項順序都不同），全部作答後按「送出看分數」。每題都有一步一步的講解，答錯也沒關係，看完講解就懂了。</p>
+    <p class="sec-desc">共 6 題（每次從題庫隨機抽出，題目與選項順序都不同）。作答時不顯示對錯與詳解，全部完成後到最下方按「送出批改」，只會出現分數；解答等老師發還成績後再公布。</p>
     <form id="quizForm"></form>
-    <button type="button" class="primary-btn" id="quizSubmit">送出看分數</button>
-    <p class="quiz-msg" id="quizMsg" aria-live="polite"></p>
-    <div class="score" id="scoreBox" aria-live="polite">
-      <div class="big" id="scoreBig"></div>
-      <p id="scoreText"></p>
-    </div>
   </section>
 
   <!-- 5 討論 -->
@@ -371,7 +338,7 @@
 
   <section id="submit">
     <div class="sec-head"><div class="sec-num">✓</div><h2>送出批改，看你的成績單</h2></div>
-    <p class="sec-desc">全部作答完成後按「送出批改」：系統會自動批改五大領域卡片、連連看和小測驗，換算成 100 分並逐題講解；觀看前與討論的開放題不自動給分，列為「教師批改」。送出後作答會鎖定，請看成績單確認結果。</p>
+    <p class="sec-desc">全部作答完成後按「送出批改」：系統會自動批改五大領域卡片、連連看和小測驗，換算成 100 分，成績單只顯示總分、等第與各區得分，不顯示逐題對錯與詳解，解答等老師發還成績後再公布；觀看前與討論的開放題不自動給分，列為「教師批改」。送出後作答會鎖定。</p>
     <div class="submit-row">
       <button type="button" class="primary-btn submit-btn">送出批改</button>
     </div>
@@ -638,18 +605,17 @@
   }
 
   /* ---------- 進度 ---------- */
-  var TOTAL = 2 + 10 + 5 + 6 + 1 + 3; /* 觀看前2 + 卡片10 + 連連看5 + 測驗作答6 + 送出1 + 討論3 */
-  var state = { cardCorrect:{}, matched:0, quizAnswered:{}, quizSubmitted:false, quizScore:null, graded:false, gradeResult:null };
+  var TOTAL = 2 + 10 + 5 + 6 + 3; /* 觀看前2 + 卡片10 + 連連看5 + 測驗作答6 + 討論3（只計是否作答，不顯示對錯） */
+  var state = { cardAnswered:{}, pairs:{}, quizAnswered:{}, graded:false, gradeResult:null };
 
   function countDone(){
     var n = 0;
     document.querySelectorAll('textarea[data-progress="text"]').forEach(function(t){
       if(t.value.trim().length >= 2) n++;
     });
-    Object.keys(state.cardCorrect).forEach(function(k){ if(state.cardCorrect[k]) n++; });
-    n += state.matched;
+    Object.keys(state.cardAnswered).forEach(function(k){ if(state.cardAnswered[k]) n++; });
+    n += Object.keys(state.pairs).length;
     Object.keys(state.quizAnswered).forEach(function(k){ if(state.quizAnswered[k]) n++; });
-    if(state.quizSubmitted) n++;
     return n;
   }
   function updateProgress(){
@@ -687,29 +653,19 @@
       part.options.forEach(function(opt, oi){
         html += '<option value="' + oi + '">' + opt + '</option>';
       });
-      html += '</select><p class="feedback" id="fb-' + id + '" aria-live="polite"></p>';
+      html += '</select>';
     });
     card.innerHTML = html;
     grid.appendChild(card);
   });
   }
 
+  /* 作答時不顯示對錯與詳解，只記錄是否已作答；解答由老師發還成績後公布 */
   grid.addEventListener('change', function(e){
     var sel = e.target;
     if(sel.tagName !== 'SELECT') return;
-    var part = domains[+sel.dataset.domain][sel.dataset.kind];
-    var fb = document.getElementById('fb-' + sel.id);
     var key = sel.dataset.domain + '-' + sel.dataset.kind;
-    if(sel.value === ''){
-      sel.className = ''; fb.textContent = ''; fb.className = 'feedback';
-      state.cardCorrect[key] = false;
-    } else if(+sel.value === part.answer){
-      sel.className = 'correct'; fb.textContent = '✓ ' + part.ok; fb.className = 'feedback ok';
-      state.cardCorrect[key] = true;
-    } else {
-      sel.className = 'wrong'; fb.textContent = '✗ ' + part.no; fb.className = 'feedback no';
-      state.cardCorrect[key] = false;
-    }
+    state.cardAnswered[key] = sel.value !== '';
     updateProgress();
   });
 
@@ -719,19 +675,42 @@
   var matchStatus = document.getElementById('matchStatus');
   var selectedLeft = null;
 
+  /* 配對時不顯示對錯：相同編號表示配成一組，送出批改時才計算得分 */
+  var pairMarks = ['①','②','③','④','⑤'];
+  function refreshMatch(){
+    var pairedRights = {};
+    Object.keys(state.pairs).forEach(function(li){ pairedRights[state.pairs[li]] = +li; });
+    leftBox.querySelectorAll('.match-btn').forEach(function(b){
+      var i = +b.dataset.idx;
+      var paired = state.pairs[i] !== undefined;
+      b.classList.toggle('paired', paired);
+      b.classList.toggle('selected', selectedLeft === i);
+      b.textContent = (paired ? pairMarks[i] + ' ' : '') + domains[i].name;
+    });
+    rightBox.querySelectorAll('.match-btn').forEach(function(b){
+      var i = +b.dataset.idx;
+      var owner = pairedRights[i];
+      b.classList.toggle('paired', owner !== undefined);
+      b.textContent = (owner !== undefined ? pairMarks[owner] + ' ' : '') + domains[i].caseName;
+    });
+    var n = Object.keys(state.pairs).length;
+    matchStatus.textContent = n >= 5
+      ? '五組都配好了（5 / 5）！送出批改後才會知道分數。'
+      : '已配對 ' + n + ' / 5，點左邊的產業，再點右邊對應的案例。';
+  }
   function buildMatch(reshuffleRight){
     if(reshuffleRight) rightOrder = shuffledMatchOrder();
     leftBox.innerHTML = ''; rightBox.innerHTML = '';
-    selectedLeft = null; state.matched = 0;
+    selectedLeft = null; state.pairs = {};
     domains.forEach(function(d, i){
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'match-btn'; b.textContent = d.name;
       b.dataset.idx = i;
       b.addEventListener('click', function(){
-        if(b.classList.contains('matched')) return;
-        leftBox.querySelectorAll('.match-btn').forEach(function(x){ x.classList.remove('selected'); });
-        b.classList.add('selected'); selectedLeft = i;
-        matchStatus.textContent = '你選了「' + d.name + '」，再點右邊對應的案例。';
+        selectedLeft = (selectedLeft === i) ? null : i;
+        refreshMatch();
+        if(selectedLeft !== null)
+          matchStatus.textContent = '你選了「' + d.name + '」，再點右邊對應的案例。';
       });
       leftBox.appendChild(b);
     });
@@ -741,30 +720,25 @@
       b.type = 'button'; b.className = 'match-btn'; b.textContent = d.caseName;
       b.dataset.idx = i;
       b.addEventListener('click', function(){
-        if(b.classList.contains('matched')) return;
         if(selectedLeft === null){
           matchStatus.textContent = '先點左邊的一個產業，再點右邊的案例喔！';
           return;
         }
-        if(selectedLeft === i){
-          b.classList.add('matched'); b.textContent = '✓ ' + d.caseName;
-          var leftBtn = leftBox.querySelector('[data-idx="' + i + '"]');
-          leftBtn.classList.remove('selected'); leftBtn.classList.add('matched');
-          leftBtn.textContent = '✓ ' + d.name;
-          selectedLeft = null; state.matched++;
-          matchStatus.textContent = state.matched >= 5
-            ? '全部配對正確，太厲害了！（5 / 5）'
-            : '配對正確！已完成 ' + state.matched + ' / 5，繼續加油。';
+        if(state.pairs[selectedLeft] === i){
+          delete state.pairs[selectedLeft]; /* 再點一次同一案例可取消配對 */
         } else {
-          b.classList.add('shake');
-          matchStatus.textContent = '這個配對不對，再想一想：' + domains[selectedLeft].name + '領域的案例是哪一個？';
-          setTimeout(function(){ b.classList.remove('shake'); }, 400);
+          Object.keys(state.pairs).forEach(function(li){
+            if(state.pairs[li] === i) delete state.pairs[li];
+          });
+          state.pairs[selectedLeft] = i;
         }
+        selectedLeft = null;
+        refreshMatch();
         updateProgress();
       });
       rightBox.appendChild(b);
     });
-    matchStatus.textContent = '已配對 0 / 5，點左邊的產業開始吧！';
+    refreshMatch();
   }
   document.getElementById('matchReset').addEventListener('click', function(){
     buildMatch(true); updateProgress();
@@ -782,9 +756,6 @@
         '<input type="radio" name="q' + qi + '" value="' + oi + '">' +
         '<span>' + opt + '</span></label>';
     });
-    html += '<div class="explain" id="explain-' + qi + '"><strong>一步一步想：</strong><ol>';
-    item.steps.forEach(function(s){ html += '<li>' + s + '</li>'; });
-    html += '</ol></div>';
     fs.innerHTML = html;
     form.appendChild(fs);
   });
@@ -794,42 +765,6 @@
     var m = /^q(\d+)$/.exec(e.target.name || '');
     if(m) state.quizAnswered[m[1]] = true;
     updateProgress();
-  });
-
-  document.getElementById('quizSubmit').addEventListener('click', function(){
-    var missing = [];
-    quiz.forEach(function(item, qi){
-      if(!form.querySelector('input[name="q' + qi + '"]:checked')) missing.push(qi+1);
-    });
-    var msg = document.getElementById('quizMsg');
-    if(missing.length){
-      msg.textContent = '還有第 ' + missing.join('、') + ' 題沒有作答，寫完再送出喔！';
-      return;
-    }
-    msg.textContent = '';
-    var score = 0;
-    quiz.forEach(function(item, qi){
-      var chosen = +form.querySelector('input[name="q' + qi + '"]:checked').value;
-      item.options.forEach(function(_, oi){
-        var label = document.getElementById('opt-' + qi + '-' + oi);
-        label.classList.remove('right','missed');
-        if(oi === item.answer) label.classList.add('right');
-        else if(oi === chosen) label.classList.add('missed');
-      });
-      if(chosen === item.answer) score++;
-      document.getElementById('explain-' + qi).classList.add('show');
-    });
-    var box = document.getElementById('scoreBox');
-    document.getElementById('scoreBig').textContent = score + ' / ' + quiz.length + ' 題答對';
-    document.getElementById('scoreText').textContent =
-      score === quiz.length ? '滿分！你完全分辨得出 AI 輔助和 AI 取代了。' :
-      score >= 4 ? '很不錯！看看下面答錯題目的講解，就能全部搞懂。' :
-      '沒關係，錯誤是最好的老師。慢慢看每題的講解，再回頭想想影片的案例。';
-    box.classList.add('show');
-    state.quizSubmitted = true;
-    state.quizScore = score;
-    updateProgress();
-    box.scrollIntoView({behavior:'smooth', block:'center'});
   });
 
   /* ---------- 文字題進度 ---------- */
@@ -882,8 +817,7 @@
       });
     });
     domains.forEach(function(d, i){
-      var btn = leftBox.querySelector('[data-idx="' + i + '"]');
-      if(!(btn && btn.classList.contains('matched'))) missing.push('連連看：「' + d.name + '」尚未配對');
+      if(state.pairs[i] === undefined) missing.push('連連看：「' + d.name + '」尚未配對');
     });
     quiz.forEach(function(item, qi){
       if(!form.querySelector('input[name="q' + qi + '"]:checked')) missing.push('小測驗第 ' + (qi+1) + ' 題尚未作答');
@@ -897,81 +831,35 @@
 
   function gradeAndShow(){
     var info = identityInfo();
-    var details = [];   /* {group, title, right, student, correct, explainHtml, explainText[]} */
-    var cardRight = 0, quizRight = 0;
+    var cardRight = 0, matchRight = 0, quizRight = 0;
 
     domains.forEach(function(d, di){
       ['ai','human'].forEach(function(kind){
         var part = d[kind];
         var sel = document.getElementById('card-' + di + '-' + kind);
-        var answered = sel.value !== '';
-        var right = answered && +sel.value === part.answer;
-        if(right) cardRight++;
-        var fb = document.getElementById('fb-' + sel.id);
-        if(!right){
-          sel.className = answered ? 'wrong' : '';
-          fb.textContent = '正確答案：' + part.options[part.answer] + '。' + part.ok;
-          fb.className = 'feedback no';
-        }
-        details.push({ group:'五大領域卡片（每題 4 分，共 40 分）',
-          title:d.name + '｜' + d.caseName + ' — ' + part.q, right:right,
-          student: answered ? part.options[+sel.value] : '（未作答，計 0 分）',
-          correct: part.options[part.answer], options: part.options.slice(),
-          explainHtml:'<p><strong>講解：</strong>' + escapeHtml(part.ok) + '</p>',
-          explainText:['講解：' + part.ok] });
+        if(sel.value !== '' && +sel.value === part.answer) cardRight++;
       });
     });
 
     domains.forEach(function(d, i){
-      var btn = leftBox.querySelector('[data-idx="' + i + '"]');
-      var right = !!(btn && btn.classList.contains('matched'));
-      details.push({ group:'連連看（每題 6 分，共 30 分）',
-        title:'「' + d.name + '」配對的案例', right:right,
-        student: right ? d.caseName : '（尚未配對成功，計 0 分）',
-        correct: d.caseName,
-        options: rightOrder.map(function(ri){ return domains[ri].caseName; }),
-        explainHtml:'<p><strong>講解：</strong>' + escapeHtml(d.teacher) + '</p>',
-        explainText:['講解：' + d.teacher] });
+      if(state.pairs[i] === i) matchRight++;
     });
 
     quiz.forEach(function(item, qi){
       var picked = form.querySelector('input[name="q' + qi + '"]:checked');
-      var chosen = picked ? +picked.value : -1;
-      var right = chosen === item.answer;
-      if(right) quizRight++;
-      item.options.forEach(function(_, oi){
-        var label = document.getElementById('opt-' + qi + '-' + oi);
-        label.classList.remove('right','missed');
-        if(oi === item.answer) label.classList.add('right');
-        else if(oi === chosen) label.classList.add('missed');
-      });
-      document.getElementById('explain-' + qi).classList.add('show');
-      details.push({ group:'小測驗（每題 5 分，共 30 分）',
-        title:'第 ' + (qi+1) + ' 題：' + item.q, right:right,
-        student: picked ? item.options[chosen] : '（未作答，計 0 分）',
-        correct: item.options[item.answer], options: item.options.slice(),
-        explainHtml:'<p><strong>一步一步想：</strong></p><ol>' +
-          item.steps.map(function(s){ return '<li>' + escapeHtml(s) + '</li>'; }).join('') + '</ol>',
-        explainText:['一步一步想：'].concat(item.steps.map(function(s, si){ return '  ' + (si+1) + '. ' + s; })) });
+      if(picked && +picked.value === item.answer) quizRight++;
     });
-    state.quizSubmitted = true;
-    state.quizScore = quizRight;
-    document.getElementById('scoreBig').textContent = quizRight + ' / ' + quiz.length + ' 題答對';
-    document.getElementById('scoreText').textContent = '小測驗已併入下方成績單批改，逐題講解在成績單裡。';
-    document.getElementById('scoreBox').classList.add('show');
-    document.getElementById('quizMsg').textContent = '';
 
     var cardScore = cardRight * 4;
-    var matchScore = state.matched * 6;
+    var matchScore = matchRight * 6;
     var quizScorePts = quizRight * 5;
     var total = cardScore + matchScore + quizScorePts;
-    var rightCount = cardRight + state.matched + quizRight;
     var grade, comment;
     if(total >= 90){ grade = 'A 優秀'; comment = '太棒了！你完全分辨得出 AI 輔助和 AI 取代，五大領域都掌握得很好。'; }
-    else if(total >= 80){ grade = 'B 良好'; comment = '做得很好！看看答錯題目的講解，就能更上一層樓。'; }
-    else if(total >= 70){ grade = 'C 尚可'; comment = '不錯的開始！把答錯的題目講解看一遍，再想想影片中的案例。'; }
-    else if(total >= 60){ grade = 'D 待加強'; comment = '已經抓住一部分重點了，慢慢看每題講解，你會越來越清楚。'; }
-    else { grade = 'E 需要再練習'; comment = '沒關係，錯誤是最好的老師。看完講解、重看一次影片案例，再重新作答試試看！'; }
+    else if(total >= 80){ grade = 'B 良好'; comment = '做得很好！等老師發還成績、公布解答後，再一起看看可以更好的地方。'; }
+    else if(total >= 70){ grade = 'C 尚可'; comment = '不錯的開始！等老師公布解答時仔細聽講解，你會更清楚。'; }
+    else if(total >= 60){ grade = 'D 待加強'; comment = '已經抓住一部分重點了，老師公布解答時跟著檢討，會越來越進步。'; }
+    else { grade = 'E 需要再練習'; comment = '沒關係，學習需要練習。等老師發還成績、公布解答後好好檢討，再重新挑戰！'; }
 
     var now = new Date();
     var pad = function(n){ return (n < 10 ? '0' : '') + n; };
@@ -981,8 +869,7 @@
     state.graded = true;
     state.gradeResult = {
       info:info, stamp:stamp, total:total, grade:grade, comment:comment,
-      cardRight:cardRight, cardScore:cardScore, matchRight:state.matched, matchScore:matchScore,
-      quizRight:quizRight, quizScorePts:quizScorePts, rightCount:rightCount, details:details
+      cardScore:cardScore, matchScore:matchScore, quizScorePts:quizScorePts
     };
 
     /* 成績單 HTML */
@@ -990,37 +877,17 @@
       '<p class="who">' + escapeHtml(info.cls) + '　座號 ' + escapeHtml(info.seat) + '　' + escapeHtml(info.name) +
       '　・　送出時間 ' + stamp + '</p>' +
       '<p class="report-total">' + total + ' <small>/ 100 分</small></p>' +
-      '<p class="report-grade">等第：' + grade + '　・　客觀題答對 ' + rightCount + ' / 21 題</p>' +
+      '<p class="report-grade">等第：' + grade + '</p>' +
       '<p class="report-note">' + escapeHtml(comment) + '</p>' +
-      '<p class="report-note">本分數為客觀題（卡片＋連連看＋小測驗）換算 100 分；觀看前與討論共 5 題開放題不自動給分，列為「教師批改」，待老師評分與評語。</p></div>';
+      '<p class="report-note">本分數為客觀題（卡片＋連連看＋小測驗）換算 100 分；觀看前與討論共 5 題開放題不自動給分，列為「教師批改」，待老師評分與評語。逐題解答將由老師發還成績後公布，請耐心等待。</p></div>';
     html += '<div class="report-body"><h4>各區得分</h4><table class="score-table">' +
-      '<tr><th>項目</th><th>答對題數</th><th class="num">得分 / 滿分</th></tr>' +
-      '<tr><td>五大領域卡片（每題 4 分）</td><td>' + cardRight + ' / 10 題</td><td class="num">' + cardScore + ' / 40</td></tr>' +
-      '<tr><td>連連看（每題 6 分）</td><td>' + state.matched + ' / 5 題</td><td class="num">' + matchScore + ' / 30</td></tr>' +
-      '<tr><td>小測驗（每題 5 分）</td><td>' + quizRight + ' / 6 題</td><td class="num">' + quizScorePts + ' / 30</td></tr>' +
-      '<tr><td><strong>客觀題總分</strong></td><td><strong>' + rightCount + ' / 21 題</strong></td><td class="num"><strong>' + total + ' / 100</strong></td></tr>' +
-      '<tr><td>開放題（觀看前 2 題＋討論 3 題）</td><td colspan="2"><span class="teacher-tag">教師批改</span> 待老師評分，不計入 100 分</td></tr>' +
+      '<tr><th>項目</th><th class="num">得分 / 滿分</th></tr>' +
+      '<tr><td>五大領域卡片</td><td class="num">' + cardScore + ' / 40</td></tr>' +
+      '<tr><td>連連看</td><td class="num">' + matchScore + ' / 30</td></tr>' +
+      '<tr><td>小測驗</td><td class="num">' + quizScorePts + ' / 30</td></tr>' +
+      '<tr><td><strong>客觀題總分</strong></td><td class="num"><strong>' + total + ' / 100</strong></td></tr>' +
+      '<tr><td>開放題（觀看前 2 題＋討論 3 題）</td><td><span class="teacher-tag">教師批改</span> 待老師評分，不計入 100 分</td></tr>' +
       '</table>';
-
-    var lastGroup = '';
-    details.forEach(function(d){
-      if(d.group !== lastGroup){ html += '<h4>逐題批改：' + escapeHtml(d.group) + '</h4>'; lastGroup = d.group; }
-      html += '<div class="detail-item ' + (d.right ? 'is-right' : 'is-wrong') + '">' +
-        '<p class="verdict">' + (d.right ? '✓ 答對' : '✗ 答錯') + '　' + escapeHtml(d.title) + '</p>' +
-        '<p>你的答案：' + escapeHtml(d.student) + '</p>' +
-        '<p>正確答案：<strong>' + escapeHtml(d.correct) + '</strong></p>' +
-        (d.options ? '<p>本次選項：' + d.options.map(escapeHtml).join('｜') + '</p>' : '') +
-        d.explainHtml + '</div>';
-    });
-
-    html += '<h4>開放題：教師批改（不自動給分）</h4>';
-    openItems.forEach(function(o){
-      var ans = document.getElementById(o.id).value.trim();
-      html += '<div class="detail-item"><p><span class="teacher-tag">教師批改</span> <strong>' +
-        escapeHtml(o.section) + ' ' + escapeHtml(o.q) + '</strong></p>' +
-        '<p>你的作答：' + (ans ? escapeHtml(ans) : '（未填寫）') + '</p>' +
-        '<p>本題由老師批改，請等待老師評分與評語。</p></div>';
-    });
 
     html += '<div class="submit-row">' +
       '<button type="button" class="ghost-btn" id="reAnswer">重新作答（換一組題目，保留班級座號姓名）</button></div>' +
@@ -1046,7 +913,6 @@
     stuFields.forEach(function(f){ document.getElementById(f.id).disabled = lock; });
     document.querySelectorAll('.match-btn').forEach(function(b){ b.disabled = lock; });
     document.getElementById('matchReset').disabled = lock;
-    document.getElementById('quizSubmit').disabled = lock;
     document.querySelectorAll('.submit-btn').forEach(function(b){
       b.disabled = lock;
       b.textContent = lock ? '已送出批改' : '送出批改';
@@ -1106,11 +972,9 @@
     document.getElementById('confirmPanel').classList.remove('show');
     lockAnswers(false);
     document.querySelectorAll('textarea').forEach(function(t){ t.value = ''; });
-    state.cardCorrect = {}; state.quizAnswered = {}; state.quizSubmitted = false; state.quizScore = null;
+    state.cardAnswered = {}; state.quizAnswered = {};
     /* 保留班級、座號、姓名，只清掉未填提示 */
     stuFields.forEach(function(f){ document.getElementById(f.id).classList.remove('missing'); });
-    document.getElementById('scoreBox').classList.remove('show');
-    document.getElementById('quizMsg').textContent = '';
     /* 換一組隨機題目重新作答 */
     randomizeQuestions();
     renderCards();
@@ -1144,9 +1008,9 @@
     return "";
   }
   function scoreText(){
-    var ids = ["total-score","scoreBig"];
-    for (var i=0;i<ids.length;i++){
-      var el = document.getElementById(ids[i]);
+    var sels = ["#total-score","#scoreBig","#score-total","#scoreNum","#totalScore","#report-score",".total-num",".report-total",".scorehero .num",".score-hero .num",".total-box .num",".total-circle .num",".score-card .total",".total"];
+    for (var i=0;i<sels.length;i++){
+      var el = document.querySelector(sels[i]);
       if (el){
         var t = (el.innerText || el.textContent || "").trim();
         var m = t.match(/(\d+(?:\.\d+)?)/);

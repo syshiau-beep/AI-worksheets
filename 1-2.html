@@ -88,13 +88,7 @@ a{color:var(--blue);font-weight:800}
 .ss{border:2px solid var(--line);border-radius:16px;padding:14px}
 .ss b{font-size:22px}
 .ss .bar{height:12px}
-.review{border:2px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
-.review.ok{border-color:var(--ok);background:var(--ok-bg)}
-.review.bad{border-color:var(--bad);background:var(--bad-bg)}
-.review.teacher{border-color:var(--purple);background:var(--purple-soft)}
-.review h4{margin:0 0 8px;font-size:19px}
-.review p{margin:5px 0}
-.ans{white-space:pre-wrap;word-break:break-word}
+.report-note{margin-top:16px;background:var(--purple-soft);border-radius:14px;padding:14px 16px;font-weight:700}
 footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
 @media(max-width:640px){
   body{font-size:17px}.wrap{padding:12px 12px 32px}.card{padding:18px 15px}
@@ -171,7 +165,7 @@ footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
   <section class="card">
     <span class="badge">第四區 · 36 分</span>
     <h2>小測驗（6 題）</h2>
-    <p class="sub">從 12 題題庫隨機抽 6 題，題目與選項順序每次不同，每題 6 分。想一想再作答，送出後會逐題講解。</p>
+    <p class="sub">從 12 題題庫隨機抽 6 題，題目與選項順序每次不同，每題 6 分。想一想再作答，送出後只會顯示分數。</p>
     <div id="quizBox"></div>
   </section>
 
@@ -198,14 +192,14 @@ footer{color:var(--muted);text-align:center;margin-top:28px;font-size:16px}
 
 <script>
 var vocabPool=[
- {en:"Turing Test",say:"圖靈提出的測試",opts:["判斷機器能否表現得像人一樣對話的測試","測量電腦運算速度的競賽","檢查網路連線是否正常的工具"],ans:0,exp:"1950 年圖靈提出：若人分不清對話對象是人還是機器，機器就通過圖靈測試。"},
- {en:"Perceptron",say:"早期神經網路模型",opts:["一種下棋程式","模仿神經元、能從例子中學習的早期模型","儲存大量資料的硬碟"],ans:1,exp:"感知器（1958）模仿神經元，是現代神經網路的祖先。"},
- {en:"AI Winter",say:"AI 發展的低潮期",opts:["AI 在冬天比較聰明","電腦需要散熱的季節","期望落空、資金與熱情消退，發展停滯的時期"],ans:2,exp:"AI 寒冬指技術未達期望，經費與關注大幅減少的低潮期。"},
- {en:"Hallucination",say:"生成式 AI 的常見問題",opts:["AI 一本正經地說出錯誤或不存在的內容","AI 看見真實的影像","AI 自動關機休息"],ans:0,exp:"幻覺（Hallucination）是 AI 生成看似合理、其實錯誤的內容，使用時要查證。"},
- {en:"Deep Learning",say:"AlphaGo 與生成式 AI 的基礎",opts:["只用一條人工規則判斷","使用多層神經網路，從大量資料中學習規律","把資料存進更深的硬碟"],ans:1,exp:"深度學習用多層神經網路自動找出特徵，是 AlphaGo 與生成式 AI 的重要基礎。"},
- {en:"Neural Network",say:"模仿大腦連結的模型",opts:["連接多台電腦的網路線","一種社群媒體","模仿神經元連結、能調整權重的計算模型"],ans:2,exp:"神經網路由許多互相連結的節點組成，透過調整權重從資料中學習。"},
- {en:"Expert System",say:"1980 年代流行的 AI",opts:["把專家知識寫成大量規則來推論的系統","會自己考試的學生","專門修理電腦的人員"],ans:0,exp:"專家系統把專家知識寫成規則，1980 年代曾興起，但規則難以維護。"},
- {en:"Large Language Model",say:"ChatGPT 背後的模型類型",opts:["一本很大的字典","用海量文字訓練、能理解與生成語言的模型","只會翻譯單字的程式"],ans:1,exp:"大型語言模型（LLM）用海量文字訓練，能理解上下文並生成文字。"}
+ {en:"Turing Test",say:"圖靈提出的測試",opts:["判斷機器能否表現得像人一樣對話的測試","測量電腦運算速度的競賽","檢查網路連線是否正常的工具"],ans:0},
+ {en:"Perceptron",say:"早期神經網路模型",opts:["一種下棋程式","模仿神經元、能從例子中學習的早期模型","儲存大量資料的硬碟"],ans:1},
+ {en:"AI Winter",say:"AI 發展的低潮期",opts:["AI 在冬天比較聰明","電腦需要散熱的季節","期望落空、資金與熱情消退，發展停滯的時期"],ans:2},
+ {en:"Hallucination",say:"生成式 AI 的常見問題",opts:["AI 一本正經地說出錯誤或不存在的內容","AI 看見真實的影像","AI 自動關機休息"],ans:0},
+ {en:"Deep Learning",say:"AlphaGo 與生成式 AI 的基礎",opts:["只用一條人工規則判斷","使用多層神經網路，從大量資料中學習規律","把資料存進更深的硬碟"],ans:1},
+ {en:"Neural Network",say:"模仿大腦連結的模型",opts:["連接多台電腦的網路線","一種社群媒體","模仿神經元連結、能調整權重的計算模型"],ans:2},
+ {en:"Expert System",say:"1980 年代流行的 AI",opts:["把專家知識寫成大量規則來推論的系統","會自己考試的學生","專門修理電腦的人員"],ans:0},
+ {en:"Large Language Model",say:"ChatGPT 背後的模型類型",opts:["一本很大的字典","用海量文字訓練、能理解與生成語言的模型","只會翻譯單字的程式"],ans:1}
 ];
 var timelinePool=[
  {id:"t1950",label:"圖靈提出圖靈測試",hint:"Alan Turing 問：機器能思考嗎？",year:"1950"},
@@ -222,28 +216,28 @@ var timelinePool=[
  {id:"t2020",label:"GPT-3 發表，大型語言模型受矚目",hint:"模型規模大增，能寫文章與程式片段",year:"2020"}
 ];
 var focusPool=[
- {q:"1956 年 Dartmouth 會議為什麼重要？",opts:["發明了第一支智慧型手機","「人工智慧（AI）」一詞誕生，AI 成為正式研究領域","ChatGPT 在這一年推出","人類第一次登上月球"],ans:1,exp:"Dartmouth 會議首次使用 Artificial Intelligence 一詞，被視為 AI 學科的起點。"},
- {q:"造成 AI 寒冬的主要原因是什麼？",opts:["電腦太便宜了","大家不喜歡機器人","技術與算力未達過高期望，經費和信心消退","網路速度太快"],ans:2,exp:"早期 AI 能力有限、資料與算力不足，承諾無法兌現，導致資金與熱情退潮。"},
- {q:"1997 年「深藍」擊敗卡斯帕羅夫，代表什麼？",opts:["AI 在西洋棋這種規則明確的遊戲超越世界冠軍","AI 已經能像人一樣聊天","圍棋被 AI 攻克了","生成式 AI 誕生了"],ans:0,exp:"深藍靠強大搜尋與評估在西洋棋獲勝；圍棋則要等到 2016 年 AlphaGo。"},
- {q:"2016 年 AlphaGo 為什麼震撼世界？",opts:["它會自己寫作業","它擊敗圍棋高手，展現深度學習處理複雜局面的能力","它是第一台電腦","它發明了網際網路"],ans:1,exp:"圍棋變化極多，AlphaGo 用深度學習與自我對弈擊敗李世乭，是重要里程碑。"},
- {q:"1966 年 ELIZA 聊天程式讓人驚訝，但它其實如何運作？",opts:["真正理解人類情感","用關鍵字與規則拼湊回覆，並不真正理解","連上現代網際網路搜尋","使用 ChatGPT 的模型"],ans:1,exp:"ELIZA 靠關鍵字與句型規則回話，看似在對話，其實不理解內容。"},
- {q:"1980 年代專家系統興起後，為何又走向第二次 AI 寒冬？",opts:["規則太多、難以維護，遇到新情況容易失效","電腦完全消失","大家不再使用電","專家系統太便宜"],ans:0,exp:"專家系統規則寫不完、更新困難，成本高又不夠靈活，熱情再次消退。"},
- {q:"2012 年 AlexNet 在影像辨識競賽大勝，代表什麼？",opts:["深度學習加上大數據與 GPU 能大幅提升影像辨識","AI 已能通過所有考試","圍棋被攻克","聊天機器人誕生"],ans:0,exp:"AlexNet 證明深度神經網路配上大數據與 GPU，影像辨識能大幅進步。"},
- {q:"2022 年 ChatGPT 推出後迅速普及，主要原因之一是什麼？",opts:["只能在實驗室使用","一般人能用自然對話方式使用強大的語言模型","它不需要電力","它只會下棋"],ans:1,exp:"ChatGPT 把大型語言模型做成好用的對話介面，一般人也能直接使用。"}
+ {q:"1956 年 Dartmouth 會議為什麼重要？",opts:["發明了第一支智慧型手機","「人工智慧（AI）」一詞誕生，AI 成為正式研究領域","ChatGPT 在這一年推出","人類第一次登上月球"],ans:1},
+ {q:"造成 AI 寒冬的主要原因是什麼？",opts:["電腦太便宜了","大家不喜歡機器人","技術與算力未達過高期望，經費和信心消退","網路速度太快"],ans:2},
+ {q:"1997 年「深藍」擊敗卡斯帕羅夫，代表什麼？",opts:["AI 在西洋棋這種規則明確的遊戲超越世界冠軍","AI 已經能像人一樣聊天","圍棋被 AI 攻克了","生成式 AI 誕生了"],ans:0},
+ {q:"2016 年 AlphaGo 為什麼震撼世界？",opts:["它會自己寫作業","它擊敗圍棋高手，展現深度學習處理複雜局面的能力","它是第一台電腦","它發明了網際網路"],ans:1},
+ {q:"1966 年 ELIZA 聊天程式讓人驚訝，但它其實如何運作？",opts:["真正理解人類情感","用關鍵字與規則拼湊回覆，並不真正理解","連上現代網際網路搜尋","使用 ChatGPT 的模型"],ans:1},
+ {q:"1980 年代專家系統興起後，為何又走向第二次 AI 寒冬？",opts:["規則太多、難以維護，遇到新情況容易失效","電腦完全消失","大家不再使用電","專家系統太便宜"],ans:0},
+ {q:"2012 年 AlexNet 在影像辨識競賽大勝，代表什麼？",opts:["深度學習加上大數據與 GPU 能大幅提升影像辨識","AI 已能通過所有考試","圍棋被攻克","聊天機器人誕生"],ans:0},
+ {q:"2022 年 ChatGPT 推出後迅速普及，主要原因之一是什麼？",opts:["只能在實驗室使用","一般人能用自然對話方式使用強大的語言模型","它不需要電力","它只會下棋"],ans:1}
 ];
 var quizPool=[
- {q:"圖靈在 1950 年提出的核心問題是什麼？",opts:["電腦能跑多快？","機器能思考嗎？","網路能連多遠？","機器人能跳多高？"],ans:1,exp:"圖靈以「機器能思考嗎？」開啟討論，並提出圖靈測試。"},
- {q:"感知器（單層神經網路）的一大限制是什麼？",opts:["完全不能學習","只能處理很簡單的問題，連 XOR 這類問題都解不了","需要太多電力才會動","只能用在下棋"],ans:1,exp:"單層感知器能力有限，無法處理 XOR 等非線性問題，讓神經網路研究一度降溫。"},
- {q:"2017 年 Transformer 架構的關鍵是什麼？",opts:["注意力機制，能抓住詞與詞之間的關係","更大的螢幕","更快的鍵盤","把資料印在紙上"],ans:0,exp:"Transformer 用注意力機制理解上下文，成為 ChatGPT 等大型語言模型的基礎。"},
- {q:"ChatGPT 生成回答的基本方式最接近哪一個？",opts:["查字典逐字抄答案","根據前文，預測下一個最可能的詞（token）","隨機亂打字","把老師的話錄下來重播"],ans:1,exp:"大型語言模型一步步預測下一個 token，所以回答流暢，但也可能出現幻覺。"},
- {q:"近年 AI 快速進步，主要靠哪三件事一起成熟？",opts:["大數據、強大算力（GPU）、更好的演算法","更大的教室、更多課本、更長的假期","更便宜的紙、更快的印表機、更多鉛筆","天氣變冷、電費變便宜、螢幕變大"],ans:0,exp:"資料、算力、演算法三者同時進步，推動深度學習與生成式 AI 爆發。"},
- {q:"使用 ChatGPT 查資料時，最負責任的做法是？",opts:["它說的一定正確，直接抄","看起來很專業就不用查證","把重要內容再對照可靠來源查證","只問一次就交作業"],ans:2,exp:"AI 可能產生幻覺，重要資訊應查證來源，並用自己的話整理。"},
- {q:"專家系統最主要的弱點是什麼？",opts:["不能顯示文字","規則寫不完，知識更新與維護困難","只能在冬天運作","不需要任何資料"],ans:1,exp:"專家系統靠人寫規則，知識一多就難以維護，遇到沒寫到的情況也會失效。"},
- {q:"AlexNet 成功的重要條件組合是什麼？",opts:["紙本照片、手寫規則、小螢幕","更多鍵盤與滑鼠","大數據、GPU 算力、深度神經網路","把電腦關機休息"],ans:2,exp:"AlexNet 結合大量標記圖片、GPU 平行運算與深度神經網路而大勝。"},
- {q:"深度學習和傳統規則式 AI 最大的不同是什麼？",opts:["深度學習從資料中學規律，規則式 AI 靠人寫規則","深度學習不需要資料","規則式 AI 會自己改程式","兩者完全相同"],ans:0,exp:"規則式 AI 由人寫判斷規則；深度學習則從大量例子中自己學出規律。"},
- {q:"2020 年 GPT-3 顯示了什麼趨勢？",opts:["AI 只能做算術","模型變大、資料變多後，語言能力明顯提升","電腦不再需要晶片","聊天程式消失"],ans:1,exp:"GPT-3 顯示模型與資料規模擴大後，語言理解與生成能力明顯提升。"},
- {q:"為什麼 ChatGPT 對同一問題的回答可能不完全相同？",opts:["它故意藏答案","螢幕亮度不同","它以機率方式生成文字，每次選詞可能不同","問題會自動改變"],ans:2,exp:"語言模型依機率逐詞生成，同一問題每次可能選出不同說法。"},
- {q:"AI 寒冬給科技發展的教訓是什麼？",opts:["期望要符合技術成熟度，不能過度承諾","新技術永遠不會成功","只要宣傳夠大就好","資料完全不重要"],ans:0,exp:"過度承諾又做不到會讓資金與信任消退，期望應配合技術成熟度。"}
+ {q:"圖靈在 1950 年提出的核心問題是什麼？",opts:["電腦能跑多快？","機器能思考嗎？","網路能連多遠？","機器人能跳多高？"],ans:1},
+ {q:"感知器（單層神經網路）的一大限制是什麼？",opts:["完全不能學習","只能處理很簡單的問題，連 XOR 這類問題都解不了","需要太多電力才會動","只能用在下棋"],ans:1},
+ {q:"2017 年 Transformer 架構的關鍵是什麼？",opts:["注意力機制，能抓住詞與詞之間的關係","更大的螢幕","更快的鍵盤","把資料印在紙上"],ans:0},
+ {q:"ChatGPT 生成回答的基本方式最接近哪一個？",opts:["查字典逐字抄答案","根據前文，預測下一個最可能的詞（token）","隨機亂打字","把老師的話錄下來重播"],ans:1},
+ {q:"近年 AI 快速進步，主要靠哪三件事一起成熟？",opts:["大數據、強大算力（GPU）、更好的演算法","更大的教室、更多課本、更長的假期","更便宜的紙、更快的印表機、更多鉛筆","天氣變冷、電費變便宜、螢幕變大"],ans:0},
+ {q:"使用 ChatGPT 查資料時，最負責任的做法是？",opts:["它說的一定正確，直接抄","看起來很專業就不用查證","把重要內容再對照可靠來源查證","只問一次就交作業"],ans:2},
+ {q:"專家系統最主要的弱點是什麼？",opts:["不能顯示文字","規則寫不完，知識更新與維護困難","只能在冬天運作","不需要任何資料"],ans:1},
+ {q:"AlexNet 成功的重要條件組合是什麼？",opts:["紙本照片、手寫規則、小螢幕","更多鍵盤與滑鼠","大數據、GPU 算力、深度神經網路","把電腦關機休息"],ans:2},
+ {q:"深度學習和傳統規則式 AI 最大的不同是什麼？",opts:["深度學習從資料中學規律，規則式 AI 靠人寫規則","深度學習不需要資料","規則式 AI 會自己改程式","兩者完全相同"],ans:0},
+ {q:"2020 年 GPT-3 顯示了什麼趨勢？",opts:["AI 只能做算術","模型變大、資料變多後，語言能力明顯提升","電腦不再需要晶片","聊天程式消失"],ans:1},
+ {q:"為什麼 ChatGPT 對同一問題的回答可能不完全相同？",opts:["它故意藏答案","螢幕亮度不同","它以機率方式生成文字，每次選詞可能不同","問題會自動改變"],ans:2},
+ {q:"AI 寒冬給科技發展的教訓是什麼？",opts:["期望要符合技術成熟度，不能過度承諾","新技術永遠不會成功","只要宣傳夠大就好","資料完全不重要"],ans:0}
 ];
 var answers={vocab:{},focus:{},quiz:{}};
 var timelineOrder=[];
@@ -369,13 +363,11 @@ function showNotice(msg,type){
   n.scrollIntoView({behavior:"smooth",block:"center"});
 }
 function gradeSection(list,ansMap,points){
-  var score=0,rows=[];
+  var score=0;
   list.forEach(function(item,i){
-    var a=ansMap[i], ok=(a===item.ans);
-    if(ok)score+=points;
-    rows.push({item:item,answer:a,ok:ok,points:ok?points:0,max:points});
+    if(ansMap[i]===item.ans)score+=points;
   });
-  return{score:score,max:list.length*points,rows:rows};
+  return{score:score,max:list.length*points};
 }
 function gradeLevel(s){
   if(s>=90)return"優 · 太厲害了！";
@@ -383,14 +375,6 @@ function gradeLevel(s){
   if(s>=70)return"佳 · 繼續加油！";
   if(s>=60)return"尚可 · 再複習一次會更好";
   return"加油 · 回去重看影片重點再試一次";
-}
-function reviewHTML(title,rows,labelFn){
-  return rows.map(function(r,i){
-    var your=(r.answer===undefined||r.answer===null)?"未作答":keys[r.answer]+". "+r.item.opts[r.answer];
-    var correct=keys[r.item.ans]+". "+r.item.opts[r.item.ans];
-    return '<div class="review '+(r.ok?"ok":"bad")+'"><h4>'+(r.ok?"✓ 答對":"✗ 答錯")+' · '+esc(labelFn(r,i))+'（'+r.points+' / '+r.max+' 分）</h4>'
-      +'<p>你的答案：'+esc(your)+'</p><p>正確答案：'+esc(correct)+'</p><p>講解：'+esc(r.item.exp)+'</p></div>';
-  }).join("");
 }
 function submit(){
   var id=identity();
@@ -409,15 +393,12 @@ function submit(){
   var v=gradeSection(vocab,answers.vocab,4);
   var f=gradeSection(focus,answers.focus,6);
   var q=gradeSection(quiz,answers.quiz,6);
-  var tlScore=0, tlRows=timeline.map(function(t,i){
-    var picked=timelineOrder[i], ok=(picked===t.id);
-    if(ok)tlScore+=3;
-    var pickedLabel="未作答";
-    timeline.forEach(function(x){if(x.id===picked)pickedLabel=x.label});
-    return{pos:i+1,year:t.year,correct:t.label,yours:pickedLabel,ok:ok};
+  var tlScore=0;
+  timeline.forEach(function(t,i){
+    if(timelineOrder[i]===t.id)tlScore+=3;
   });
   var total=v.score+tlScore+f.score+q.score;
-  graded={total:total,vocab:v,focus:f,quiz:q,timelineScore:tlScore,timelineRows:tlRows,identity:id,
+  graded={total:total,vocab:v,focus:f,quiz:q,timelineScore:tlScore,identity:id,
     discuss1:el("discuss1").value.trim(),discuss2:el("discuss2").value.trim(),time:new Date()};
   var ss=function(name,score,max){
     return '<div class="ss"><div>'+name+'</div><b>'+score+' / '+max+' 分</b><div class="bar"><i style="width:'+(max?score/max*100:0)+'%"></i></div></div>';
@@ -426,19 +407,7 @@ function submit(){
     +'<p class="sub">'+esc(id.cls)+' 班 · '+esc(id.seat)+' 號 · '+esc(id.name)+'</p>'
     +'<div class="score-hero"><div>客觀題總分</div><div class="big">'+total+'</div><div>滿分 100 分</div><div class="grade">等第：'+gradeLevel(total)+'</div></div>'
     +'<div class="section-scores">'+ss("第一區 英文詞彙卡",v.score,16)+ss("第二區 時間軸排序",tlScore,24)+ss("第三區 重點選擇題",f.score,24)+ss("第四區 小測驗",q.score,36)+'</div>'
-    +'<h3>逐題講解</h3><h3>第一區 · 英文詞彙卡</h3>'
-    +reviewHTML("vocab",v.rows,function(r){return r.item.en})
-    +'<h3>第二區 · 時間軸排序</h3>'
-    +tlRows.map(function(r){
-      return '<div class="review '+(r.ok?"ok":"bad")+'"><h4>'+(r.ok?"✓":"✗")+' 第 '+r.pos+' 個（'+esc(r.year)+'）· '+(r.ok?3:0)+' / 3 分</h4><p>正確事件：'+esc(r.correct)+'</p><p>你排的是：'+esc(r.yours)+'</p></div>';
-    }).join("")
-    +'<h3>第三區 · 重點選擇題</h3>'
-    +reviewHTML("focus",f.rows,function(r,i){return "重點 "+(i+1)+"："+r.item.q})
-    +'<h3>第四區 · 小測驗</h3>'
-    +reviewHTML("quiz",q.rows,function(r,i){return "測驗 "+(i+1)+"："+r.item.q})
-    +'<h3>第五區 · 討論題（教師批改）</h3>'
-    +'<div class="review teacher"><h4>討論 1：'+esc(discussActive[0].q)+'（教師批改，不計入 100 分）</h4><p class="ans">'+esc(graded.discuss1||"未作答")+'</p></div>'
-    +'<div class="review teacher"><h4>討論 2：'+esc(discussActive[1].q)+'（教師批改，不計入 100 分）</h4><p class="ans">'+esc(graded.discuss2||"未作答")+'</p></div>'
+    +'<div class="report-note">解答將由老師發還成績後再公布。第五區討論題由教師批改，不計入 100 分。</div>'
     +'<div class="actions">'
     +'<button type="button" class="btn secondary" id="reviseBtn">回到上方修改作答</button>'
     +'<button type="button" class="btn secondary" id="redoBtn">重新作答（重新隨機出題）</button></div>';
@@ -486,9 +455,9 @@ randomizeQuestions(); renderAll(); updateProgress();
     return "";
   }
   function scoreText(){
-    var ids = ["total-score","scoreBig"];
-    for (var i=0;i<ids.length;i++){
-      var el = document.getElementById(ids[i]);
+    var sels = ["#total-score","#scoreBig","#score-total","#scoreNum","#totalScore","#report-score",".total-num",".report-total",".scorehero .num",".score-hero .num",".total-box .num",".total-circle .num",".score-card .total",".total"];
+    for (var i=0;i<sels.length;i++){
+      var el = document.querySelector(sels[i]);
       if (el){
         var t = (el.innerText || el.textContent || "").trim();
         var m = t.match(/(\d+(?:\.\d+)?)/);

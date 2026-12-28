@@ -158,12 +158,6 @@ h2 .pts{font-size:18px;color:#fff;background:linear-gradient(90deg,var(--blue),v
 }
 .opt input{width:26px;height:26px;margin-top:4px;accent-color:var(--violet);flex:none}
 .opt:has(input:checked){border-color:var(--violet);background:var(--violet-soft);font-weight:700}
-.opts .opt.correct{border-color:var(--good);background:var(--good-bg)}
-.opts .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
-.explain{display:none;margin-top:14px;border-radius:14px;padding:14px 16px;font-size:18px;font-weight:700}
-.explain.show{display:block}
-.explain.ok{background:var(--good-bg);color:var(--good)}
-.explain.no{background:var(--bad-bg);color:var(--bad)}
 /* design */
 .design-grid{display:grid;gap:16px}
 .tree-form{border:2.5px dashed var(--violet);border-radius:20px;padding:20px;background:var(--input-bg)}
@@ -192,14 +186,10 @@ h2 .pts{font-size:18px;color:#fff;background:linear-gradient(90deg,var(--blue),v
 .sec-score .val{font-size:32px;font-weight:900;color:var(--violet)}
 .sec-score .bar{height:12px;border-radius:99px;background:var(--violet-soft);overflow:hidden;margin-top:8px}
 .sec-score .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--violet))}
+.answer-note{color:var(--muted);font-weight:700;text-align:center;margin:4px 0 18px}
 .review-item{border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px;font-size:18px}
-.review-item.ok{border-color:var(--good)}
-.review-item.no{border-color:var(--bad)}
-.review-item .mark{font-weight:900}
-.review-item.ok .mark{color:var(--good)}
-.review-item.no .mark{color:var(--bad)}
+.review-item .mark{font-weight:900;color:var(--amber)}
 .review-item p{margin:6px 0 0}
-h3{font-size:24px;font-weight:900;margin:26px 0 12px}
 /* bottom bar */
 .actionbar{
   position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);
@@ -394,14 +384,10 @@ h3{font-size:24px;font-weight:900;margin:26px 0 12px}
       <div class="bar"><i id="quizBar" style="width:0%"></i></div>
     </div>
   </div>
-  <h3>決策樹逐題檢討</h3>
-  <div id="treeReview"></div>
-  <h3>選擇題逐題講解</h3>
-  <p class="sub">每一題下方都有講解，答錯的題目仔細看一看。</p>
-  <h3>開放題</h3>
+  <p class="answer-note">逐題解答將由老師發還成績後再公布。</p>
   <div class="review-item">
-    <span class="mark" style="color:var(--amber)">教師批改</span>
-    <p>「換你設計一棵決策樹」由老師批改，不計入上面的 100 分。你的作答內容已送出，老師會統一查看。</p>
+    <span class="mark">開放題・教師批改</span>
+    <p>「換你設計一棵決策樹」由老師批改，不計入上面的 100 分。</p>
   </div>
   <button class="reset-btn" id="redoBtn" type="button" style="margin-top:8px">重新作答（換一組新題目）</button>
 </section>
@@ -468,22 +454,11 @@ var SCENARIO_POOL = {
 function makeScenario(leaf){
   var v = pickOne(SCENARIO_POOL[leaf]);
   var temp = randInt(v.temp[0], v.temp[1]);
-  var explain;
-  if (leaf === "leafRain"){
-    explain = "第一題「下雨嗎」答「是」，馬上走到葉子：不打球，改做室內活動。不用再往下問了。";
-  } else if (leaf === "leafHot"){
-    explain = "沒下雨（否）→ 溫度 " + temp + "°C 超過 30°C（是），走到「太熱了，先休息喝水」。";
-  } else if (leaf === "leafWind"){
-    explain = "沒下雨（否）→ 溫度 " + temp + "°C 沒超過 30°C（否）→ 風很大（是），走到「風太大，不打球」。";
-  } else {
-    explain = "沒下雨 → 溫度 " + temp + "°C 沒超過 30°C → 風不大，一路回答「否、否、否」，走到「去打球！」。";
-  }
   return {
     title: v.title,
     desc: "今天<b>" + v.rain + "</b>，氣溫 <b>" + temp + "°C</b>，<b>" + v.wind + "</b>。",
     descText: "今天" + v.rain + "，氣溫 " + temp + "°C，" + v.wind + "。",
-    correct: leaf,
-    explain: explain
+    correct: leaf
   };
 }
 function makeScenarios(){
@@ -495,31 +470,31 @@ var SCENARIOS = makeScenarios();
 var QUESTION_BANK = [
   { q: "決策樹上的每一個「節點」，是在做什麼事？",
     opts: ["把資料全部混在一起", "問一個是非問題，把資料分成兩組", "直接算出平均分數", "把資料隨機丟掉一半"],
-    ans: 1, why: "每個節點都是一個是非問題，依答案把資料分成兩組，一步一步往下分。" },
+    ans: 1 },
   { q: "挑選第一個問題（根節點）時，最重要的原則是什麼？",
     opts: ["問題越長越好", "隨便挑一個就可以", "選最能把不同結果分開的問題", "選最難回答的問題"],
-    ans: 2, why: "好的問題能把不同結果盡量分開，後面就不用問太多題。例如「下雨嗎」一問，就能先分出不能打球的人。" },
+    ans: 2 },
   { q: "走到決策樹的「葉子」，代表什麼？",
     opts: ["還要再問下一題", "得到最後的結論（預測結果）", "資料不見了", "回到根節點重來"],
-    ans: 1, why: "葉子是樹的終點，代表最終結論，例如「去打球！」，不再往下問。" },
+    ans: 1 },
   { q: "如果一棵決策樹長得太深、太複雜，最可能發生什麼問題？",
     opts: ["過擬合：把練習資料背太熟，遇到新情況反而猜不準", "電腦會自動關機", "答案會變得更正確", "樹會自己長出果實"],
-    ans: 0, why: "樹太深會把訓練資料的每個小細節都背下來（過擬合），換成沒看過的新資料時，預測反而變差。" },
+    ans: 0 },
   { q: "決策樹是從「有答案的過去樣本」學出規則，再預測新情況。這屬於哪一種學習？",
     opts: ["非監督式學習", "監督式學習", "不用學習，自己亂猜", "背課文學習"],
-    ans: 1, why: "用有標籤（有答案）的樣本來學習，叫做監督式學習。決策樹正是監督式學習的一種方法。" },
+    ans: 1 },
   { q: "下列哪一個問題，最適合用決策樹來「分類」？",
     opts: ["預測明天的氣溫是幾度", "依天氣和溫度，決定今天去不去打球", "算出全班的平均身高", "把一首歌的歌詞背下來"],
-    ans: 1, why: "決策樹擅長把結果分成幾類（去打球／不打球）。預測「幾度」這種數字，是回歸問題，不是分類。" },
+    ans: 1 },
   { q: "在「要不要打球」這棵樹裡，「下雨、溫度、風」和「去不去打球」分別是什麼？",
     opts: ["前者是特徵，後者是要預測的結果（標籤）", "前者是葉子，後者是根節點", "兩者都是分支", "前者是答案，後者是問題"],
-    ans: 0, why: "用來判斷的條件（下雨、溫度、風）叫做特徵；最後要預測的結果（去不去打球）叫做標籤。" },
+    ans: 0 },
   { q: "想避免決策樹過擬合，下面哪個方法最有效？",
     opts: ["讓樹無限往下長", "把訓練資料全部背下來", "限制樹的深度，或把太細的分支剪掉（剪枝）", "只用一筆資料來訓練"],
-    ans: 2, why: "限制深度或剪枝能讓樹保持簡單，學到的是大原則而不是每個小細節，遇到新資料才猜得準。" },
+    ans: 2 },
   { q: "訓練好一棵決策樹後，來了一筆沒看過的新資料，要怎麼預測？",
     opts: ["隨機選一片葉子", "從根節點開始，依這筆資料的特徵一題一題回答，走到葉子就是預測結果", "從葉子往回走到根節點", "看哪片葉子最大就選它"],
-    ans: 1, why: "預測時就是「走樹」：從根節點依特徵回答是非題，沿著分支走到葉子，葉子的結論就是預測。" }
+    ans: 1 }
 ];
 function makeQuiz(){
   return shuffle(QUESTION_BANK).slice(0, 6).map(function(item){
@@ -531,8 +506,7 @@ function makeQuiz(){
     return {
       q: item.q,
       opts: opts.map(function(o){ return o.text; }),
-      ans: ans,
-      why: item.why
+      ans: ans
     };
   });
 }
@@ -562,7 +536,7 @@ QUIZ.forEach(function(item, i){
       '<input type="radio" name="q' + i + '" value="' + j + '">' +
       '<span>' + "ABCD"[j] + ". " + esc(opt) + '</span></label>';
   });
-  html += '</div><div class="explain" id="explain' + i + '"></div>';
+  html += '</div>';
   block.innerHTML = html;
   quizList.appendChild(block);
 });
@@ -602,14 +576,15 @@ function renderScenario(){
   if (st.done){
     highlightTree(st.leaf);
     body.innerHTML =
-      '<div class="leaf-result">結論：' + esc(LEAVES[st.leaf]) +
-      '<small>你已經走到葉子了。可以切換到下一個情境，或重新走一次。</small></div>' +
-      '<button class="reset-btn" type="button" id="resetScen">重新走這個情境</button>';
-    $("resetScen").onclick = function(){
-      if (graded) return;
-      state[current] = { node:"rain", path:[], done:false, leaf:null };
-      renderScenario(); updateProgress();
-    };
+      '<div class="leaf-result">你的結論：' + esc(LEAVES[st.leaf]) +
+      '<small>' + (graded ? "已送出批改。" : "你已經走到葉子了。可以切換到下一個情境，或重新走一次。") + '</small></div>' +
+      (graded ? "" : '<button class="reset-btn" type="button" id="resetScen">重新走這個情境</button>');
+    if (!graded){
+      $("resetScen").onclick = function(){
+        state[current] = { node:"rain", path:[], done:false, leaf:null };
+        renderScenario(); updateProgress();
+      };
+    }
   } else {
     highlightTree(st.node);
     body.innerHTML =
@@ -655,9 +630,9 @@ document.addEventListener("change", updateProgress);
 function gradeText(score){
   if (score >= 90) return "優等 — 決策樹高手！";
   if (score >= 80) return "甲等 — 很棒，觀念很清楚！";
-  if (score >= 70) return "乙等 — 不錯，再看一下講解會更好。";
-  if (score >= 60) return "丙等 — 及格了，錯的題目要弄懂喔。";
-  return "再加油 — 看完講解後，重新走一次決策樹吧！";
+  if (score >= 70) return "乙等 — 不錯，等老師公布解答時再一起檢討。";
+  if (score >= 60) return "丙等 — 及格了，等老師公布解答後把觀念弄懂喔。";
+  return "再加油 — 等老師公布解答後一起檢討，再重新挑戰吧！";
 }
 function identity(){
   return { cls: $("inClass").value.trim(), seat: $("inSeat").value.trim(), name: $("inName").value.trim() };
@@ -688,28 +663,14 @@ $("submitBtn").onclick = function(){
   if (!treeDone){ $("treeCard").scrollIntoView({ behavior:"smooth" }); return; }
   if (!quizDone){ $("quizCard").scrollIntoView({ behavior:"smooth" }); return; }
 
-  var treeScore = 0, treeReview = "";
+  var treeScore = 0;
   SCENARIOS.forEach(function(s, i){
-    var ok = state[i].leaf === s.correct;
-    if (ok) treeScore += 10;
-    treeReview += '<div class="review-item ' + (ok ? "ok" : "no") + '">' +
-      '<span class="mark">' + (ok ? "✓ 答對" : "✗ 答錯") + '（' + (ok ? 10 : 0) + ' / 10 分）</span> 情境 ' + (i + 1) + '：' + esc(s.title) +
-      '<p>你的結論：' + esc(LEAVES[state[i].leaf]) + (ok ? "" : '；正確結論：' + esc(LEAVES[s.correct])) + '</p>' +
-      '<p>' + esc(s.explain) + '</p></div>';
+    if (state[i].leaf === s.correct) treeScore += 10;
   });
 
   var quizScore = 0;
   QUIZ.forEach(function(item, i){
-    var a = quizAnswer(i), ok = a === item.ans;
-    if (ok) quizScore += 10;
-    item.opts.forEach(function(_, j){
-      var el = $("opt-" + i + "-" + j);
-      el.classList.toggle("correct", j === item.ans);
-      el.classList.toggle("wrong", j === a && !ok);
-    });
-    var ex = $("explain" + i);
-    ex.className = "explain show " + (ok ? "ok" : "no");
-    ex.textContent = (ok ? "✓ 答對（10 分）" : "✗ 答錯（0 分），正確答案是 " + "ABCD"[item.ans]) + "。" + item.why;
+    if (quizAnswer(i) === item.ans) quizScore += 10;
   });
 
   var total = treeScore + quizScore;
@@ -724,7 +685,6 @@ $("submitBtn").onclick = function(){
   $("quizScore").textContent = quizScore;
   $("treeBar").style.width = (treeScore / 40 * 100) + "%";
   $("quizBar").style.width = (quizScore / 60 * 100) + "%";
-  $("treeReview").innerHTML = treeReview;
   $("report").classList.add("show");
 
   document.querySelectorAll('#quizList input[type="radio"]').forEach(function(r){ r.disabled = true; });
@@ -768,9 +728,9 @@ updateProgress();
     return "";
   }
   function scoreText(){
-    var ids = ["total-score","scoreBig"];
-    for (var i=0;i<ids.length;i++){
-      var el = document.getElementById(ids[i]);
+    var sels = ["#total-score","#scoreBig","#score-total","#scoreNum","#totalScore","#report-score",".total-num",".report-total",".scorehero .num",".score-hero .num",".total-box .num",".total-circle .num",".score-card .total",".total"];
+    for (var i=0;i<sels.length;i++){
+      var el = document.querySelector(sels[i]);
       if (el){
         var t = (el.innerText || el.textContent || "").trim();
         var m = t.match(/(\d+(?:\.\d+)?)/);
